@@ -1,0 +1,42 @@
+{
+  "project": {
+    "title": "Faro al atardecer",
+    "duration_s": 12,
+    "aspect": "16:9",
+    "fps": 24,
+    "engine": "CYCLES",
+    "budget_gpu_minutes": 120
+  },
+  "shots": [
+    {
+      "id": "S010",
+      "duration_frames": 120,
+      "lens": 24,
+      "camera_move": "crane_down",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Grua que baja desde el cielo hasta el acantilado",
+      "estimated_gpu_minutes": 40
+    },
+    {
+      "id": "S020",
+      "duration_frames": 96,
+      "lens": 50,
+      "camera_move": "truck_right",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Travelling lateral con el faro en tercios",
+      "estimated_gpu_minutes": 30
+    },
+    {
+      "id": "S030",
+      "duration_frames": 72,
+      "lens": 135,
+      "camera_move": "static",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Compresion: linterna del faro contra el sol",
+      "estimated_gpu_minutes": 20
+    }
+  ]
+}

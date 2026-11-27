@@ -1,0 +1,24 @@
+{
+  "title": "Busto heroico",
+  "logline": "Un busto de marmol CC0 recortado por un rim calido.",
+  "duration_s": 9,
+  "aspect": "16:9",
+  "fps": 24,
+  "engine": "CYCLES",
+  "budget_gpu_minutes": 60,
+  "deliverable": "mp4",
+  "references": [],
+  "palette": [
+    "#101014",
+    "#d9b38c",
+    "#5a6b7d"
+  ],
+  "constraints": [
+    "asset CC0 de Poly Haven",
+    "fondo oscuro"
+  ],
+  "hardware": {
+    "gpu": "",
+    "vram_gb": 0
+  }
+}

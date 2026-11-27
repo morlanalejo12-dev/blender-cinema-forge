@@ -1,0 +1,52 @@
+{
+  "project": {
+    "title": "Product turntable",
+    "duration_s": 12,
+    "aspect": "16:9",
+    "fps": 24,
+    "engine": "CYCLES",
+    "budget_gpu_minutes": 90
+  },
+  "shots": [
+    {
+      "id": "S010",
+      "duration_frames": 96,
+      "lens": 50,
+      "camera_move": "orbit_clean",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Orbita corta de 30 grados mientras el plato gira",
+      "estimated_gpu_minutes": 20
+    },
+    {
+      "id": "S020",
+      "duration_frames": 72,
+      "lens": 100,
+      "camera_move": "push_in",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Macro del grabado, push-in lento",
+      "estimated_gpu_minutes": 15
+    },
+    {
+      "id": "S030",
+      "duration_frames": 48,
+      "lens": 35,
+      "camera_move": "static",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Producto entero, camara fija, plato girando",
+      "estimated_gpu_minutes": 10
+    },
+    {
+      "id": "S040",
+      "duration_frames": 72,
+      "lens": 85,
+      "camera_move": "pedestal_up",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Sube del plato a la tapa dorada",
+      "estimated_gpu_minutes": 15
+    }
+  ]
+}

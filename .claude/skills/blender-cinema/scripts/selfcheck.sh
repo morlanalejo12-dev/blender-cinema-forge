@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end smoke: scaffold, render, encode, QC, assert frames are not black.
-# Path A: 16-bit PNG with AgX baked (delivery). Path B: multilayer EXR + linear tonemap (comp).
+# Path A: 16-bit PNG, AgX baked. Path B: multilayer EXR + tonemap. Path C: DPX 10-bit master.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 SK="$ROOT/.claude/skills/blender-cinema"
@@ -54,5 +54,18 @@ python3 "$SK/scripts/encode_delivery.py" --frames "$TMP/renders/exr" --out "$TMP
   { echo "FAIL: encode exr"; exit 1; }
 not_black "$TMP/dist/b.mp4"
 python3 "$SK/scripts/qc_report.py" --video "$TMP/dist/b.mp4" --expect-fps 24 >/dev/null || { echo "FAIL: qc exr"; exit 1; }
+
+echo "== path C: dpx master"
+render "$TMP/renders/dpx" --format dpx
+not_black "$(ls "$TMP"/renders/dpx/*.dpx | head -1)"
+python3 "$SK/scripts/encode_delivery.py" --frames "$TMP/renders/dpx" --out "$TMP/dist" --name c >/dev/null 2>&1 ||
+  { echo "FAIL: encode dpx"; exit 1; }
+not_black "$TMP/dist/c_master.mov"
+python3 "$SK/scripts/qc_report.py" --video "$TMP/dist/c.mp4" --expect-fps 24 >/dev/null || { echo "FAIL: qc dpx"; exit 1; }
+
+echo "== templates"
+for t in "$SK"/templates/*/shotlist.json; do
+  python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }
+done
 
 echo "SELFCHECK PASS"

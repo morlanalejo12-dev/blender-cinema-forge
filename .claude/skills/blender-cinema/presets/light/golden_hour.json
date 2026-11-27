@@ -1,0 +1,8 @@
+{
+  "name": "golden_hour",
+  "key": { "type": "SUN", "angle_deg": 12, "elevation_deg": 8, "kelvin": 3200, "power": 4.0 },
+  "fill": { "type": "AREA", "size_m": 3.0, "power": 120, "kelvin": 6500 },
+  "rim": { "type": "AREA", "size_m": 1.0, "power": 300, "kelvin": 4300 },
+  "hdri_rotation_deg": 180,
+  "notes": "Sol bajo y calido, fill frio suave, rim separador. HDRI de atardecer obligatorio."
+}
