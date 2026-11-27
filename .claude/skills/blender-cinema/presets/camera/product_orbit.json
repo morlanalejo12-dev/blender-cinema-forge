@@ -1,0 +1,10 @@
+{
+  "name": "product_orbit",
+  "lens": 50,
+  "height_m": 1.05,
+  "distance_m": 5.2,
+  "arc_deg": 30,
+  "easing": "ease_in_out",
+  "dof_fstop": 4.0,
+  "notes": "Orbita de producto: camara baja, aire para el plato, f/4 para que todo el frasco quede nitido."
+}
