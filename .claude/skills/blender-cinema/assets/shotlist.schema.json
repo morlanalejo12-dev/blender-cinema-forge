@@ -12,7 +12,7 @@
         "duration_s": { "type": "number", "minimum": 1, "maximum": 600 },
         "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "2.39:1", "21:9"] },
         "fps": { "enum": [23, 24, 25, 30, 48, 50, 60] },
-        "engine": { "enum": ["CYCLES", "BLENDER_EEVEE_NEXT"] },
+        "engine": { "enum": ["CYCLES", "BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"] },
         "budget_gpu_minutes": { "type": "number" },
         "references": { "type": "array", "items": { "type": "string" } }
       }
@@ -28,7 +28,7 @@
           "duration_frames": { "type": "integer", "minimum": 24, "maximum": 240 },
           "lens": { "type": "number", "minimum": 8, "maximum": 300 },
           "camera_move": { "type": "string" },
-          "engine": { "enum": ["CYCLES", "BLENDER_EEVEE_NEXT"] },
+          "engine": { "enum": ["CYCLES", "BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"] },
           "samples": { "type": "integer", "minimum": 16, "maximum": 4096 },
           "description": { "type": "string" },
           "dialogue": { "type": "string" },

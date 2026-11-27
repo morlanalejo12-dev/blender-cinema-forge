@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Delivery QC: black frames, freezes, loudness, stream spec. Exit 1 on blockers."""
+
 from __future__ import annotations
-import argparse, json, re, subprocess, sys
+
+import argparse
+import json
+import re
+import subprocess
+import sys
 
 TARGET_LUFS = -14.0
 LUFS_TOL = 2.0
@@ -20,7 +26,18 @@ def main():
     a = ap.parse_args()
 
     findings, blockers = [], 0
-    raw = run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", a.video])
+    raw = run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_format",
+            "-show_streams",
+            a.video,
+        ]
+    )
     info = json.loads(raw or "{}")
     v = next((s for s in info.get("streams", []) if s["codec_type"] == "video"), None)
     aud = next((s for s in info.get("streams", []) if s["codec_type"] == "audio"), None)
@@ -31,23 +48,63 @@ def main():
         if a.expect_fps:
             num = float(v.get("r_frame_rate", "0/1").split("/")[0])
             if abs(num - a.expect_fps) > 0.5:
-                findings.append({"severity": "BLOCKER", "code": "fps", "message": v.get("r_frame_rate")})
+                findings.append(
+                    {"severity": "BLOCKER", "code": "fps", "message": v.get("r_frame_rate")}
+                )
                 blockers += 1
         if v.get("pix_fmt") not in ("yuv420p", "yuv422p10le", "yuv444p"):
             findings.append({"severity": "WARN", "code": "pix_fmt", "message": v.get("pix_fmt")})
 
-    black = re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", run(
-        ["ffmpeg", "-hide_banner", "-i", a.video, "-vf", "blackdetect=d=0.1:pix_th=0.10", "-an", "-f", "null", "-"]))
+    black = re.findall(
+        r"black_start:([\d.]+) black_end:([\d.]+)",
+        run(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-i",
+                a.video,
+                "-vf",
+                "blackdetect=d=0.1:pix_th=0.10",
+                "-an",
+                "-f",
+                "null",
+                "-",
+            ]
+        ),
+    )
     if len(black) > 2:
-        findings.append({"severity": "BLOCKER", "code": "black_frames", "message": f"{len(black)} black segments"})
+        findings.append(
+            {
+                "severity": "BLOCKER",
+                "code": "black_frames",
+                "message": f"{len(black)} black segments",
+            }
+        )
         blockers += 1
-    freeze = re.findall(r"freeze_duration: ([\d.]+)", run(
-        ["ffmpeg", "-hide_banner", "-i", a.video, "-vf", "freezedetect=n=0.003:d=0.5", "-an", "-f", "null", "-"]))
+    freeze = re.findall(
+        r"freeze_duration: ([\d.]+)",
+        run(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-i",
+                a.video,
+                "-vf",
+                "freezedetect=n=0.003:d=0.5",
+                "-an",
+                "-f",
+                "null",
+                "-",
+            ]
+        ),
+    )
     if freeze:
         findings.append({"severity": "WARN", "code": "frozen", "message": f"{len(freeze)} freezes"})
 
     if aud:
-        out = run(["ffmpeg", "-hide_banner", "-i", a.video, "-af", "ebur128=peak=true", "-f", "null", "-"])
+        out = run(
+            ["ffmpeg", "-hide_banner", "-i", a.video, "-af", "ebur128=peak=true", "-f", "null", "-"]
+        )
         m = re.findall(r"I:\s*(-?[\d.]+) LUFS", out)
         if m:
             lufs = float(m[-1])

@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff pytest
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: shotlist templates
+        run: |
+          shopt -s nullglob
+          for t in .claude/skills/blender-cinema/templates/*/shotlist.json; do
+            python .claude/skills/blender-cinema/scripts/plan.py "$t"
+          done

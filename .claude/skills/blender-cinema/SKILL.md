@@ -93,13 +93,13 @@ in frame must exist as geometry. Watch clipping in the false-colour pass.
 ## Phase 8 — Render (gate G3)
 
 ```bash
-python3 scripts/validate_scene.py --blend scene.blend --json qc/scene.json
-python3 scripts/render_sequence.py --blend scene.blend --shot S010 --out renders/S010
+blender -b scene.blend -P scripts/validate_scene.py -- --json qc/scene.json --final
+blender -b scene.blend -P scripts/render_sequence.py -- --shot S010 --out renders/S010
 ```
 
 - Cycles for final; EEVEE Next only for previz or a hard deadline.
 - `samples`: 256+ hero, 128 mid, 64 background. Denoise ON (OIDN, albedo + normal).
-- Resolution 100%. EXR 32-bit multilayer with passes: beauty, diffuse, glossy, transmission,
+- Resolution 100%. Delivery frames: PNG 16-bit with AgX baked. For comp: EXR multilayer with passes: beauty, diffuse, glossy, transmission,
   emission, mist, cryptomatte, denoise albedo/normal.
 - Resume is automatic; never delete a half-rendered sequence.
 
@@ -116,7 +116,7 @@ under dialogue. Master to −14 LUFS integrated, true peak ≤ −1 dBTP.
 ## Phase 11 — QC (gate G4)
 
 ```bash
-python3 scripts/qc_report.py --video out/master.mov --json qc/final.json
+python3 scripts/qc_report.py --video dist/film.mp4 --expect-fps 24 --json qc/final.json
 ```
 
 Blockers: any black frame > 2, frozen segment > 0.5 s, res/fps mismatch, LUFS off by > 2,
@@ -151,7 +151,7 @@ MCP is for decisions; CLI is for volume.
 
 ## Reference index
 
-Load only what the phase needs, one file at a time.
+Load only what the phase needs, one file at a time. Paths are relative to this skill folder.
 
 - `references/blender-api.md` — bpy patterns that do not break
 - `references/cinematography.md` — lenses, moves, continuity
