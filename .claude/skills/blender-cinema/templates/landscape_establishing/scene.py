@@ -1,4 +1,4 @@
-"""Landscape establishing: a 1920s lighthouse on a cliff at sunset, low fog over the sea.
+"""Landscape establishing: a 1920s lighthouse on a cliff at sunset over the sea (--fog optional).
 
 blender -b --factory-startup -P scene.py -- --out scene.blend [--res 1920x1080 --samples 128]
 Procedural terrain, physical sky, no external assets.
@@ -14,7 +14,12 @@ from mathutils import Vector, noise
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import scene_kit as k  # noqa: E402
 
-a = k.args({"--sun-bearing": {"type": float, "default": 112.0, "help": "deg clockwise from +Y"}})
+a = k.args(
+    {
+        "--sun-bearing": {"type": float, "default": 112.0, "help": "deg clockwise from +Y"},
+        "--fog": {"type": float, "default": 0.0, "help": "low fog density, e.g. 0.003"},
+    }
+)
 sc = k.setup(a)
 PLATEAU = 14.0
 
@@ -75,12 +80,15 @@ terrain.data.materials.append(ground)
 bpy.ops.mesh.primitive_plane_add(size=800, location=(0, 0, 0))
 sea_ob = k.active()
 sea_ob.name = "SEA"
-sea = k.material("sea", (0.004, 0.02, 0.03), rough=0.06, ior=1.33)
-waves = k.node(sea, "ShaderNodeTexWave")
-waves.inputs["Scale"].default_value = 0.6
-waves.inputs["Distortion"].default_value = 6.0
+sea = k.material("sea", (0.004, 0.02, 0.03), rough=0.18, ior=1.33)  # blurs sky-LUT steps
+# Ripples in metres (Object coords); Generated coords stretch them over the 800 m plane.
+scoord = k.node(sea, "ShaderNodeTexCoord")
+waves = k.node(sea, "ShaderNodeTexNoise")
+waves.inputs["Scale"].default_value = 0.35
+waves.inputs["Detail"].default_value = 6.0
 sbump = k.node(sea, "ShaderNodeBump")
-sbump.inputs["Strength"].default_value = 0.06
+sbump.inputs["Strength"].default_value = 0.08
+k.link(sea, scoord.outputs["Object"], waves.inputs["Vector"])
 k.link(sea, waves.outputs["Fac"], sbump.inputs["Height"])
 k.link(sea, sbump.outputs["Normal"], k.bsdf(sea).inputs["Normal"])
 sea_ob.data.materials.append(sea)
@@ -168,7 +176,8 @@ bg.inputs["Strength"].default_value = 0.35
 sc.world = world
 k.sun("SUN", 3.5, 180 - a.sun_bearing, 3.2, kelvin=3000, angle_deg=0.6)
 
-k.fog("FOG", (0, -150, 2.5), (500, 170, 2.5), 0.004, (0.92, 0.94, 1.0), anisotropy=0.3)
+if a.fog:  # with the sun under ~5 deg its long shadows cut the fog into visible bands
+    k.fog("FOG", (0, -150, 2.5), (500, 170, 2.5), a.fog, (0.92, 0.94, 1.0), 0.3, falloff=False)
 
 cam_xy = (-75.0, coast(-75.0) + 6.0)
 k.camera((*cam_xy, height(*cam_xy) + 7.0), (base.x, base.y - 2, base.z + 6), lens=35, fstop=8)
