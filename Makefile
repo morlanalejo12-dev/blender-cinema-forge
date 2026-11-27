@@ -1,8 +1,11 @@
 SHELL := /bin/bash
-.PHONY: doctor new validate render encode qc all clean
+.PHONY: doctor new plan validate render encode qc all clean
 
 doctor:
 	python3 .claude/skills/blender-cinema/scripts/doctor.py --strict
+
+plan:
+	python3 .claude/skills/blender-cinema/scripts/plan.py shotlist.json
 
 new:
 	python3 .claude/skills/blender-cinema/scripts/new_project.py --brief project.json --shots shotlist.json --out .
@@ -19,7 +22,7 @@ encode:
 qc:
 	python3 .claude/skills/blender-cinema/scripts/qc_report.py --video dist/film.mp4 --expect-fps 24
 
-all: doctor validate render encode qc
+all: doctor plan validate render encode qc
 
 clean:
 	rm -rf renders/* qc/* dist/*

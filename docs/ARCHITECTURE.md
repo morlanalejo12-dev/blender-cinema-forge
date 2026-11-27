@@ -8,11 +8,12 @@ frames, `qc/final.json`) para que el gate sea objetivo y no una opinión.
 
 brief → shotlist.json → validación → scene.blend → frames → qc → dist
 
-## Por qué PNG por defecto
+## Color: DPX master, EXR para comp
 
-El EXR es lineal y no lleva el view transform: encodearlo directo pierde AgX. El default hornea el
-transform en el render. El EXR multicapa queda para comp en Resolve o After Effects, con `-layer`
-y cadena `zscale` en el encoder.
+El EXR es lineal y no lleva el view transform: encodearlo directo pierde AgX. El master es DPX
+10-bit con AgX horneado por Blender, y el encoder solo convierte RGB→YUV BT.709. PNG 16-bit sigue
+el mismo camino para revisión. El EXR multicapa queda para comp en Resolve o After Effects; si se
+encodea directo, el encoder lee la capa `ViewLayer.Combined` y aplica un tonemap aproximado.
 
 ## Compatibilidad
 

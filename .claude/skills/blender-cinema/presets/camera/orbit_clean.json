@@ -1,0 +1,10 @@
+{
+  "name": "orbit_clean",
+  "lens": 50,
+  "height_m": 1.4,
+  "distance_m": 4.0,
+  "arc_deg": 30,
+  "easing": "ease_in_out",
+  "dof_fstop": 2.8,
+  "notes": "Orbita corta y limpia. Producto y retrato. Sin whip."
+}

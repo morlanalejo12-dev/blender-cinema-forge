@@ -1,0 +1,52 @@
+{
+  "project": {
+    "title": "Corredor sci-fi",
+    "duration_s": 14,
+    "aspect": "16:9",
+    "fps": 24,
+    "engine": "CYCLES",
+    "budget_gpu_minutes": 120
+  },
+  "shots": [
+    {
+      "id": "S010",
+      "duration_frames": 120,
+      "lens": 18,
+      "camera_move": "dolly_forward",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Avance por el centro del pasillo",
+      "estimated_gpu_minutes": 40
+    },
+    {
+      "id": "S020",
+      "duration_frames": 72,
+      "lens": 35,
+      "camera_move": "static",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Plano fijo simetrico, punto de fuga centrado",
+      "estimated_gpu_minutes": 20
+    },
+    {
+      "id": "S030",
+      "duration_frames": 96,
+      "lens": 24,
+      "camera_move": "truck_left",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Lateral entre paneles, luces en primer plano",
+      "estimated_gpu_minutes": 30
+    },
+    {
+      "id": "S040",
+      "duration_frames": 48,
+      "lens": 85,
+      "camera_move": "rack_focus",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Cambio de foco de un panel a la puerta",
+      "estimated_gpu_minutes": 15
+    }
+  ]
+}

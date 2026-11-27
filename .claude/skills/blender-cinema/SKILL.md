@@ -41,7 +41,8 @@ If it fails, install what is missing before continuing. Ensure `BLENDER_MCP_SAFE
 Extract: duration, aspect ratio, fps, engine, deliverable, references, brand constraints, deadline,
 hardware. If duration/aspect/fps are missing, assume 6 s / 16:9 / 24 fps and state the assumption.
 
-Write `project.json` from `assets/project.template.json`.
+Write `project.json` from `assets/project.template.json`, or start from `templates/<name>/`.
+Presets in `presets/` (camera, light, look): `scripts/apply_preset.py`.
 
 ## Phase 2 — Shotlist (gate G1)
 
@@ -55,6 +56,7 @@ Rules:
 - Total estimated render time must fit the stated budget. If not, cut shots.
 
 ```bash
+python3 scripts/plan.py shotlist.json   # lint + budget, exit 1 on issues
 python3 scripts/new_project.py --brief project.json --shots shotlist.json --out .
 ```
 
@@ -99,7 +101,8 @@ blender -b scene.blend -P scripts/render_sequence.py -- --shot S010 --out render
 
 - Cycles for final; EEVEE Next only for previz or a hard deadline.
 - `samples`: 256+ hero, 128 mid, 64 background. Denoise ON (OIDN, albedo + normal).
-- Resolution 100%. Delivery frames: PNG 16-bit with AgX baked. For comp: EXR multilayer with passes: beauty, diffuse, glossy, transmission,
+- Resolution 100%. Master: `--format dpx` (10-bit, AgX baked). Review: PNG 16-bit. For comp:
+  `--format exr-multilayer` with passes: beauty, diffuse, glossy, transmission,
   emission, mist, cryptomatte, denoise albedo/normal.
 - Resume is automatic; never delete a half-rendered sequence.
 

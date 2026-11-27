@@ -2,9 +2,11 @@
 """Encode frames into delivery masters.
 
 Derives the ffmpeg sequence pattern and start number from the real filenames, so
-S010_0001.exr works. PNG input is display-referred (AgX baked by Blender) and is only
-converted RGB -> BT.709 YUV. EXR input is linear: it gets an approximate hable tonemap
-to BT.709. That is NOT AgX; render PNG for delivery and keep EXR for compositing.
+S010_0001.dpx works.
+
+Master = DPX 10-bit with AgX baked by Blender: display-referred, only converted
+RGB -> BT.709 YUV, no tonemap. PNG takes the same path. EXR = passes for comp: linear,
+so it gets an approximate hable tonemap to BT.709. That is NOT AgX.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import struct
 import subprocess
 import sys
 
-PATTERNS = ("*.exr", "*.png", "*.tif")
+PATTERNS = ("*.exr", "*.dpx", "*.png", "*.tif")
 PRORES_PROFILE = "3"  # 422 HQ
 LINEAR_EXT = (".exr",)
 

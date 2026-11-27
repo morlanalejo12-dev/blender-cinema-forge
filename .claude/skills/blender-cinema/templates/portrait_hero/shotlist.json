@@ -1,0 +1,42 @@
+{
+  "project": {
+    "title": "Busto heroico",
+    "duration_s": 9,
+    "aspect": "16:9",
+    "fps": 24,
+    "engine": "CYCLES",
+    "budget_gpu_minutes": 60
+  },
+  "shots": [
+    {
+      "id": "S010",
+      "duration_frames": 96,
+      "lens": 85,
+      "camera_move": "orbit_clean",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Orbita lenta de tres cuartos a perfil",
+      "estimated_gpu_minutes": 20
+    },
+    {
+      "id": "S020",
+      "duration_frames": 72,
+      "lens": 50,
+      "camera_move": "dolly_in",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Dolly-in hasta plano medio",
+      "estimated_gpu_minutes": 15
+    },
+    {
+      "id": "S030",
+      "duration_frames": 48,
+      "lens": 135,
+      "camera_move": "static",
+      "engine": "CYCLES",
+      "samples": 128,
+      "description": "Close-up de la mirada, f/2",
+      "estimated_gpu_minutes": 10
+    }
+  ]
+}

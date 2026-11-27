@@ -1,0 +1,24 @@
+{
+  "title": "Faro al atardecer",
+  "logline": "Un faro de 1920 sobre un acantilado, niebla baja, sol rasante.",
+  "duration_s": 12,
+  "aspect": "16:9",
+  "fps": 24,
+  "engine": "CYCLES",
+  "budget_gpu_minutes": 120,
+  "deliverable": "mp4",
+  "references": [],
+  "palette": [
+    "#1d2433",
+    "#e07a3f",
+    "#f2d0a4"
+  ],
+  "constraints": [
+    "sin personas",
+    "horizonte nivelado"
+  ],
+  "hardware": {
+    "gpu": "",
+    "vram_gb": 0
+  }
+}

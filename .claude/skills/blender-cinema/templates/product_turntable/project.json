@@ -1,0 +1,24 @@
+{
+  "title": "Product turntable",
+  "logline": "Un frasco de vidrio gira sobre un plato negro bajo luz de estudio.",
+  "duration_s": 12,
+  "aspect": "16:9",
+  "fps": 24,
+  "engine": "CYCLES",
+  "budget_gpu_minutes": 90,
+  "deliverable": "mp4",
+  "references": [],
+  "palette": [
+    "#0b0b0d",
+    "#c9a24a",
+    "#e8e2d6"
+  ],
+  "constraints": [
+    "fondo negro",
+    "sin texto en pantalla"
+  ],
+  "hardware": {
+    "gpu": "",
+    "vram_gb": 0
+  }
+}

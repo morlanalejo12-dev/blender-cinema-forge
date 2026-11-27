@@ -11,10 +11,10 @@ Hero 256–512, medio 128, fondo 64. Denoise OIDN con albedo y normal. Adaptive 
 comp, no subiendo muestras.
 
 ## Salida
-Default: PNG 16-bit con AgX horneado, listo para encoder. Composición: `--format exr-multilayer`,
-16-bit, pases beauty, diffuse, glossy, transmission, emission, mist, cryptomatte, denoise.
-El encoder aplica el transform lineal→BT.709 con `zscale` y `tonemap`; nunca entregues EXR lineal
-sin transformar.
+Master: `--format dpx`, DPX 10-bit con AgX horneado; el encoder solo convierte RGB→YUV BT.709.
+Revisión: PNG 16-bit (default), mismo camino. Composición: `--format exr-multilayer`, pases
+beauty, diffuse, glossy, transmission, emission, mist, cryptomatte. El EXR es lineal: el encoder
+aplica un tonemap hable aproximado (no es AgX). Para entregar, DPX; el EXR es para comp.
 
 ## GPU
 OptiX (NVIDIA), HIP (AMD), Metal (Apple). `blender -b --factory-startup` para evitar addons rotos.
