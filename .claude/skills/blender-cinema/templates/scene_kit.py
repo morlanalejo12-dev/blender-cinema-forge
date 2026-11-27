@@ -175,7 +175,10 @@ def world_color(color, strength=1.0):
     return w
 
 
-def fog(name, loc, size, density, color=(1, 1, 1), anisotropy=0.3):
+def fog(name, loc, size, density, color=(1, 1, 1), anisotropy=0.3, falloff=True):
+    """Volume box. falloff=True fades density to 0 at the top (camera inside or near the
+    box: no hard lid) but is ray-marched; in very large boxes the automatic step shows as
+    arcs, so use falloff=False (homogeneous, sampled analytically) when the camera is above."""
     bpy.ops.mesh.primitive_cube_add(location=loc)
     ob = active()
     ob.name = name
@@ -186,15 +189,16 @@ def fog(name, loc, size, density, color=(1, 1, 1), anisotropy=0.3):
     nt.nodes.remove(bsdf(m))
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
     vol.inputs["Anisotropy"].default_value = anisotropy
-    # Density fades from `density` at the bottom of the box to 0 at the top: no hard lid.
-    coord = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    fade = nt.nodes.new("ShaderNodeMapRange")
-    fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = -1.0, 1.0
-    fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = density, 0.0
-    nt.links.new(coord.outputs["Object"], sep.inputs[0])
-    nt.links.new(sep.outputs["Z"], fade.inputs["Value"])
-    nt.links.new(fade.outputs["Result"], vol.inputs["Density"])
+    vol.inputs["Density"].default_value = density
+    if falloff:
+        coord = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        fade = nt.nodes.new("ShaderNodeMapRange")
+        fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = -1.0, 1.0
+        fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = density, 0.0
+        nt.links.new(coord.outputs["Object"], sep.inputs[0])
+        nt.links.new(sep.outputs["Z"], fade.inputs["Value"])
+        nt.links.new(fade.outputs["Result"], vol.inputs["Density"])
     vol.inputs["Color"].default_value = (*color, 1.0)
     out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
     nt.links.new(vol.outputs[0], out.inputs["Volume"])
