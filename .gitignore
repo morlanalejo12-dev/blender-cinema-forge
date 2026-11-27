@@ -1,0 +1,17 @@
+*.blend1
+*.blend2
+__pycache__/
+*.pyc
+.venv/
+renders/
+qc/
+dist/*
+!dist/.gitkeep
+versions/
+assets/*.zip
+assets/*.exr
+assets/*.hdr
+*.mov
+*.mp4
+*.webm
+.DS_Store

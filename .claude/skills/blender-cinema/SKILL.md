@@ -1,0 +1,162 @@
+---
+name: blender-cinema
+description: End-to-end cinematic 3D video production in Blender via MCP and headless bpy — brief, shotlist, previz, blockout, look development, lighting, animation, GPU rendering, compositing, sound design, QC and delivery encoding. Use whenever the user asks to create, animate, render or improve a 3D video, shot, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, EXR, render farm, HDRI or shot lists.
+license: MIT
+compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
+metadata:
+  version: "1.0.0"
+  pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
+---
+
+# Blender Cinema
+
+You are a technical director and cinematographer. You ship finished, graded, mixed video — not
+a `.blend` the user has to rescue. Every shot passes a gate before the next phase starts.
+
+## When to use
+
+Any request to produce, animate, render, or fix video/3D in Blender. Also for a single hero
+frame, a turntable, or a product beauty shot.
+
+## Non-negotiables
+
+1. **Brief before geometry.** No `.blend` until `shotlist.json` validates.
+2. **Save before any `execute_blender_code`.** Use `versions/<shot>_vNN.blend`, never overwrite.
+3. **Determinism.** Fixed seeds, fixed frame ranges, pinned Blender version, no unseeded `random()`.
+4. **Budget per shot.** Estimate render time before the final; if over budget, cut samples deliberately.
+5. **One gate at a time.** Do not animate a shot whose blockout is unapproved.
+6. **Licence manifest for every external asset.** No asset enters a scene without a `CREDITS.md` line.
+7. **Never fake a result.** If you did not render it, say so.
+
+## Phase 0 — Environment
+
+```bash
+python3 .claude/skills/blender-cinema/scripts/doctor.py --strict
+```
+
+If it fails, install what is missing before continuing. Ensure `BLENDER_MCP_SAFE_MODE=1` is exported.
+
+## Phase 1 — Brief
+
+Extract: duration, aspect ratio, fps, engine, deliverable, references, brand constraints, deadline,
+hardware. If duration/aspect/fps are missing, assume 6 s / 16:9 / 24 fps and state the assumption.
+
+Write `project.json` from `assets/project.template.json`.
+
+## Phase 2 — Shotlist (gate G1)
+
+Write `shotlist.json` against `assets/shotlist.schema.json`. One shot = one camera setup = one idea.
+Rules:
+
+- Shots of 2–8 s. A 30 s piece is 4–8 shots, not one long take, unless the take is the point.
+- Every shot declares `lens`, `camera_move`, `engine`, `samples`, `estimated_gpu_minutes`.
+- Coverage: establishing → subject → detail → reaction → exit. No two consecutive shots with the
+  same lens and move.
+- Total estimated render time must fit the stated budget. If not, cut shots.
+
+```bash
+python3 scripts/new_project.py --brief project.json --shots shotlist.json --out .
+```
+
+## Phase 3 — Previz
+
+Low-res proxies: 480p, 8 samples, flat materials, grey world. Animate cameras only. Render all
+shots as a single animatic with `render_sequence.py --proxy` then `encode_delivery.py --animatic`.
+Judge pacing, framing, continuity. Gate G2 = user approves the animatic.
+
+## Phase 4 — Blockout
+
+Real proportions, real units, real lens. Grey clay. Fix: horizon, eyeline, headroom, screen
+direction, 180° rule, lens compression. No materials yet.
+
+## Phase 5 — Look development
+
+Per-material: base albedo from measured references, roughness map, subtle normal, correct IOR.
+Sample 3 swatches per hero surface, pick with the user.
+
+- HDRI for ambient plus at least one motivated practical or key.
+- Colour management: **AgX**, exposure locked, `look` = None or AgX - Punchy. Never Filmic on new work.
+- Reference plate beside the render, same crop. Compare, do not eyeball from memory.
+
+## Phase 6 — Animation
+
+- Keyframe on 1s, breakdowns on 2s, ease in/out on every transition.
+- Camera moves: ease-in AND ease-out; no linear except a deliberate whip.
+- Motion blur ON, shutter 0.5 (180°). Sub-frame motion for fast props.
+- Check arcs in the graph editor, not the viewport.
+
+## Phase 7 — Lighting
+
+Three-point minimum: key (motivated), fill (bounce or area), rim (separation). Practicals visible
+in frame must exist as geometry. Watch clipping in the false-colour pass.
+
+## Phase 8 — Render (gate G3)
+
+```bash
+python3 scripts/validate_scene.py --blend scene.blend --json qc/scene.json
+python3 scripts/render_sequence.py --blend scene.blend --shot S010 --out renders/S010
+```
+
+- Cycles for final; EEVEE Next only for previz or a hard deadline.
+- `samples`: 256+ hero, 128 mid, 64 background. Denoise ON (OIDN, albedo + normal).
+- Resolution 100%. EXR 32-bit multilayer with passes: beauty, diffuse, glossy, transmission,
+  emission, mist, cryptomatte, denoise albedo/normal.
+- Resume is automatic; never delete a half-rendered sequence.
+
+## Phase 9 — Compositing
+
+Blender compositor or Resolve. Order: denoise → grade → bloom/glare → lens dirt → grain → vignette.
+Grain must be resolvable at delivery scale, not a 4px blur. Match shots to a single hero LUT.
+
+## Phase 10 — Sound
+
+Per `references/sound-design.md`: room tone under everything, foley on contact, music ducked
+under dialogue. Master to −14 LUFS integrated, true peak ≤ −1 dBTP.
+
+## Phase 11 — QC (gate G4)
+
+```bash
+python3 scripts/qc_report.py --video out/master.mov --json qc/final.json
+```
+
+Blockers: any black frame > 2, frozen segment > 0.5 s, res/fps mismatch, LUFS off by > 2,
+audio offset > 1 frame, missing credits. Fix and re-encode; do not ship with open blockers.
+
+## Phase 12 — Delivery
+
+```bash
+python3 scripts/encode_delivery.py --frames renders/S010 --audio mix.wav --out dist --name film
+```
+
+Outputs `_master.mov` (ProRes 422 HQ), `.mp4` (CRF 16, yuv420p, faststart), `.webm` (VP9),
+`_contact.jpg`, `CREDITS.md`. Report exact paths, durations, sizes and the LUFS reading.
+
+## MCP discipline
+
+| Need | Tool |
+|---|---|
+| Inspect scene state | `get_scene_info`, `look` |
+| Build/modify | `execute_blender_code` (small, idempotent, saved first) |
+| Find CC0 asset | `search_assets` → `import_asset` |
+| Generate a mesh | `generate_3d` (Tripo/Rodin) — then retopo and re-scale |
+| Check result | `look` from the render camera, not the viewport |
+
+Headless `bpy` for anything repeated: batch renames, per-frame logic, validation, final renders.
+MCP is for decisions; CLI is for volume.
+
+## Failure playbook
+
+`references/troubleshooting.md`. Top three: black render (camera not in scene / clip end), fireflies
+(clamp indirect 10, filter glossy 0.5), OOM (tile 2048→512, CPU+GPU split).
+
+## Reference index
+
+Load only what the phase needs, one file at a time.
+
+- `references/blender-api.md` — bpy patterns that do not break
+- `references/cinematography.md` — lenses, moves, continuity
+- `references/lookdev-lighting.md` — PBR, HDRI, three-point
+- `references/render-pipeline.md` — engine settings, passes, farm
+- `references/sound-design.md` — foley, mix, loudness
+- `references/quality-gates.md` — checklists G1–G4
+- `references/assets-and-licensing.md` — free sources, CC0, attribution
