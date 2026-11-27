@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: doctor new plan validate render encode qc all clean
+.PHONY: doctor new plan validate render encode qc selfcheck all clean
 
 doctor:
 	python3 .claude/skills/blender-cinema/scripts/doctor.py --strict
@@ -21,6 +21,9 @@ encode:
 
 qc:
 	python3 .claude/skills/blender-cinema/scripts/qc_report.py --video dist/film.mp4 --expect-fps 24
+
+selfcheck:
+	bash .claude/skills/blender-cinema/scripts/selfcheck.sh
 
 all: doctor plan validate render encode qc
 

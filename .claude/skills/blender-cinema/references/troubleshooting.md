@@ -1,7 +1,7 @@
 # Fallas
 
 | Síntoma | Causa | Fix |
-|---|---|---|
+| --- | --- | --- |
 | Render negro | Cámara fuera de escena, clip end corto, world negro | Revisar `scene.camera`, clip_end 1000, world strength |
 | Fireflies | Indirect sin clamp | clamp 10, blur glossy 0.5, denoise |
 | OOM | VRAM insuficiente | bajar bounces, CPU+GPU, tiles chicos |

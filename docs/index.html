@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender Cinema Forge</title>
+<meta name="description" content="Skill de Claude Code para video 3D cinematográfico en Blender: shotlist, lookdev, render, QC y entrega.">
+<meta property="og:image" content="media/social.png">
+<style>
+  :root { --bg: #0b0b0d; --fg: #ece7dd; --mute: #8f8a80; --gold: #c9a24a; --line: #23232a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px; display: grid; gap: 32px; grid-template-columns: 1.15fr 1fr; align-items: center; min-height: 100vh; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--gold); }
+  p { margin: 0 0 20px; color: var(--mute); }
+  img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  pre { background: #121216; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 20px; font: 13px/1.6 ui-monospace, "Cascadia Code", Menlo, monospace; }
+  pre b { color: var(--gold); font-weight: 400; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  a.btn { color: var(--bg); background: var(--gold); padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+  a.ghost { color: var(--fg); background: transparent; border: 1px solid var(--line); }
+  a.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  footer { grid-column: 1 / -1; color: var(--mute); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  footer a { color: var(--mute); }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; min-height: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Blender Cinema <span>Forge</span></h1>
+    <p>Skill de Claude Code que lleva una idea a un MP4 graduado y con QC: shotlist validado, lookdev con AgX, render reanudable, master DPX 10-bit y entrega ProRes, H.264 y WebM.</p>
+<pre><b>$</b> uvx mcp-for-blender install-addon
+<b>$</b> claude mcp add blender uvx mcp-for-blender
+<b>$</b> cp -r .claude/skills/blender-cinema ~/.claude/skills/
+<b>$</b> bash .claude/skills/blender-cinema/scripts/selfcheck.sh</pre>
+    <div class="cta">
+      <a class="btn" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">Tutorial en 8 pasos</a>
+      <a class="btn ghost" href="https://github.com/morlanalejo12-dev/blender-cinema-forge">Código en GitHub</a>
+    </div>
+  </section>
+  <section>
+    <img src="media/demo.gif" width="640" height="360" alt="Frasco de vidrio con líquido ámbar girando sobre un plato negro, render de Cycles">
+  </section>
+  <footer>MIT · Assets procedurales o CC0 · Addon MCP de terceros, no afiliado a Blender Foundation.</footer>
+</main>
+</body>
+</html>

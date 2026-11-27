@@ -1,54 +1,72 @@
 # Blender Cinema Forge
 
-Skill de Claude Code para producción de video 3D cinematográfico de punta a punta en Blender:
-brief, shotlist, previz, blockout, lookdev, iluminación, animación, render GPU, comp, sonido,
-QC y encoding de entrega. MCP para autoría interactiva, `bpy` headless para render determinista.
+![Frasco de vidrio con líquido ámbar girando sobre un plato negro, render de Cycles](docs/media/demo.gif)
 
-[![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](../../actions)
-![Blender](https://img.shields.io/badge/blender-4.2%2B-orange)
-![License](https://img.shields.io/badge/license-MIT-blue)
+Skill de Claude Code que lleva una idea a un video 3D graduado y con QC en Blender: shotlist, lookdev, render, color y entrega.
 
-## Qué hace
+[![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20probado%205.2-orange)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-- Convierte una idea en un shotlist validado contra JSON Schema antes de tocar geometría.
-- Construye escenas con estándares de cine: AgX, 24/25 fps, shutter 180°, ópticas reales, tres puntos.
-- Renderiza por frames con reanudación, EXR 32-bit multicapa y presupuesto de tiempo por shot.
-- QC automático: frames negros, congelados, resolución, fps, loudness LUFS, sync de audio.
-- Entrega master ProRes 422 HQ + H.264 CRF 16 + WebM VP9 + contact sheet.
-- Baja assets CC0 con manifiesto de licencias y verificación de integridad.
+## El problema
 
-## Instalación
+- Pedirle "un video 3D" a un agente devuelve un `.blend` a medio hacer, sin plan ni criterio de terminado.
+- El color se rompe en la entrega: el EXR es lineal y el MP4 sale lavado o quemado.
+- Nadie verifica nada: frames negros, fps cambiados y audio fuera de nivel llegan al cliente.
 
-Pegá [`prompts/install.md`](prompts/install.md) en Claude Code. O manual:
+## Quickstart
 
 ```bash
 uvx mcp-for-blender install-addon
 claude mcp add blender uvx mcp-for-blender
 cp -r .claude/skills/blender-cinema ~/.claude/skills/
-python3 .claude/skills/blender-cinema/scripts/doctor.py --strict
+bash .claude/skills/blender-cinema/scripts/selfcheck.sh
 ```
 
-En Blender: `N` → **MCP for Blender** → **Start MCP Server**. Un solo cliente conectado.
+Después, en Claude Code: `/blender-cinema` y el brief. Ejemplo: *"6 s, dron orbital sobre un faro de 1920, niebla, atardecer"*.
 
-## Uso
+## Qué incluye
 
-```
-/blender-cinema
-Filmá un plano de 6s: dron orbital sobre un faro de 1920 en un acantilado, niebla, atardecer.
-```
+| Pieza | Qué hace |
+| --- | --- |
+| `SKILL.md` | 12 fases con 4 gates (shotlist, animatic, pre-final, entrega) |
+| `scripts/plan.py` | Lint del shotlist y presupuesto de render; exit 1 si algo no cierra |
+| `scripts/render_sequence.py` | Render por frame, reanudable: PNG, DPX 10-bit con AgX horneado, EXR multicapa |
+| `scripts/encode_delivery.py` | ProRes 422 HQ, H.264 CRF 16, WebM, contact sheet; BT.709 etiquetado |
+| `scripts/qc_report.py` | Frames negros, congelados, fps, LUFS |
+| `scripts/validate_scene.py` | Cámara, rango, muestras, texturas perdidas, polígonos |
+| `scripts/apply_preset.py` | Presets de cámara, luz y look; órbita con ease |
+| `scripts/fetch_asset.py` | Poly Haven y ambientCG con sha256 en `CREDITS.md` |
+| `scripts/selfcheck.sh` | Render + encode + QC de los tres caminos de color |
+| `templates/` | Producto, paisaje, retrato y corredor sci-fi; tres con escena procedural (`scene.py`) |
+| `presets/` · `cookbook/` | Rigs JSON y seis recetas con criterio de terminado |
 
-## Pipeline
+## Galería
 
-brief → shotlist → animatic → blockout → lookdev → animación → luz → render → comp → sonido → QC → entrega
+| Establishing al atardecer | Corredor sci-fi |
+| --- | --- |
+| ![Faro sobre un acantilado al atardecer, sol bajo sobre el mar](gallery/landscape.jpg) | ![Pasillo octogonal con tiras de luz cian y puerta ámbar al fondo](gallery/corridor.jpg) |
 
-Cuatro gates (G1 shotlist, G2 animatic, G3 pre-final, G4 entrega). Nada avanza sin pasar el gate.
+Datos de cada render (preset, muestras, minutos) en [`gallery/`](gallery/README.md).
 
-## Assets y licencias
+## Tutorial
 
-Poly Haven y ambientCG (CC0), Poly Pizza (CC0), Kenney (CC0), Sketchfab CC-BY con atribución
-automática en `CREDITS.md`. Detalle en
-[`references/assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
+[`TUTORIAL.md`](TUTORIAL.md): de cero a un MP4 con QC en verde, en 8 pasos con el comando exacto y qué deberías ver.
+
+## Arquitectura
+
+1. MCP decide (inspeccionar, mirar, cambios chicos); `bpy` headless ejecuta lo repetido y el render final.
+2. Cada fase deja un artefacto en disco (`shotlist.json`, `qc/scene.json`, frames, `qc/final.json`).
+3. Ningún gate se aprueba con una opinión: lo aprueba un script con exit code.
+4. Color: AgX horneado en DPX 10-bit para el master; EXR multicapa solo para comp.
+5. Compatibilidad 4.2 → 5.x por `hasattr`, nunca por versión asumida. Detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Créditos
+
+Escenas y materiales procedurales. Assets externos solo CC0 (Poly Haven, ambientCG, Poly Pizza, Kenney) o
+CC-BY con atribución automática en `CREDITS.md`. Ver [`assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
 
 ## Licencia
 
-MIT. El addon MCP es de terceros, no afiliado a Blender Foundation.
+MIT. El addon MCP (`mcp-for-blender`) es de terceros y no está afiliado a Blender Foundation.

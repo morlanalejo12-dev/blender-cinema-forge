@@ -137,7 +137,7 @@ Outputs `_master.mov` (ProRes 422 HQ), `.mp4` (CRF 16, yuv420p, faststart), `.we
 ## MCP discipline
 
 | Need | Tool |
-|---|---|
+| --- | --- |
 | Inspect scene state | `get_scene_info`, `look` |
 | Build/modify | `execute_blender_code` (small, idempotent, saved first) |
 | Find CC0 asset | `search_assets` → `import_asset` |
@@ -163,3 +163,7 @@ Load only what the phase needs, one file at a time. Paths are relative to this s
 - `references/sound-design.md` — foley, mix, loudness
 - `references/quality-gates.md` — checklists G1–G4
 - `references/assets-and-licensing.md` — free sources, CC0, attribution
+- `references/troubleshooting.md` — symptom → cause → fix
+- `templates/<name>/` — brief, shotlist and procedural `scene.py` to start from
+- `presets/` — camera, light and look JSON for `scripts/apply_preset.py`
+- `cookbook/` — six recipes with a definition of done
