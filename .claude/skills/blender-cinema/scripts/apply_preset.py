@@ -119,12 +119,13 @@ def apply_camera(sc, p, target, animate):
         pivot = bpy.data.objects.get("CAM_pivot") or bpy.data.objects.new("CAM_pivot", None)
         if pivot.name not in sc.collection.all_objects:
             sc.collection.objects.link(pivot)
-        pivot.location = target
-        pivot.rotation_euler = (0, 0, 0)
-        cam.parent = pivot
-        cam.matrix_parent_inverse = pivot.matrix_world.inverted()
         if pivot.animation_data:
             pivot.animation_data_clear()
+        pivot.location = target
+        pivot.rotation_euler = (0, 0, 0)
+        bpy.context.view_layer.update()  # matrix_world is stale until the depsgraph runs
+        cam.parent = pivot
+        cam.matrix_parent_inverse = pivot.matrix_world.inverted()
         half = math.radians(arc) / 2
         for frame, angle in ((sc.frame_start, -half), (sc.frame_end, half)):
             pivot.rotation_euler.z = angle
