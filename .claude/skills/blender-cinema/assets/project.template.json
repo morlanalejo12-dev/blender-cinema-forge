@@ -1,0 +1,14 @@
+{
+  "title": "",
+  "logline": "",
+  "duration_s": 6,
+  "aspect": "16:9",
+  "fps": 24,
+  "engine": "CYCLES",
+  "budget_gpu_minutes": 60,
+  "deliverable": "mp4",
+  "references": [],
+  "palette": [],
+  "constraints": [],
+  "hardware": { "gpu": "", "vram_gb": 0 }
+}
