@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
 """Preflight: verifies the full toolchain. Exit 1 on any blocker with --strict."""
+
 from __future__ import annotations
-import argparse, json, os, platform, shutil, socket, subprocess, sys
+
+import argparse
+import json
+import platform
+import shutil
+import socket
+import subprocess
+import sys
 
 MIN_BLENDER = (4, 2, 0)
 MIN_DISK_GB = 20
@@ -44,7 +52,11 @@ def check_port(port=9876):
 
 def check_disk(path="."):
     free = shutil.disk_usage(path).free / 1e9
-    return ("OK", f"{free:.1f} GB free") if free >= MIN_DISK_GB else ("WARN", f"only {free:.1f} GB free")
+    return (
+        ("OK", f"{free:.1f} GB free")
+        if free >= MIN_DISK_GB
+        else ("WARN", f"only {free:.1f} GB free")
+    )
 
 
 def check_uv():

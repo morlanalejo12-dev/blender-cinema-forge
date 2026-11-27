@@ -4,7 +4,7 @@ Skill de Claude Code para producción de video 3D cinematográfico de punta a pu
 brief, shotlist, previz, blockout, lookdev, iluminación, animación, render GPU, comp, sonido,
 QC y encoding de entrega. MCP para autoría interactiva, `bpy` headless para render determinista.
 
-[![CI](https://github.com/USER/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](../../actions)
+[![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](../../actions)
 ![Blender](https://img.shields.io/badge/blender-4.2%2B-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 

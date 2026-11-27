@@ -2,15 +2,24 @@
 """Resumable per-frame renderer. INSIDE Blender.
 
 blender -b scene.blend -P render_sequence.py -- --out renders/S010 --shot S010 [--proxy]
+
+--format png   (default) 16-bit, AgX baked. Delivery ready.
+--format exr-multilayer  passes for compositing. Linear, needs an explicit transform.
+--percent / --samples    override resolution and samples for test renders.
 """
+
 from __future__ import annotations
-import argparse, os, sys, time
+
+import argparse
+import os
+import sys
+import time
 
 import bpy
 
 
 def parse():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--shot", required=True)
@@ -19,7 +28,35 @@ def parse():
     ap.add_argument("--proxy", action="store_true")
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--format", choices=["png", "exr", "exr-multilayer"], default="png")
+    ap.add_argument("--percent", type=int, help="override resolution_percentage")
+    ap.add_argument("--samples", type=int, help="override render samples")
     return ap.parse_args(argv)
+
+
+def set_format(s, file_format, multilayer=False):
+    """Blender 5.x selects the format family with media_type first; 4.x has no media_type."""
+    if hasattr(s, "media_type"):
+        s.media_type = "MULTI_LAYER_IMAGE" if multilayer else "IMAGE"
+    s.file_format = file_format
+
+
+def configure(sc, fmt):
+    s = sc.render.image_settings
+    if fmt == "exr-multilayer":
+        set_format(s, "OPEN_EXR_MULTILAYER", multilayer=True)
+        s.color_depth = "16"
+        return "exr"
+    if fmt == "exr":
+        set_format(s, "OPEN_EXR")
+        s.color_depth = "32"
+        s.color_mode = "RGB"
+        return "exr"
+    set_format(s, "PNG")
+    s.color_depth = "16"
+    s.color_mode = "RGB"
+    s.compression = 15
+    return "png"
 
 
 def main():
@@ -29,23 +66,29 @@ def main():
     end = a.end if a.end is not None else sc.frame_end
     os.makedirs(a.out, exist_ok=True)
 
-    sc.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"
-    sc.render.image_settings.color_depth = "16"
+    ext = configure(sc, a.format)
     sc.render.use_overwrite = True
     sc.render.use_placeholder = True
     if a.proxy:
         sc.render.resolution_percentage = 33
-        sc.render.image_settings.file_format = "PNG"
-        if sc.render.engine == "CYCLES":
+        set_format(sc.render.image_settings, "PNG")
+        sc.render.image_settings.color_depth = "8"
+        ext = "png"
+        if hasattr(sc, "cycles"):
             sc.cycles.samples = min(sc.cycles.samples, 16)
             sc.cycles.use_denoising = False
         sc.render.use_motion_blur = False
+    if a.percent:
+        sc.render.resolution_percentage = a.percent
+    if a.samples:
+        if hasattr(sc, "cycles"):
+            sc.cycles.samples = a.samples
+        if hasattr(sc, "eevee"):
+            sc.eevee.taa_render_samples = a.samples
 
     todo = list(range(start, end + 1, a.step))
-    t0 = time.time()
-    done = 0
+    t0, done = time.time(), 0
     for f in todo:
-        ext = "png" if a.proxy else "exr"
         path = os.path.join(a.out, f"{a.shot}_{f:04d}.{ext}")
         if os.path.exists(path) and os.path.getsize(path) > 1024 and not a.force:
             print(f"skip {f}")
@@ -54,12 +97,11 @@ def main():
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)
         done += 1
-        elapsed = time.time() - t0
-        rate = elapsed / done
-        eta = rate * (len(todo) - done)
-        print(f"frame {f} ok  avg {rate:.1f}s  eta {eta/60:.1f}min", flush=True)
+        rate = (time.time() - t0) / done
+        eta = rate * (len(todo) - done) / 60
+        print(f"frame {f} ok  avg {rate:.1f}s  eta {eta:.1f}min", flush=True)
 
-    print(f"finished {done}/{len(todo)} in {(time.time()-t0)/60:.1f}min")
+    print(f"finished {done}/{len(todo)} in {(time.time() - t0) / 60:.1f}min")
 
 
 main()

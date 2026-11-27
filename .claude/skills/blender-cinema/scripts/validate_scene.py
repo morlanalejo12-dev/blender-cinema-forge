@@ -3,14 +3,21 @@
 
 blender -b scene.blend -P validate_scene.py -- --json qc/scene.json --budget-m 500000
 """
+
 from __future__ import annotations
-import argparse, json, math, os, sys
+
+import argparse
+import json
+import math
+import os
+import sys
 
 import bmesh
 import bpy
 
 FINDINGS: list[dict] = []
 POLY_BUDGET = 2_000_000
+FPS_OK = (23, 24, 25, 30, 48, 50, 60)
 
 
 def add(sev: str, code: str, msg: str, obj: str | None = None):
@@ -18,7 +25,7 @@ def add(sev: str, code: str, msg: str, obj: str | None = None):
 
 
 def parse():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     ap.add_argument("--budget-m", type=int, default=POLY_BUDGET)
@@ -27,33 +34,37 @@ def parse():
 
 
 def check_scene(scene, args):
+    r = scene.render
     if not scene.camera:
         add("BLOCKER", "no_camera", "Scene has no active camera")
     if scene.frame_end <= scene.frame_start:
         add("BLOCKER", "frame_range", f"Invalid range {scene.frame_start}-{scene.frame_end}")
-    if scene.render.resolution_percentage != 100:
-        add("BLOCKER", "resolution_pct", f"resolution_percentage = {scene.render.resolution_percentage}")
-    if scene.render.fps not in (23, 24, 25, 30, 48, 50, 60):
-        add("WARN", "fps", f"Unusual fps {scene.render.fps}")
-    if scene.render.engine == "CYCLES":
-        if args.final and scene.cycles.samples < 64:
-            add("BLOCKER", "samples", f"cycles.samples={scene.cycles.samples} for a final render")
-        if args.final and not scene.cycles.use_denoising:
+    if args.final and r.resolution_percentage != 100:
+        add("BLOCKER", "resolution_pct", f"resolution_percentage = {r.resolution_percentage}")
+    if r.fps not in FPS_OK:
+        add("WARN", "fps", f"Unusual fps {r.fps}")
+
+    if r.engine == "CYCLES":
+        cy = scene.cycles
+        if args.final and cy.samples < 64:
+            add("BLOCKER", "samples", f"cycles.samples={cy.samples} for a final render")
+        if args.final and not cy.use_denoising:
             add("WARN", "denoise", "Denoising disabled on a final render")
-        if scene.cycles.device != "GPU":
+        if cy.device != "GPU":
             add("WARN", "cpu_render", "Cycles on CPU; final render will be slow")
-        if scene.cycles.max_bounces > 16:
-            add("WARN", "bounces", f"max_bounces={scene.cycles.max_bounces} is expensive")
-    if scene.render.engine == "BLENDER_EEVEE_NEXT" and args.final:
-        if scene.eevee.taa_render_samples < 64:
+        if cy.max_bounces > 16:
+            add("WARN", "bounces", f"max_bounces={cy.max_bounces} is expensive")
+    elif r.engine.startswith("BLENDER_EEVEE"):  # BLENDER_EEVEE_NEXT in 4.2-4.5
+        if args.final and scene.eevee.taa_render_samples < 64:
             add("WARN", "eevee_samples", "Low EEVEE samples for a final")
+
     vt = scene.view_settings.view_transform
-    if vt not in ("AgX", "Filmic", "Standard"):
+    if vt not in ("AgX", "Filmic", "Standard", "Khronos PBR Neutral"):
         add("WARN", "color_mgmt", f"view_transform={vt}")
-    if scene.render.use_motion_blur and not 0.2 <= scene.render.motion_blur_shutter <= 1.0:
-        add("WARN", "shutter", f"motion_blur_shutter={scene.render.motion_blur_shutter}")
-    if not scene.render.filepath:
-        add("WARN", "filepath", "Empty output filepath")
+    if vt == "Filmic":
+        add("WARN", "filmic", "Filmic on new work; use AgX")
+    if r.use_motion_blur and not 0.2 <= r.motion_blur_shutter <= 1.0:
+        add("WARN", "shutter", f"motion_blur_shutter={r.motion_blur_shutter}")
 
 
 def check_data(budget):
@@ -80,10 +91,11 @@ def check_data(budget):
             continue
         bm = bmesh.new()
         bm.from_mesh(ob.data)
-        boundary = [e for e in bm.edges if not e.is_manifold]
-        if boundary:
-            add("WARN", "non_manifold", f"{len(boundary)} non-manifold edges", ob.name)
+        # Open borders (a ground plane) are fine; wire edges and >2-face edges are not.
+        bad = sum(1 for e in bm.edges if not e.is_manifold and not e.is_boundary)
         bm.free()
+        if bad:
+            add("WARN", "non_manifold", f"{bad} non-manifold edges", ob.name)
         if not ob.data.uv_layers and any(m and m.use_nodes for m in ob.data.materials):
             add("WARN", "no_uv", "Textured material without UVs", ob.name)
     if total > budget:

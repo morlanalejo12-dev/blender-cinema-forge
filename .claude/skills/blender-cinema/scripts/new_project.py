@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Scaffold a production folder and validate the shotlist."""
+
 from __future__ import annotations
-import argparse, json, os, shutil, subprocess, sys
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -42,10 +49,24 @@ def main():
     json.dump(brief, open(os.path.join(a.out, "project.json"), "w"), indent=2)
     json.dump(shots, open(os.path.join(a.out, "shotlist.json"), "w"), indent=2)
 
+    blend = os.path.join(a.out, "scene.blend")
     if shutil.which("blender"):
-        subprocess.run(["blender", "-b", "--factory-startup", "-P",
-                        os.path.join(SKILL, "assets", "blender_scene_skeleton.py"),
-                        "--", "--out", os.path.join(a.out, "scene.blend")], check=False)
+        rc = subprocess.run(
+            [
+                "blender",
+                "-b",
+                "--factory-startup",
+                "-P",
+                os.path.join(SKILL, "assets", "blender_scene_skeleton.py"),
+                "--",
+                "--out",
+                blend,
+            ]
+        ).returncode
+        if rc != 0 or not os.path.exists(blend):
+            sys.exit(f"scene skeleton failed (exit {rc}); no {blend}")
+    else:
+        print("[warn] blender not on PATH; scene.blend not created")
     print(f"project ready at {a.out}")
 
 
