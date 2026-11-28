@@ -36,11 +36,25 @@ Después, en Claude Code: `/blender-cinema` y el brief. Ejemplo: *"6 s, dron orb
 | `scripts/encode_delivery.py` | ProRes 422 HQ, H.264 CRF 16, WebM, contact sheet; BT.709 etiquetado |
 | `scripts/qc_report.py` | Frames negros, congelados, fps, LUFS |
 | `scripts/validate_scene.py` | Cámara, rango, muestras, texturas perdidas, polígonos |
-| `scripts/apply_preset.py` | Presets de cámara, luz y look; órbita con ease |
+| `scripts/apply_preset.py` | Presets de cámara, luz y look; órbita con ease; `--subject/--fill` |
+| `scripts/framing.py` | Distancia para un encuadre, FOV, dolly zoom, límite de paneo |
 | `scripts/fetch_asset.py` | Poly Haven y ambientCG con sha256 en `CREDITS.md` |
 | `scripts/selfcheck.sh` | Render + encode + QC de los tres caminos de color |
 | `templates/` | Producto, paisaje, retrato y corredor sci-fi; tres con escena procedural (`scene.py`) |
 | `presets/` · `cookbook/` | Rigs JSON y seis recetas con criterio de terminado |
+
+## Lo que no hace (todavía)
+
+- No toca rigging, escultura, retopología, UV ni export a motor. Para eso usá un pack generalista como `cc-blender-skill`.
+- Caras humanas desde primitivas salen abstractas: importá un modelo.
+- Sin render farm: 4K en CPU tarda lo que tarda (el clip del demo, 720p, tardó 108 min).
+- Probado en CI con Blender 4.2.22, 4.5.3 y 5.2.2; otras versiones no están probadas.
+- La ruta EXR usa tonemap Hable, no AgX. Solo PNG y DPX llevan AgX real.
+- Los presets son punto de partida, no resultados.
+- Los looks (Punchy, etc.) en DPX se avisan, no se hornean.
+- No hay control de versiones de assets ni colaboración multiusuario.
+
+Detalle por versión y backend en [`COMPAT.md`](COMPAT.md). ¿Falta algo que necesitás? [Abrí un issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
 
 ## Galería
 

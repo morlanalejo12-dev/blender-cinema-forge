@@ -11,6 +11,8 @@ Camera: lens, height_m, distance_m, dof_fstop; arc_deg + easing with --animate (
 around the target over the scene frame range). Lights: key / fill / rim with type, power,
 kelvin, size_m (AREA), angle_deg (SUN disc size), elevation_deg, azimuth_deg (from the
 camera side; defaults key 45, fill -60, rim 165). Missing LIGHTS collection is created.
+--subject OBJ --fill 0.6 replaces the preset distance with framing.py: OBJ fills 60% of
+the frame height at the preset lens. Without --subject the preset distance is used.
 Attributes this Blender lacks are skipped and logged, never assumed.
 """
 
@@ -29,6 +31,7 @@ try:
 except ImportError:  # plain python3: relaunch inside Blender
     bpy = None
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # framing.py
 PRESETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "presets")
 AZIMUTH = {"key": 45.0, "fill": -60.0, "rim": 165.0}
 ELEVATION = {"key": 35.0, "fill": 15.0, "rim": 40.0}
@@ -42,6 +45,8 @@ def parse(argv):
     ap.add_argument("--look")
     ap.add_argument("--target", help="object to frame; default: world origin")
     ap.add_argument("--animate", action="store_true", help="keyframe the camera arc")
+    ap.add_argument("--subject", help="object to frame with the solver (framing.py)")
+    ap.add_argument("--fill", type=float, help="fraction of frame height the subject fills")
     ap.add_argument("--out", help="save to this path instead of in place")
     return ap.parse_args(argv)
 
@@ -95,19 +100,46 @@ def camera_basis(sc, target):
     return Vector((0.0, -1.0, 0.0))
 
 
-def apply_camera(sc, p, target, animate):
+def solve_distance(sc, cam, lens, subject, fill):
+    """Camera-to-subject distance from framing.py so `subject` fills `fill` of the frame."""
+    import framing
+
+    ob = bpy.data.objects[subject]
+    zs = [(ob.matrix_world @ Vector(c)).z for c in ob.bound_box]
+    h = max(zs) - min(zs)
+    r = sc.render
+    if cam.data.sensor_fit == "VERTICAL":
+        print("[warn] sensor_fit VERTICAL: solver assumes AUTO/HORIZONTAL on a landscape frame")
+    d = framing.distance_for_framing(
+        h, lens, fill, cam.data.sensor_width, r.resolution_x, r.resolution_y
+    )
+    print(f"solver: {subject} {h:.3f} m at {fill:.0%} of frame height -> {d:.3f} m")
+    return d
+
+
+def apply_camera(sc, p, target, animate, subject=None, fill=None):
     cam = sc.camera
     if cam is None:
         cam = bpy.data.objects.new("CAM_hero", bpy.data.cameras.new("CAM_hero"))
         sc.collection.objects.link(cam)
         sc.camera = cam
     base = camera_basis(sc, target)
+    lens = p.get("lens", 50)
+    put(cam.data, "lens", lens)
     dist, height = p.get("distance_m", 4.0), p.get("height_m", 1.4)
+    if subject:
+        dist = solve_distance(sc, cam, lens, subject, fill)
+        dz = height - target.z
+        flat = math.sqrt(max(dist * dist - dz * dz, 0.0))  # keep the 3D distance exact
+        if dist < abs(dz):
+            print(f"[warn] height {height} m is farther than the solved distance; camera above")
+    else:
+        print("[warn] no --subject: using the preset distance, framing not solved")
+        flat = dist
     cam.parent = None
-    cam.location = target + base * dist
+    cam.location = target + base * flat
     cam.location.z = height
     aim(cam, target)
-    put(cam.data, "lens", p.get("lens", 50))
     if "dof_fstop" in p:
         put(cam.data.dof, "use_dof", True)
         put(cam.data.dof, "aperture_fstop", p["dof_fstop"])
@@ -203,7 +235,9 @@ def main_blender(a):
     sc = bpy.context.scene
     target = target_point(a.target)
     if a.camera:
-        apply_camera(sc, load("camera", a.camera), target, a.animate)
+        if a.subject and not a.fill:
+            sys.exit("--subject needs --fill (fraction of frame height, e.g. 0.6)")
+        apply_camera(sc, load("camera", a.camera), target, a.animate, a.subject, a.fill)
     if a.light:
         apply_light(sc, load("light", a.light), target)
     if a.look:

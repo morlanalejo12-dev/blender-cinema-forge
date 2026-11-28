@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import shutil
 import socket
@@ -23,7 +24,12 @@ def run(cmd):
         return 1, str(e)
 
 
+OFFICIAL_MIN = (5, 1)  # Blender Lab MCP server requires Blender 5.1+
+BLENDER_VERSION: tuple | None = None
+
+
 def check_blender():
+    global BLENDER_VERSION
     exe = shutil.which("blender")
     if not exe:
         return "BLOCKER", "blender not on PATH"
@@ -32,9 +38,36 @@ def check_blender():
         return "BLOCKER", f"blender --version failed: {out[:200]}"
     line = out.splitlines()[0] if out else ""
     nums = [int(n) for n in "".join(c if c.isdigit() else " " for c in line).split()][:3]
-    if len(nums) >= 2 and tuple(nums[:2]) < MIN_BLENDER[:2]:
-        return "BLOCKER", f"Blender {nums} < {MIN_BLENDER}"
+    if len(nums) >= 2:
+        BLENDER_VERSION = tuple(nums[:2])
+        if BLENDER_VERSION < MIN_BLENDER[:2]:
+            return "BLOCKER", f"Blender {nums} < {MIN_BLENDER}"
     return "OK", line.strip()
+
+
+def pick_backend(env: str, version: tuple | None):
+    """(state, backend, reason). Both backends listen on 9876, so the port cannot tell
+    them apart: the Blender version and BLENDER_MCP_BACKEND decide."""
+    env = (env or "auto").lower()
+    old = version is not None and version < OFFICIAL_MIN
+    if env == "official":
+        if old:
+            return "BLOCKER", "official", f"Blender Lab MCP needs 5.1+, found {version}"
+        return "OK", "official", "BLENDER_MCP_BACKEND=official"
+    if env == "ahujasid":
+        return "OK", "ahujasid", "BLENDER_MCP_BACKEND=ahujasid"
+    if env != "auto":
+        return "BLOCKER", env, "BLENDER_MCP_BACKEND must be ahujasid, official or auto"
+    if old:
+        return "OK", "ahujasid", f"auto: Blender {version} < 5.1 rules out official"
+    return "OK", "ahujasid", "auto: port 9876 is shared, defaulting to ahujasid"
+
+
+def check_backend():
+    state, backend, why = pick_backend(
+        os.environ.get("BLENDER_MCP_BACKEND", "auto"), BLENDER_VERSION
+    )
+    return state, f"{backend} ({why})"
 
 
 def check_bin(name):
@@ -81,6 +114,7 @@ def main():
         "ffprobe": check_bin("ffprobe"),
         "uv": check_uv(),
         "mcp_port": check_port(),
+        "mcp_backend": check_backend(),
         "disk": check_disk(),
     }
     blockers = [k for k, v in results.items() if v[0] == "BLOCKER"]
