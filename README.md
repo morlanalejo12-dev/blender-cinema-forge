@@ -1,8 +1,10 @@
 # Blender Cinema Forge
 
-![Frasco de vidrio con líquido ámbar girando sobre un plato negro, render de Cycles](docs/media/demo.gif)
+![Ejemplo de render: frasco de vidrio girando sobre un plato negro, Cycles](docs/media/demo.gif)
 
-Skill de Claude Code que lleva una idea a un video 3D graduado y con QC en Blender: shotlist, lookdev, render, color y entrega.
+Renders de Blender listos para animar con imagen-a-video. Una skill de Claude Code que arma la escena, renderiza
+placas de keyframe limpias (plate, clay, control), las valida y deja un pack listo para subir a Higgsfield o similar.
+El GIF es un ejemplo del render, no del video final.
 
 [![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -30,10 +32,14 @@ Después, en Claude Code: `/blender-cinema` y el brief. Ejemplo: *"6 s, dron orb
 
 | Pieza | Qué hace |
 | --- | --- |
-| `SKILL.md` | 12 fases con 4 gates (shotlist, animatic, pre-final, entrega) |
+| `SKILL.md` | 12 fases con 4 gates; el entregable por defecto es una placa, no un film |
+| `scripts/still.py` | Placas de keyframe: `plate` neutra, `clay` gris, `control` EXR; aspectos de video; par A/B |
+| `scripts/plate_lint.py` | QC de placa: aspecto, resolución, niveles, aire para el movimiento |
+| `scripts/pack_shot.py` | Pack para subir: placa, prompt, preset, negativo, README |
+| `presets/higgsfield_map.json` | Movimiento → preset sugerido de Higgsfield (sin verificar en la UI) |
 | `scripts/plan.py` | Lint del shotlist y presupuesto de render; exit 1 si algo no cierra |
 | `scripts/render_sequence.py` | Render por frame, reanudable: PNG, DPX 10-bit con AgX horneado, EXR multicapa |
-| `scripts/encode_delivery.py` | ProRes 422 HQ, H.264 CRF 16, WebM, contact sheet; BT.709 etiquetado |
+| `scripts/encode_delivery.py` | Si se pide un film: MP4, WebM, master ProRes y contact sheet |
 | `scripts/qc_report.py` | Frames negros, congelados, fps, LUFS |
 | `scripts/validate_scene.py` | Cámara, rango, muestras, texturas perdidas, polígonos |
 | `scripts/apply_preset.py` | Presets de cámara, luz y look; órbita con ease; `--subject/--fill` |

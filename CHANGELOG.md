@@ -4,6 +4,21 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
+### Added
+
+- `scripts/still.py`: placas de keyframe `plate`, `clay` y `control`, aspectos de video, par A/B, `still.json`.
+- `scripts/plate_lint.py`: QC de placa con ffmpeg (aspecto, lado largo, YAVG/YMIN/YMAX, contraste, aire).
+- `scripts/pack_shot.py`: pack para imagen-a-video con prompt, preset, negativo y README.
+- `presets/higgsfield_map.json` y `references/higgsfield.md`; presets marcados como sin verificar.
+- Selfcheck: placa clay 16:9, plate_lint y pack_shot.
+
+### Changed
+
+- El entregable por defecto es una placa, no un film: Fase 8 "Keyframe plates", Fase 12 "Delivery pack".
+- README y landing reposicionados hacia imagen-a-video; ProRes deja de ser protagonista.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

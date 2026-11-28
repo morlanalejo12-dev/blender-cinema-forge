@@ -1,0 +1,29 @@
+{
+  "_note": "Starting point, not truth. Higgsfield has two motion libraries with different names (Camera Controls and Cinema Studio) and both change. No preset here was confirmed in the UI: a search of the Higgsfield connector catalog on 2026-11-28 ('dolly') returned no camera presets. verified=false on every entry until someone confirms it in the UI and flips the flag. preset=null means no suggestion: use a static plate and describe the move in prompt.txt.",
+  "moves": {
+    "orbit": { "preset": "360 Orbit", "air": "bajo", "direction": "the camera orbits slowly around the subject at a constant distance", "verified": false },
+    "dolly_in": { "preset": "Dolly In", "air": "alto al frente", "direction": "the camera moves forward toward the subject in a straight line", "verified": false },
+    "dolly_out": { "preset": "Dolly Out", "air": "alto en bordes", "direction": "the camera moves backward away from the subject in a straight line", "verified": false },
+    "crash_zoom_in": { "preset": "Crash Zoom In", "air": "alto en bordes", "direction": "a fast zoom into the subject", "verified": false },
+    "crane_up": { "preset": "Crane Up", "air": "alto arriba", "direction": "the camera rises vertically while keeping the subject in frame", "verified": false },
+    "fpv": { "preset": "FPV Drone", "air": "alto general", "direction": "a drone flies forward past the subject", "verified": false },
+    "bullet_time": { "preset": "Bullet Time", "air": "bajo", "direction": "time freezes while the camera arcs around the subject", "verified": false },
+    "turntable": { "preset": "Lazy Susan", "air": "bajo", "direction": "the subject rotates on its vertical axis, the camera stays still", "verified": false },
+    "pov": { "preset": "POV", "air": "bajo", "direction": "first-person view moving through the scene", "verified": false },
+    "pan_left": { "preset": "Pan Left", "air": "alto lateral", "direction": "the camera pans left on a fixed tripod", "verified": false },
+    "pan_right": { "preset": "Pan Right", "air": "alto lateral", "direction": "the camera pans right on a fixed tripod", "verified": false },
+    "static": { "preset": null, "air": "bajo", "direction": "the camera does not move", "verified": false },
+    "crane_down": { "preset": null, "air": "alto abajo", "direction": "the camera descends vertically while keeping the subject in frame", "verified": false },
+    "truck_left": { "preset": null, "air": "alto lateral", "direction": "the camera slides left in a straight line, parallel to the subject", "verified": false },
+    "truck_right": { "preset": null, "air": "alto lateral", "direction": "the camera slides right in a straight line, parallel to the subject", "verified": false },
+    "rack_focus": { "preset": null, "air": "bajo", "direction": "the camera stays still while focus shifts from foreground to background", "verified": false }
+  },
+  "aliases": {
+    "orbit_clean": "orbit",
+    "push_in": "dolly_in",
+    "dolly_forward": "dolly_in",
+    "crash_zoom": "crash_zoom_in",
+    "pedestal_up": "crane_up",
+    "locked": "static"
+  }
+}
