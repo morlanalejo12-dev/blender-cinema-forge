@@ -1,10 +1,10 @@
 ---
 name: blender-cinema
-description: End-to-end cinematic 3D video production in Blender via MCP and headless bpy — brief, shotlist, previz, blockout, look development, lighting, animation, GPU rendering, compositing, sound design, QC and delivery encoding. Use whenever the user asks to create, animate, render or improve a 3D video, shot, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, EXR, render farm, HDRI or shot lists.
+description: Blender renders ready to animate with image-to-video (Higgsfield and similar) — keyframe plates, clay and control passes, upload packs — plus end-to-end cinematic production via MCP and headless bpy (brief, shotlist, previz, blockout, look development, lighting, animation, GPU rendering, compositing, sound design, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D video, shot, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, EXR, render farm, HDRI or shot lists.
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -104,7 +104,20 @@ Framing is solved, not eyeballed: `scripts/framing.py` and `references/forced-pe
 Three-point minimum: key (motivated), fill (bounce or area), rim (separation). Practicals visible
 in frame must exist as geometry. Watch clipping in the false-colour pass.
 
-## Phase 8 — Render (gate G3)
+## Phase 8 — Keyframe plates (gate G3)
+
+The default deliverable is a **plate**, not a graded film: a neutral keyframe an image-to-video model
+will animate. No baked grain, vignette or bloom (the model amplifies them). Clay is first class.
+
+```bash
+blender -b scene.blend -P scripts/still.py -- --out packs/S010 --shot S010 --target plate --aspect 16:9
+python3 scripts/plate_lint.py packs/S010/start_0001.png --move <move>
+```
+
+Targets `plate` / `clay` / `control`, aspects from a closed list, `--pair` for start/end, air for the
+move. Full guide: `references/higgsfield.md`.
+
+Only when the user asks for a finished film, render the sequence:
 
 ```bash
 blender -b scene.blend -P scripts/validate_scene.py -- --json qc/scene.json --final
@@ -137,7 +150,16 @@ python3 scripts/qc_report.py --video dist/film.mp4 --expect-fps 24 --json qc/fin
 Blockers: any black frame > 2, frozen segment > 0.5 s, res/fps mismatch, LUFS off by > 2,
 audio offset > 1 frame, missing credits. Fix and re-encode; do not ship with open blockers.
 
-## Phase 12 — Delivery
+## Phase 12 — Delivery pack
+
+```bash
+python3 scripts/pack_shot.py --dir packs/S010 --move orbit --subject "..." --keep "shape, label, lighting"
+```
+
+Pack = plate(s), `prompt.txt`, `preset.txt`, `negative.txt`, `README.md`, `still.json`. Presets in
+`presets/higgsfield_map.json` are suggestions until confirmed in the UI. Report the plate_lint result.
+
+Only for a finished film (on request):
 
 ```bash
 python3 scripts/encode_delivery.py --frames renders/S010 --audio mix.wav --out dist --name film
@@ -179,6 +201,7 @@ Load only what the phase needs, one file at a time. Paths are relative to this s
 - `references/camera-moves.md` — eleven moves: duration, speed, easing, rig, failure (Phase 6)
 - `references/forced-perspective.md` — exaggeration, dolly zoom, FOV, vertical sensor (Phase 5)
 - `references/mcp-backends.md` — ahujasid vs official Blender Lab, capabilities and names
+- `references/higgsfield.md` — plates for image-to-video: targets, presets, prompt formula, failures
 - `templates/<name>/` — brief, shotlist and procedural `scene.py` to start from
 - `presets/` — camera, light and look JSON for `scripts/apply_preset.py`
 - `cookbook/` — six recipes with a definition of done
