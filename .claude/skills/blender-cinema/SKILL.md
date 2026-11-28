@@ -4,7 +4,7 @@ description: End-to-end cinematic 3D video production in Blender via MCP and hea
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -27,6 +27,13 @@ frame, a turntable, or a product beauty shot.
 5. **One gate at a time.** Do not animate a shot whose blockout is unapproved.
 6. **Licence manifest for every external asset.** No asset enters a scene without a `CREDITS.md` line.
 7. **Never fake a result.** If you did not render it, say so.
+
+## Backend
+
+Two MCP backends exist (ahujasid, default; official Blender Lab, Blender 5.1+). Pick one at the
+start and keep it for the whole task. Identify tools by **capability** (inspect scene, run code,
+look at the result, import assets), never by a fixed name: the names differ per backend. Map and
+real names in `references/mcp-backends.md`; `doctor.py` reports which backend it expects.
 
 ## Phase 0 — Environment
 
@@ -76,6 +83,9 @@ direction, 180° rule, lens compression. No materials yet.
 Per-material: base albedo from measured references, roughness map, subtle normal, correct IOR.
 Sample 3 swatches per hero surface, pick with the user.
 
+Framing is solved, not eyeballed: `scripts/framing.py` and `references/forced-perspective.md`
+(vertical sensor = width × res_y / res_x; `apply_preset.py --subject OBJ --fill 0.6`).
+
 - HDRI for ambient plus at least one motivated practical or key.
 - Colour management: **AgX**, exposure locked, `look` = None or AgX - Punchy. Never Filmic on new work.
 - Reference plate beside the render, same crop. Compare, do not eyeball from memory.
@@ -86,6 +96,8 @@ Sample 3 swatches per hero surface, pick with the user.
 - Camera moves: ease-in AND ease-out; no linear except a deliberate whip.
 - Motion blur ON, shutter 0.5 (180°). Sub-frame motion for fast props.
 - Check arcs in the graph editor, not the viewport.
+- Speeds, holds and rigs per move: `references/camera-moves.md`. Pan/orbit ≤ HFOV/7 deg/s
+  (5.66 at 50 mm); with ease the peak is 1.5× the average.
 
 ## Phase 7 — Lighting
 
@@ -164,6 +176,9 @@ Load only what the phase needs, one file at a time. Paths are relative to this s
 - `references/quality-gates.md` — checklists G1–G4
 - `references/assets-and-licensing.md` — free sources, CC0, attribution
 - `references/troubleshooting.md` — symptom → cause → fix
+- `references/camera-moves.md` — eleven moves: duration, speed, easing, rig, failure (Phase 6)
+- `references/forced-perspective.md` — exaggeration, dolly zoom, FOV, vertical sensor (Phase 5)
+- `references/mcp-backends.md` — ahujasid vs official Blender Lab, capabilities and names
 - `templates/<name>/` — brief, shotlist and procedural `scene.py` to start from
 - `presets/` — camera, light and look JSON for `scripts/apply_preset.py`
 - `cookbook/` — six recipes with a definition of done
