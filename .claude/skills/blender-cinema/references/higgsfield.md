@@ -34,24 +34,33 @@ Aspectos aceptados: 16:9, 9:16, 1:1, 4:5, 2.39:1, 21:9. Lado largo 2048 por defe
 
 ## Presets de movimiento
 
-`presets/higgsfield_map.json` mapea cada movimiento de la skill a un preset **sugerido**. Ninguno está
-verificado contra la UI: Higgsfield tiene dos librerías (Camera Controls y Cinema Studio) con nombres
-distintos que cambian, y una búsqueda en el catálogo del conector (2026-11-28) no devolvió presets de
-cámara. Confirmá el nombre en la UI y cambiá `verified` a `true` en el mapa cuando lo hagas.
+`presets/higgsfield_map.json`, relevado el **2026-11-28** de las tiles públicas de
+<https://higgsfield.ai/camera-controls> (página en inglés, 67 presets, sin login). Cinema Studio no fue
+accesible (redirige a `/generate`, "available on desktop only"): nada sale de ahí. **Los catálogos
+cambian**: reverificá los nombres antes de confiar en el mapa y actualizá `verified_at`.
 
-| Nuestro | Preset sugerido (sin verificar) | Aire requerido |
-| --- | --- | --- |
-| orbit | 360 Orbit | bajo |
-| dolly_in | Dolly In | alto al frente |
-| dolly_out | Dolly Out | alto en bordes |
-| crash_zoom_in | Crash Zoom In | alto en bordes |
-| crane_up | Crane Up | alto arriba |
-| fpv | FPV Drone | alto general |
-| bullet_time | Bullet Time | bajo |
-| turntable | Lazy Susan | bajo |
-| pov | POV | bajo |
-| pan_left / pan_right | Pan Left / Pan Right | alto lateral |
-| static, crane_down, truck_left/right, rack_focus | ninguno: placa estática y movimiento en el prompt | según el movimiento |
+**Nunca dos movimientos.** Si la placa trae la cámara animada (par `start`/`end` de un movimiento
+`baked_move`), el preset va en sostén y el prompt describe solo el sujeto. Si la placa es estática,
+el preset es el que mueve y el prompt no describe cámara. `pack_shot.py` aplica esta regla solo.
+
+El sostén verificado es **`Static`**: "Hold" no existe en la página. `hold_presets` en el mapa lo lista.
+
+| Nuestro | Preset real (Camera Controls) | Aire requerido | `applies_when` |
+| --- | --- | --- | --- |
+| orbit | 360 Orbit | bajo | `baked_move` |
+| dolly_in | Dolly In | alto al frente | `baked_move` |
+| dolly_out | Dolly Out | alto en bordes | `baked_move` |
+| crash_zoom_in | Crash Zoom In | alto en bordes | `baked_move` |
+| crane_up / crane_down | Crane Up / Crane Down | alto arriba / abajo | `baked_move` |
+| fpv | FPV Drone | alto general | `static_plate` |
+| bullet_time | Bullet Time | bajo | `static_plate` |
+| turntable | Lazy Susan | bajo | `baked_move` |
+| pov | Object POV ("POV" no existe; es la vista de un objeto) | bajo | `baked_move` |
+| pan_left / pan_right | Pan Left / Pan Right | alto lateral | `static_plate` |
+| truck_left / truck_right | Dolly Left / Dolly Right (así llama Higgsfield al lateral) | alto lateral | `baked_move` |
+| static | Static | bajo | `static_plate` |
+| rack_focus | Focus Change | bajo | `baked_move` |
+| parallax_slide | ninguno: `prompt_only`, el movimiento va en el prompt | alto lateral | `static_plate` |
 
 ## Fórmula de prompt
 
@@ -81,7 +90,10 @@ cámara. Confirmá el nombre en la UI y cambiá `verified` a `true` en el mapa c
 
 ## Caso real: el template de producto
 
-`product_turntable` sobre negro **falla** como placa: YAVG 26.8, 64% de píxeles bajo 20 y altas en
-255 (target `plate`); en `clay`, 38% bajo 20 por el fondo negro. Es el diseño del template (packshot
-sobre negro), no un bug del lint. Para usarlo como placa: subí el world a un gris oscuro o levantá el
-piso, y bajá las luces especulares hasta que `plate_lint` pase.
+El lint mide el **centro** (70% × 70%), así que un fondo negro intencional no lo castiga; el clipping se
+mide en el cuadro entero. Perfiles: `plate` (YAVG ≥ 40, ≤ 10% aplastado, ≤ 3% clip), `clay` (30 / 35% /
+3%) y `packshot` (15 / 70% / 6%, fondo negro intencional).
+
+`product_turntable` con `--profile packshot` fallaba por poco (70–73% aplastado en el centro). Se arregló
+el render, no el umbral: piso 0.003 → 0.012, plato 0.02 → 0.05 y luz trasera 4 → 8 W. Ahora pasa con
+53–56% aplastado y 0% de clipping.

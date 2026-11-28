@@ -1,10 +1,13 @@
 # Blender Cinema Forge
 
-![Ejemplo de render: frasco de vidrio girando sobre un plato negro, Cycles](docs/media/demo.gif)
+Renders de Blender listos para animar con imagen-a-video (Higgsfield o similar).
 
-Renders de Blender listos para animar con imagen-a-video. Una skill de Claude Code que arma la escena, renderiza
-placas de keyframe limpias (plate, clay, control), las valida y deja un pack listo para subir a Higgsfield o similar.
-El GIF es un ejemplo del render, no del video final.
+Render de origen para animar, no el video final:
+
+![Render de origen: frasco de vidrio girando sobre un plato negro, Cycles](docs/media/demo.gif)
+
+Una skill de Claude Code que arma la escena, renderiza placas de keyframe limpias (plate, clay, control), las
+valida con perfiles y deja un pack listo para subir al modelo de imagen-a-video.
 
 [![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -13,9 +16,9 @@ El GIF es un ejemplo del render, no del video final.
 
 ## El problema
 
-- Pedirle "un video 3D" a un agente devuelve un `.blend` a medio hacer, sin plan ni criterio de terminado.
-- El color se rompe en la entrega: el EXR es lineal y el MP4 sale lavado o quemado.
-- Nadie verifica nada: frames negros, fps cambiados y audio fuera de nivel llegan al cliente.
+- Un modelo de imagen-a-video amplifica todo lo que trae la placa: grano, negros aplastados, bordes sucios.
+- Pedirle "un render 3D" a un agente devuelve un `.blend` a medio hacer, sin criterio de terminado.
+- Nadie verifica la placa antes de subirla: aspecto, niveles y aire para el movimiento se descubren tarde.
 
 ## Quickstart
 
@@ -34,20 +37,20 @@ Después, en Claude Code: `/blender-cinema` y el brief. Ejemplo: *"6 s, dron orb
 | --- | --- |
 | `SKILL.md` | 12 fases con 4 gates; el entregable por defecto es una placa, no un film |
 | `scripts/still.py` | Placas de keyframe: `plate` neutra, `clay` gris, `control` EXR; aspectos de video; par A/B |
-| `scripts/plate_lint.py` | QC de placa: aspecto, resolución, niveles, aire para el movimiento |
+| `scripts/plate_lint.py` | QC de placa con perfiles `plate`/`clay`/`packshot`: aspecto, niveles del centro, clipping, aire |
 | `scripts/pack_shot.py` | Pack para subir: placa, prompt, preset, negativo, README |
-| `presets/higgsfield_map.json` | Movimiento → preset sugerido de Higgsfield (sin verificar en la UI) |
+| `presets/higgsfield_map.json` | Movimiento → preset de Higgsfield Camera Controls, 16 nombres verificados (2026-11-28) |
 | `scripts/plan.py` | Lint del shotlist y presupuesto de render; exit 1 si algo no cierra |
 | `scripts/render_sequence.py` | Render por frame, reanudable: PNG, DPX 10-bit con AgX horneado, EXR multicapa |
-| `scripts/encode_delivery.py` | Si se pide un film: MP4, WebM, master ProRes y contact sheet |
 | `scripts/qc_report.py` | Frames negros, congelados, fps, LUFS |
 | `scripts/validate_scene.py` | Cámara, rango, muestras, texturas perdidas, polígonos |
 | `scripts/apply_preset.py` | Presets de cámara, luz y look; órbita con ease; `--subject/--fill` |
 | `scripts/framing.py` | Distancia para un encuadre, FOV, dolly zoom, límite de paneo |
 | `scripts/fetch_asset.py` | Poly Haven y ambientCG con sha256 en `CREDITS.md` |
-| `scripts/selfcheck.sh` | Render + encode + QC de los tres caminos de color |
+| `scripts/selfcheck.sh` | Placa clay + lint + pack, y los tres caminos de color del film |
 | `templates/` | Producto, paisaje, retrato y corredor sci-fi; tres con escena procedural (`scene.py`) |
 | `presets/` · `cookbook/` | Rigs JSON y seis recetas con criterio de terminado |
+| `scripts/encode_delivery.py` | Opcional, solo para film completo: MP4, WebM, master ProRes, contact sheet |
 
 ## Lo que no hace (todavía)
 
@@ -63,6 +66,11 @@ Después, en Claude Code: `/blender-cinema` y el brief. Ejemplo: *"6 s, dron orb
 Detalle por versión y backend en [`COMPAT.md`](COMPAT.md). ¿Falta algo que necesitás? [Abrí un issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
 
 ## Galería
+
+| Placa clay → placa neutra → resultado graduado | |
+| --- | --- |
+| ![Placa clay del frasco](gallery/plate_clay.jpg) | ![Placa neutra del frasco](gallery/plate_neutral.jpg) |
+| ![Resultado graduado del frasco](gallery/product.jpg) | Las tres etapas del mismo frame: forma, placa para subir, look final |
 
 | Establishing al atardecer | Corredor sci-fi |
 | --- | --- |
