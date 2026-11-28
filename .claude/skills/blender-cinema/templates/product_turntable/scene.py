@@ -20,8 +20,8 @@ k.world_color((0.004, 0.004, 0.005))
 glass = k.material("glass", (0.97, 0.97, 0.97), rough=0.02, transmission=1.0, ior=1.5)
 amber = k.material("amber", (0.85, 0.42, 0.08), rough=0.0, transmission=1.0, ior=1.33)
 gold = k.material("gold", (1.0, 0.74, 0.32), rough=0.18, metal=1.0)
-plate = k.material("plate", (0.02, 0.02, 0.022), rough=0.32, metal=1.0)
-floor = k.material("floor", (0.003, 0.003, 0.0035), rough=0.38)
+plate = k.material("plate", (0.05, 0.05, 0.055), rough=0.32, metal=1.0)
+floor = k.material("floor", (0.012, 0.012, 0.013), rough=0.38)  # not pure black: plates need detail
 
 bpy.ops.mesh.primitive_plane_add(size=60)
 k.assign(k.active(), floor).name = "FLOOR"
@@ -84,7 +84,7 @@ for name, x in (("STRIP_L", -2.2), ("STRIP_R", 2.2)):  # edge lights for the gla
     strip = k.area(name, (x, 1.6, 1.0), target, 260, (0.25, 2.6), 6500)
     if hasattr(strip, "light_linking"):  # Blender 4.0+: strips light the bottle, not the floor
         strip.light_linking.receiver_collection = product
-back = k.area("BACK", (0, 2.4, 0.45), (0, 0, 0.45), 4, (1.8, 1.3), 3400)  # radiance ~0.5
+back = k.area("BACK", (0, 2.4, 0.45), (0, 0, 0.45), 8, (1.8, 1.3), 3400)  # radiance ~1.1
 back.visible_camera = False  # only seen through the glass: the amber glows
 if hasattr(back, "light_linking"):
     back.light_linking.receiver_collection = product

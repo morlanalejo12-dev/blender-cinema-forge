@@ -4,7 +4,7 @@ description: Blender renders ready to animate with image-to-video (Higgsfield an
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -111,7 +111,7 @@ will animate. No baked grain, vignette or bloom (the model amplifies them). Clay
 
 ```bash
 blender -b scene.blend -P scripts/still.py -- --out packs/S010 --shot S010 --target plate --aspect 16:9
-python3 scripts/plate_lint.py packs/S010/start_0001.png --move <move>
+python3 scripts/plate_lint.py packs/S010/start_0001.png --profile plate|clay|packshot --move <move>
 ```
 
 Targets `plate` / `clay` / `control`, aspects from a closed list, `--pair` for start/end, air for the

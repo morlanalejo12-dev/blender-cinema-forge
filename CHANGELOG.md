@@ -4,6 +4,21 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-28
+
+### Fixed
+
+- `plate_lint.py` mide niveles en el centro 70% × 70% y el clipping en el cuadro entero; perfiles
+  `plate`, `clay` y `packshot`. Un fondo negro intencional ya no da falso negativo.
+- `product_turntable`: piso, plato y luz trasera levantados para que la placa pase `packshot`.
+
+### Changed
+
+- `presets/higgsfield_map.json`: 16 nombres verificados en higgsfield.ai/camera-controls con fuente,
+  librería y fecha; `POV` pasa a `Object POV`; `parallax_slide` queda `prompt_only`.
+- `pack_shot.py --profile`. Galería con placa clay, placa neutra y resultado graduado; README encabezado
+  por imagen-a-video y ProRes como salida opcional.
+
 ## [1.2.0] - 2026-11-28
 
 ### Added

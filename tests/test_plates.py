@@ -23,8 +23,9 @@ pack = _load("pack_shot")
 needs_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
 
 
-def _plate(tmp_path, name, size, color, box=None):
-    vf = f"drawbox=x=iw*0.35:y=ih*0.3:w=iw*0.3:h=ih*0.4:color={box}:t=fill" if box else "null"
+def _plate(tmp_path, name, size, color, box=None, big=False):
+    geo = "x=iw*0.25:y=ih*0.2:w=iw*0.5:h=ih*0.6" if big else "x=iw*0.35:y=ih*0.3:w=iw*0.3:h=ih*0.4"
+    vf = f"drawbox={geo}:color={box}:t=fill" if box else "null"
     out = tmp_path / name
     subprocess.run(
         [
@@ -82,9 +83,14 @@ def test_every_move_has_a_map_entry():
         assert {"preset", "air", "direction", "verified"} <= set(entry), m
 
 
-def test_no_preset_claims_verification():
+def test_map_only_holds_verified_names_or_prompt_only():
     mapping = json.loads((SKILL / "presets/higgsfield_map.json").read_text(encoding="utf-8"))
-    assert not any(e["verified"] for e in mapping["moves"].values())
+    for move, e in mapping["moves"].items():
+        if e["preset"] is None:
+            assert e["mode"] == "prompt_only" and not e["verified"], move
+        else:
+            assert e["verified"] and e["source"].startswith("https://") and e["verified_at"], move
+            assert e["library"], move
 
 
 def test_prompt_has_no_scale_change_line_and_no_style_words():
@@ -92,3 +98,35 @@ def test_prompt_has_no_scale_change_line_and_no_style_words():
     text = pack.prompt_text("a glass bottle", entry, "label, cap", "slow")
     assert "No change of scale" in text and "Keep identical: label, cap." in text
     assert not re.search(r"cinematic|epic|stunning|beautiful", text, re.I)
+
+
+@needs_ffmpeg
+def test_packshot_on_black_passes_packshot_fails_plate(tmp_path):
+    img = _plate(tmp_path, "k.png", "2048x1152", "black", "0xb4b4b4", big=True)
+    assert lint_mod.lint(img, profile="packshot")[0] == []
+    assert any("crushed" in f for f in lint_mod.lint(img, profile="plate")[0])
+
+
+@needs_ffmpeg
+def test_center_crop_catches_burned_subject_on_dark_background(tmp_path):
+    img = _plate(tmp_path, "h.png", "2048x1152", "black", "white", big=True)
+    fails = lint_mod.lint(img, profile="packshot")[0]
+    assert any("clipped" in f for f in fails)
+
+
+def test_baked_moves_have_a_verified_hold_preset():
+    mapping = json.loads((SKILL / "presets/higgsfield_map.json").read_text(encoding="utf-8"))
+    verified = {e["preset"] for e in mapping["moves"].values() if e["verified"]}
+    assert mapping["hold_presets"] and set(mapping["hold_presets"]) <= verified
+    for move, e in mapping["moves"].items():
+        assert e["applies_when"] in {"baked_move", "static_plate"}, move
+
+
+def test_never_two_moves():
+    mapping = json.loads((SKILL / "presets/higgsfield_map.json").read_text(encoding="utf-8"))
+    _, orbit = pack.resolve("orbit", mapping)
+    preset, describe = pack.choose(orbit, mapping, has_end=True)
+    assert preset == "Static" and not describe
+    text = pack.prompt_text("a bottle", orbit, "label", "slow", describe)
+    assert "orbits" not in text and "no camera motion" in text
+    assert pack.choose(orbit, mapping, has_end=False) == ("360 Orbit", True)

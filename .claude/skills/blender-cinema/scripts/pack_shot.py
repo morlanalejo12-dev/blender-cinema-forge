@@ -32,11 +32,26 @@ def resolve(move, mapping=None):
     return key, mapping["moves"][key]
 
 
-def prompt_text(subject, entry, keep, speed):
+def choose(entry, mapping, has_end):
+    """Never two moves: (preset, describe_camera). A start/end pair of a baked move already
+    carries the camera, so the preset only holds and the prompt describes the subject."""
+    if entry.get("applies_when") == "baked_move" and has_end:
+        return mapping["hold_presets"][0], False
+    return entry["preset"], True
+
+
+def prompt_text(subject, entry, keep, speed, describe_camera=True):
+    move = f" {entry['direction'][0].upper()}{entry['direction'][1:]}." if describe_camera else ""
+    hold = (
+        []
+        if describe_camera
+        else ["The camera move is already in the keyframes; add no camera motion."]
+    )
     return (
         "\n".join(
             [
-                f"{subject}. {entry['direction'][0].upper()}{entry['direction'][1:]}.",
+                f"{subject}.{move}",
+                *hold,
                 f"Keep identical: {keep}.",
                 f"Speed: {SPEEDS[speed]}.",
                 "No change of scale of the subject.",
@@ -54,6 +69,7 @@ def main():
     ap.add_argument("--keep", default="geometry, label, logo, lighting")
     ap.add_argument("--speed", choices=list(SPEEDS), default="slow")
     ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
+    ap.add_argument("--profile", choices=["plate", "clay", "packshot"], default="plate")
     a = ap.parse_args()
 
     meta = json.load(open(os.path.join(a.dir, "still.json"), encoding="utf-8"))
@@ -67,7 +83,7 @@ def main():
     key, entry = resolve(a.move)
     lint_lines, failed = [], False
     for p in plates:
-        fails, warns, _ = plate_lint.lint(p, key)
+        fails, warns, _ = plate_lint.lint(p, key, a.profile)
         failed |= bool(fails)
         lint_lines += [f"- {os.path.basename(p)}: {'FAIL' if fails else 'OK'}"]
         lint_lines += [f"  - {x}" for x in fails + warns]
@@ -75,10 +91,14 @@ def main():
         print("\n".join(lint_lines))
         sys.exit("plate_lint failed; fix the plate or pass --force")
 
-    preset = entry["preset"] or "none (static plate, move described in prompt.txt)"
+    mapping = json.load(open(MAP, encoding="utf-8"))
+    chosen, describe = choose(entry, mapping, "end" in meta["files"])
+    preset = chosen or "none (static plate, move described in prompt.txt)"
+    if not describe:
+        preset += " (hold: the start/end pair already carries the move)"
     write = lambda name, text: open(os.path.join(a.dir, name), "w", encoding="utf-8").write(text)  # noqa: E731
-    write("prompt.txt", prompt_text(a.subject, entry, a.keep, a.speed))
-    write("preset.txt", (entry["preset"] or "none") + "\n")
+    write("prompt.txt", prompt_text(a.subject, entry, a.keep, a.speed, describe))
+    write("preset.txt", (chosen or "none") + "\n")
     write("negative.txt", NEGATIVE + "\n")
     files = "\n".join(f"- `{f}`: {role} keyframe" for role, f in meta["files"].items())
     write(
@@ -94,7 +114,7 @@ def main():
             "- `still.json`: frame, camera and lens of the render\n\n"
             f"Move `{key}`, air required: {entry['air']}. Preset verified in the UI: "
             f"{'yes' if entry['verified'] else 'no, confirm the name before generating'}.\n\n"
-            "## plate_lint\n\n" + "\n".join(lint_lines) + "\n"
+            f"## plate_lint (profile {a.profile})\n\n" + "\n".join(lint_lines) + "\n"
         ),
     )
     print(f"pack ready: {a.dir} (move {key}, preset {preset})")
