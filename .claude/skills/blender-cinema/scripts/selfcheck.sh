@@ -63,6 +63,20 @@ python3 "$SK/scripts/encode_delivery.py" --frames "$TMP/renders/dpx" --out "$TMP
 not_black "$TMP/dist/c_master.mov"
 python3 "$SK/scripts/qc_report.py" --video "$TMP/dist/c.mp4" --expect-fps 24 >/dev/null || { echo "FAIL: qc dpx"; exit 1; }
 
+echo "== plate: clay 16:9 + plate_lint + pack_shot"
+blender -b "$TMP/scene.blend" -P "$SK/scripts/still.py" -- --out "$TMP/packs/S010" --shot S010 \
+  --target clay --aspect 16:9 --long-edge 1280 --samples 8 >"$TMP/still.log" 2>&1 ||
+  { tail -20 "$TMP/still.log"; echo "FAIL: still.py"; exit 1; }
+python3 "$SK/scripts/plate_lint.py" "$TMP"/packs/S010/start_*.png --move orbit >/dev/null ||
+  { python3 "$SK/scripts/plate_lint.py" "$TMP"/packs/S010/start_*.png --move orbit; echo "FAIL: plate_lint"; exit 1; }
+python3 "$SK/scripts/pack_shot.py" --dir "$TMP/packs/S010" --move orbit --subject "an empty grey studio" >/dev/null ||
+  { echo "FAIL: pack_shot"; exit 1; }
+for f in prompt.txt preset.txt negative.txt README.md still.json; do
+  [ -s "$TMP/packs/S010/$f" ] || { echo "FAIL: pack missing $f"; exit 1; }
+done
+echo "  pack: $(ls "$TMP/packs/S010" | tr '
+' ' ')"
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }
