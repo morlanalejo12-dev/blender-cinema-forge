@@ -1,0 +1,34 @@
+name: smoke-render
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".claude/skills/blender-cinema/**", "examples/**", ".github/workflows/smoke-render.yml"]
+
+jobs:
+  selfcheck:
+    name: blender ${{ matrix.blender }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        blender: ["4.2.22", "4.5.3", "5.2.2"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xz-utils \
+            libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+      - name: blender ${{ matrix.blender }} from download.blender.org
+        run: |
+          V=${{ matrix.blender }}; S=${V%.*}
+          BASE="https://download.blender.org/release/Blender$S"
+          curl -fsSLo blender.tar.xz "$BASE/blender-$V-linux-x64.tar.xz"
+          curl -fsSL "$BASE/blender-$V.sha256" | grep linux-x64 | sed 's/ .*/  blender.tar.xz/' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/blender" && tar -xJf blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - uses: astral-sh/setup-uv@v6
+      - run: blender --version && ffmpeg -version | head -1 && uv --version
+      - run: bash .claude/skills/blender-cinema/scripts/selfcheck.sh

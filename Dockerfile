@@ -26,4 +26,5 @@ RUN curl -fsSLo /tmp/blender.tar.xz \
 RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh && uv --version
 
 WORKDIR /work
+COPY . /work
 CMD ["bash", ".claude/skills/blender-cinema/scripts/selfcheck.sh"]
