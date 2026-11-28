@@ -6,7 +6,7 @@ Skill de Claude Code que lleva una idea a un video 3D graduado y con QC en Blend
 
 [![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20probado%205.2-orange)
+[![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20probado%204.2%2C%204.5%2C%205.2-orange)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/smoke-render.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
 ## El problema
