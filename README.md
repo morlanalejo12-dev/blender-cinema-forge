@@ -110,7 +110,7 @@ Preset, samples and minutes for every render in [`gallery/`](gallery/README.md).
 
 Scenes and materials are procedural. External assets only CC0 (Poly Haven, ambientCG, Poly Pizza,
 Kenney) or CC-BY with automatic attribution in `CREDITS.md`. The social image title is rendered with
-Blender's built-in font. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender` (MIT),
+Blender's built-in font. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender` (GPL-3.0-or-later from 2.4.0, MIT up to 2.3.4),
 the official Blender Lab MCP (GPL-3.0). Pan-speed rule from RED Digital Cinema, cited in
 `camera-moves.md`. See
 [`assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
