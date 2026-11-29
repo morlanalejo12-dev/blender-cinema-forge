@@ -27,8 +27,10 @@ jobs:
         run: |
           V=${{ matrix.blender }}; S=${V%.*}
           BASE="https://download.blender.org/release/Blender$S"
-          curl -fsSLo blender.tar.xz "$BASE/blender-$V-linux-x64.tar.xz"
-          curl -fsSL "$BASE/blender-$V.sha256" | grep linux-x64 | sed 's/ .*/  blender.tar.xz/' | sha256sum -c -
+          # download.blender.org sometimes answers 403 to CI runners: retry, same official source
+          C="curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -A blender-cinema-forge-ci"
+          $C -o blender.tar.xz "$BASE/blender-$V-linux-x64.tar.xz"
+          $C "$BASE/blender-$V.sha256" | grep linux-x64 | sed 's/ .*/  blender.tar.xz/' | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/blender" && tar -xJf blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - uses: astral-sh/setup-uv@v6
