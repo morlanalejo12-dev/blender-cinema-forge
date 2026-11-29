@@ -1,9 +1,12 @@
 # Presets
 
-Rigs de camara, esquemas de luz y looks. Todos JSON, todos punto de partida: el shotlist manda.
+Camera rigs, light schemes, looks and the Higgsfield preset map. All JSON, all starting points: the
+brief decides.
 
 ```bash
 python3 scripts/apply_preset.py --scene scene.blend --camera orbit_clean --light golden_hour
 ```
 
-Un preset no reemplaza el criterio. Si el plano pide otra cosa, cambia el preset, no el plano.
+`higgsfield_map.json` maps each move to a preset verified on higgsfield.ai/camera-controls, with the
+date it was checked. A preset does not replace judgement: if the shot needs something else, change the
+preset, not the shot.

@@ -1,6 +1,6 @@
 {
   "project": {
-    "title": "Faro al atardecer",
+    "title": "Lighthouse at sunset",
     "duration_s": 12,
     "aspect": "16:9",
     "fps": 24,
@@ -15,7 +15,7 @@
       "camera_move": "crane_down",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Grua que baja desde el cielo hasta el acantilado",
+      "description": "Crane down from the sky to the cliff",
       "estimated_gpu_minutes": 40
     },
     {
@@ -25,7 +25,7 @@
       "camera_move": "truck_right",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Travelling lateral con el faro en tercios",
+      "description": "Lateral tracking shot with the lighthouse on a third",
       "estimated_gpu_minutes": 30
     },
     {
@@ -35,7 +35,7 @@
       "camera_move": "static",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Compresion: linterna del faro contra el sol",
+      "description": "Compression: the lighthouse lantern against the sun",
       "estimated_gpu_minutes": 20
     }
   ]

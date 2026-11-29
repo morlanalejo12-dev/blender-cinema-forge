@@ -470,7 +470,6 @@ def launch():
 
 
 if __name__ == "__main__":
-    if bpy is not None:
-        inside_blender()
-    else:
-        launch()
+    import clierr
+
+    clierr.run(inside_blender if bpy is not None else launch, __file__)

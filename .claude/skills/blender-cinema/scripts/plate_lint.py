@@ -13,7 +13,7 @@ Profiles (center crop):   YAVG min   crushed (<20, with YMIN < 6)   clipped (>25
 Always: aspect from the list, long edge >= 1280, center YAVG <= 215; for exit moves
 (dolly_out, crash_zoom_in, crane_up) the subject must clear the 8% margin and stay under 92%
 of the width. Warnings: subject touching the edge, low contrast (YHIGH - YLOW < 30).
-Edge and air use cropdetect against a dark background; on a light one they are reported
+Edge and margin use cropdetect against a dark background; on a light one they are reported
 as not measurable, never guessed.
 """
 
@@ -169,12 +169,12 @@ def lint(path, move=None, profile="plate"):
     box = content_box(path)
     full = box is None or (box[2] >= w - 4 and box[3] >= h - 4)
     if full:
-        air = "not measurable (background is not dark)"
+        margin = "not measurable (background is not dark)"
         if move in EXIT_MOVES:
-            warns.append(f"air for {move}: {air}; check the 8% margin by eye")
+            warns.append(f"margin for {move}: {margin}; check the 8% margin by eye")
     else:
         x, y, bw, bh = box
-        air = f"subject box {bw}x{bh} at {x},{y}"
+        margin = f"subject box {bw}x{bh} at {x},{y}"
         if x <= 2 or y <= 2 or x + bw >= w - 2 or y + bh >= h - 2:
             warns.append("subject touches the frame edge")
         if move in EXIT_MOVES:
@@ -182,7 +182,7 @@ def lint(path, move=None, profile="plate"):
             inside = x >= mx and y >= my and x + bw <= w - mx and y + bh <= h - my
             if bw > w * MAX_WIDTH or not inside:
                 fails.append(
-                    f"no air for {move}: subject {bw / w:.0%} wide, needs the 8% margin clear"
+                    f"no margin for {move}: subject {bw / w:.0%} wide, needs the 8% margin clear"
                 )
 
     stats = {
@@ -191,7 +191,7 @@ def lint(path, move=None, profile="plate"):
         "profile": profile,
         "center_dark": round(dark, 4),
         "clipped": round(clip, 4),
-        "air": air,
+        "margin": margin,
         **{k: st.get(k) for k in ("YMIN", "YLOW", "YAVG", "YHIGH", "YMAX")},
     }
     return fails, warns, stats
@@ -225,4 +225,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import clierr
+
+    clierr.run(main, __file__)

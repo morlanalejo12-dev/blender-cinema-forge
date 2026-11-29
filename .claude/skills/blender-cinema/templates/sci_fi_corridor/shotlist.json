@@ -1,6 +1,6 @@
 {
   "project": {
-    "title": "Corredor sci-fi",
+    "title": "Sci-fi corridor",
     "duration_s": 14,
     "aspect": "16:9",
     "fps": 24,
@@ -15,7 +15,7 @@
       "camera_move": "dolly_forward",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Avance por el centro del pasillo",
+      "description": "Forward through the centre of the corridor",
       "estimated_gpu_minutes": 40
     },
     {
@@ -25,7 +25,7 @@
       "camera_move": "static",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Plano fijo simetrico, punto de fuga centrado",
+      "description": "Locked symmetric shot, centred vanishing point",
       "estimated_gpu_minutes": 20
     },
     {
@@ -35,7 +35,7 @@
       "camera_move": "truck_left",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Lateral entre paneles, luces en primer plano",
+      "description": "Lateral between panels, lights in the foreground",
       "estimated_gpu_minutes": 30
     },
     {
@@ -45,7 +45,7 @@
       "camera_move": "rack_focus",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Cambio de foco de un panel a la puerta",
+      "description": "Focus change from a panel to the door",
       "estimated_gpu_minutes": 15
     }
   ]

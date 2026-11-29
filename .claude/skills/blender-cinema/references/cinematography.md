@@ -1,31 +1,31 @@
-# Lenguaje cinematográfico
+# Cinematic language
 
-## Ópticas (sensor 36 mm)
+## Lenses (36 mm sensor)
 
-| mm | Uso |
+| mm | Use |
 | --- | --- |
-| 14–18 | Establishing, distorsión dramática, interiores chicos |
-| 24–28 | Plano general con contexto |
-| 35 | Plano medio, el caballo de batalla |
-| 50 | Retrato neutro, punto de vista humano |
-| 85–135 | Compresión, aislar al sujeto, close-up |
+| 14–18 | Establishing, dramatic distortion, small interiors |
+| 24–28 | Wide shot with context |
+| 35 | Medium shot, the workhorse |
+| 50 | Neutral portrait, human point of view |
+| 85–135 | Compression, isolate the subject, close-up |
 
-## Movimientos
+## Moves
 
-Orbital, dolly-in/out, pedestal, truck, crane, whip pan, handheld con noise. Siempre con ease-in
-y ease-out. Un movimiento por plano; dos solo si uno es pasivo.
+Orbit, dolly in/out, pedestal, truck, crane, whip pan, handheld with noise. Always ease in and ease
+out. One move per shot; two only if one is passive. Speeds and rigs: `camera-moves.md`.
 
-## Continuidad
+## Continuity
 
-Regla de los 180°, dirección de pantalla constante, eyeline coherente, mismo lado de la luz entre
-planos del mismo espacio.
+180-degree rule, consistent screen direction, coherent eyeline, light from the same side across
+shots of the same space.
 
-## Composición
+## Composition
 
-Tercios o simetría, nunca centro por accidente. Headroom 1/3 superior en planos medios. Aire en la
-dirección de la mirada. Horizonte nivelado salvo tilt intencional.
+Thirds or symmetry, never centered by accident. Headroom in the top third on medium shots. Leave
+space in the direction of the gaze. Level horizon unless the tilt is intentional.
 
-## Errores que matan un plano
+## Shot killers
 
-14 mm en un close-up, cámara a la altura del ombligo, zoom y dolly a la vez, movimiento lineal sin
-ease, corte entre dos planos con la misma focal.
+14 mm on a close-up, camera at belly height, zoom and dolly at once, linear moves without easing, a cut
+between two shots on the same focal length.

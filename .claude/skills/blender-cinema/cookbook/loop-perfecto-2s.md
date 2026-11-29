@@ -1,26 +1,27 @@
-# Loop perfecto de 2 s
+# Perfect 2-second loop
 
-## Objetivo
+## Goal
 
-48 frames que se repiten sin salto visible: para redes, fondos web y GIFs.
+48 frames that repeat without a visible jump: for social, web backgrounds and GIFs. The simple
+`abstract_loop` archetype is built this way.
 
-## Shotlist mínimo
+## Minimal shotlist
 
-| id | frames | lente | movimiento | qué |
+| id | frames | lens | move | what |
 | --- | --- | --- | --- | --- |
-| S010 | 48 | 50 | turntable | Plato que gira 90° (simetría de 4) o 360° |
+| S010 | 48 | 50 | turntable | A plinth turning 90° (4-fold symmetry) or 360° |
 
 ## Preset
 
-`templates/product_turntable/` con `--frames 48`.
+`templates/product_turntable/` with `--frames 48`, or `build_scene.py --archetype abstract_loop`.
 
-## Ajustes clave
+## Key settings
 
-- El frame 49 tiene que ser igual al frame 1: rendereá 1–48 y animá hasta 49.
-- Interpolación **lineal** en todo lo que gira; ease rompe el loop.
-- Rotación que respete la simetría del objeto: 90° para un frasco rectangular, 360° si no es simétrico.
-- Ruido, partículas y texturas animadas con período que divida 48 frames.
-- Seed fija por frame (`cycles.use_animated_seed = False`) para que el grano no salte en el corte.
+- Frame 49 has to equal frame 1: render 1–48 and animate up to 49.
+- **Linear** interpolation on everything that turns; easing breaks the loop.
+- A rotation that respects the object's symmetry: 90° for a rectangular bottle, 360° if it is not symmetric.
+- Noise, particles and animated textures with a period that divides 48 frames.
+- A fixed seed per frame (`cycles.use_animated_seed = False`) so the grain does not jump at the cut.
 
 ```bash
 blender -b scene.blend -P scripts/render_sequence.py -- --out renders/loop --shot S010 --start 1 --end 48
@@ -28,11 +29,11 @@ python3 scripts/encode_delivery.py --frames renders/loop --out dist --name loop 
 ffmpeg -stream_loop 3 -i dist/loop.mp4 -c copy dist/loop_x4.mp4
 ```
 
-## Errores típicos
+## Typical mistakes
 
-- Animar 1–48 y rendear 1–48: el último y el primero son iguales y el loop "tartamudea".
-- Motion blur que mira frames fuera del rango: el primer frame no matchea.
+- Animating 1–48 and rendering 1–48: the last and first frames match and the loop stutters.
+- Motion blur sampling frames outside the range: the first frame does not match.
 
-## Criterio de terminado
+## Definition of done
 
-`loop_x4.mp4` visto a 100% no muestra ningún salto en los cortes.
+`loop_x4.mp4` viewed at 100% shows no jump at the cuts.

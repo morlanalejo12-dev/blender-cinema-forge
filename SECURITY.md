@@ -1,21 +1,21 @@
-# Seguridad
+# Security
 
-## Superficie de riesgo
+## Attack surface
 
-El addon MCP abre un socket TCP en `localhost:9876` **sin autenticación ni cifrado**: cualquiera
-que alcance el puerto puede ejecutar Python arbitrario dentro de Blender. `execute_blender_code`
-es ejecución remota de código por diseño.
+The MCP add-on opens a TCP socket on `localhost:9876` **without authentication or encryption**: anyone
+who reaches the port can run arbitrary Python inside Blender. `execute_blender_code` is remote code
+execution by design.
 
-## Reglas
+## Rules
 
-- Dejá `BLENDER_HOST=localhost`. No expongas el puerto a la LAN.
-- Si necesitás acceso remoto, túnel SSH:
-  `ssh -L 9876:localhost:9876 usuario@host`
-- `BLENDER_MCP_SAFE_MODE=1` valida scripts antes de correrlos.
-- Guardá el `.blend` antes de cada `execute_blender_code`.
-- Una sola instancia del servidor MCP a la vez.
+- Keep `BLENDER_HOST=localhost`. Do not expose the port to the LAN.
+- For remote access, use an SSH tunnel:
+  `ssh -L 9876:localhost:9876 user@host`
+- `BLENDER_MCP_SAFE_MODE=1` validates scripts before they run (ahujasid backend; it covers the MCP path only).
+- Save the `.blend` before every `execute_blender_code`.
+- One MCP server instance at a time.
 
-## Binarios
+## Binaries
 
-Todo se instala desde fuentes oficiales: instalador de `uv`, Homebrew, winget, apt/snap o tarballs
-de `download.blender.org`. Sin mirrors de terceros. Los assets se verifican por sha256 en `CREDITS.md`.
+Everything installs from official sources: the `uv` installer, Homebrew, winget, apt/snap or tarballs
+from `download.blender.org`. No third-party mirrors. Assets are checked by sha256 in `CREDITS.md`.

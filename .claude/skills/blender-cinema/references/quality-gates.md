@@ -1,33 +1,28 @@
 # Gates
 
-## G1 — Shotlist
+## G1 — Brief and shotlist
 
-- [ ] Duración, aspecto y fps declarados
-- [ ] Cobertura: establishing, sujeto, detalle, reacción, salida
-- [ ] Sin dos planos seguidos con misma focal y movimiento
-- [ ] Estimación de render dentro del presupuesto
-- [ ] Cada asset tiene línea de licencia
+- [ ] `brief.json` written by `intake.py` and valid
+- [ ] Subject, purpose, move, aspect and duration stated
+- [ ] No two consecutive shots with the same lens and move (`plan.py`)
+- [ ] Render estimate within budget
+- [ ] Every asset has a licence line
 
-## G2 — Animatic
+## G2 — Scene
 
-- [ ] Cada plano se lee a 480p con materiales planos
-- [ ] Cortes motivados, dirección de pantalla sostenida
-- [ ] Ningún plano de más de 8 s sin razón
-- [ ] Ritmo aprobado por el usuario
+- [ ] `build_scene.py` within budget for its archetype (simple mode)
+- [ ] Background, midground and subject at least 0.25 apart in value
+- [ ] Subject readable as a silhouette, with margin for the move
 
-## G3 — Pre-final
+## G3 — Plate
 
-- [ ] `validate_scene.py` sin bloqueantes
-- [ ] Falso color sin clipeo sobre el sujeto
-- [ ] Horizonte nivelado, headroom correcto
-- [ ] Focal, movimiento y duración coinciden con el shotlist
-- [ ] Texturas en resolución final, sin placeholders 1k
-- [ ] 1 frame de prueba a settings finales revisado
+- [ ] `plate_lint.py` passes with the right profile (`plate`, `clay` or `packshot`)
+- [ ] Level horizon, correct headroom
+- [ ] Mask covers the subject only
+- [ ] One test frame at final settings reviewed
 
-## G4 — Entrega
+## G4 — Pack (or film)
 
-- [ ] `qc_report.py` sin bloqueantes
-- [ ] LUFS −14 ±2, true peak ≤ −1 dBTP
-- [ ] Sin frames negros ni congelados
-- [ ] Créditos y licencias escritos
-- [ ] Master, web y contact sheet presentes
+- [ ] `pack_shot.py` wrote prompt, preset, negative and README
+- [ ] Preset name verified, no double move (hold preset on a baked move)
+- [ ] Film only: `qc_report.py` without blockers, −14 LUFS ±2, credits written

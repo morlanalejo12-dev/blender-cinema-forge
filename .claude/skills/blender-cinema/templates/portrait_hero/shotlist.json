@@ -1,6 +1,6 @@
 {
   "project": {
-    "title": "Busto heroico",
+    "title": "Hero bust",
     "duration_s": 9,
     "aspect": "16:9",
     "fps": 24,
@@ -15,7 +15,7 @@
       "camera_move": "orbit_clean",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Orbita lenta de tres cuartos a perfil",
+      "description": "Slow orbit from three-quarter to profile",
       "estimated_gpu_minutes": 20
     },
     {
@@ -25,7 +25,7 @@
       "camera_move": "dolly_in",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Dolly-in hasta plano medio",
+      "description": "Dolly in to a medium shot",
       "estimated_gpu_minutes": 15
     },
     {
@@ -35,7 +35,7 @@
       "camera_move": "static",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Close-up de la mirada, f/2",
+      "description": "Close-up of the gaze, f/2",
       "estimated_gpu_minutes": 10
     }
   ]

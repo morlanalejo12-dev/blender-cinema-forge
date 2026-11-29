@@ -1,8 +1,8 @@
 /blender-cinema
 
-Brief: <qué es, una frase>. Duración <N>s, <aspect>, <fps>, entrega <mp4/prores>.
-Referencias: <links>. Paleta: <colores>. Restricciones: <marca, texto en pantalla>.
-Presupuesto de render: <minutos de GPU>.
+I want a plate to animate with an image-to-video model. Subject: <what it is, one sentence>.
+Shot for: <packshot / hero / establishing / character / abstract>. Model move: <preset or "no movement">.
+Aspect <16:9>, about <5> s. Keep identical: <shape, label, light>. Brand: <colours, on-screen text>.
 
-Arrancá por Fase 0, seguí las fases en orden y frená en cada gate para que apruebe.
-Nada pago: CC0 de Poly Haven o ambientCG, o procedural.
+Run the intake for anything I left out, build a simple scene, render the start plate with a mask, lint it
+and hand me the pack. Nothing paid: CC0 from Poly Haven or ambientCG, or procedural.

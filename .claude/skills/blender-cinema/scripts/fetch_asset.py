@@ -43,7 +43,7 @@ def search(kind: str, query: str, limit: int):
     for k, v in hits:
         print(f"{k}  {v.get('name')}  {v.get('categories')}")
     if not hits:
-        print("sin resultados")
+        print("no results")
 
 
 def ambientcg(query: str, limit: int):
@@ -101,4 +101,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import clierr
+
+    clierr.run(main, __file__)

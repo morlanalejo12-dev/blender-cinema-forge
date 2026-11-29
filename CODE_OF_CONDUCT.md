@@ -1,4 +1,4 @@
-# Codigo de conducta
+# Code of conduct
 
-Contributor Covenant 2.1, version corta. Participacion libre de acoso. Critica tecnica directa,
-foco en el problema. Los maintainers pueden editar o rechazar contribuciones.
+Contributor Covenant 2.1, short version. Participation free of harassment. Direct technical criticism,
+focused on the problem. Maintainers may edit or reject contributions.

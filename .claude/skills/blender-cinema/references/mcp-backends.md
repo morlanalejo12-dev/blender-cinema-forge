@@ -1,48 +1,48 @@
-# Backends MCP
+# MCP backends
 
-Dos servidores MCP pueden manejar Blender. Elegí uno **al empezar la tarea** y no lo cambies a mitad:
-cada uno tiene su addon, su protocolo y sus herramientas, y ambos escuchan por defecto en el puerto
-9876, así que dos addons activos a la vez se pisan.
+Two MCP servers can drive Blender. Pick one **at the start of the task** and do not switch midway: each
+has its own add-on, protocol and tools, and both listen on port 9876 by default, so two active add-ons
+collide.
 
-| | ahujasid (por defecto) | Oficial de Blender Lab |
+| | ahujasid (default) | Official Blender Lab |
 | --- | --- | --- |
-| Paquete | `mcp-for-blender` (PyPI, Siddharth Ahuja) | `lab/blender_mcp` en projects.blender.org |
-| Blender | El addon declara 3.0+; la skill exige 4.2+. MCP usado con 5.2.2 (el CI de 4.2/4.5/5.2 no usa MCP) | 5.1+ |
-| Addon | `uvx mcp-for-blender install-addon` | Extensión `mcp-1.0.3.zip` desde blender.org/lab |
-| Servidor | `uvx mcp-for-blender` | Bundle `.mcpb` o instalación desde el código |
-| Licencia | ver el repo del autor | GPL-3.0 |
-| Extras | Assets (Poly Haven, Sketchfab, Poly Pizza), generación 3D, `look` | Docs de la API y del manual incluidos, modo background (`_for_cli`) |
-| Seguridad | `BLENDER_MCP_SAFE_MODE=1` valida el código antes de enviarlo | Sin guardas: el sitio oficial recomienda una VM |
+| Package | `mcp-for-blender` (PyPI, Siddharth Ahuja) | `lab/blender_mcp` on projects.blender.org |
+| Blender | The add-on declares 3.0+; the skill requires 4.2+. MCP used with 5.2.2 (the 4.2/4.5/5.2 CI does not use MCP) | 5.1+ |
+| Add-on | `uvx mcp-for-blender install-addon` | Extension `mcp-1.0.3.zip` from blender.org/lab |
+| Server | `uvx mcp-for-blender` | `.mcpb` bundle or an install from source |
+| Licence | MIT (github.com/ahujasid/blender-mcp) | GPL-3.0 |
+| Extras | Assets (Poly Haven, Sketchfab, Poly Pizza), 3D generation, `look` | Bundled API and manual docs, background mode (`_for_cli`) |
+| Safety | `BLENDER_MCP_SAFE_MODE=1` validates code before sending it | No guards: the official site recommends a VM |
 
-Fuentes, leídas el 2026-11-28: <https://www.blender.org/lab/mcp-server/> y el listado generado
-`readme_tools.rst` de <https://projects.blender.org/lab/blender_mcp>. Los nombres de ahujasid son los
-que expone `mcp-for-blender` 2.3.x conectado en la sesión que escribió este archivo.
+Sources, read on 2026-11-28: <https://www.blender.org/lab/mcp-server/> and the generated listing
+`readme_tools.rst` in <https://projects.blender.org/lab/blender_mcp>. The ahujasid names are the ones
+`mcp-for-blender` 2.3.x exposed while connected in the session that wrote this file.
 
-## Capacidades y nombres reales
+## Capabilities and real names
 
-La skill pide **capacidades**. Los nombres cambian entre backends y entre versiones: buscá la
-herramienta por lo que hace y confirmá el nombre con la lista que publica el servidor al conectarse.
+The skill asks for **capabilities**. Names change between backends and versions: find the tool by what
+it does and confirm the name against the list the server publishes when it connects.
 
-| Capacidad | ahujasid | Oficial | Qué devuelve |
+| Capability | ahujasid | Official | Returns |
 | --- | --- | --- | --- |
-| Estado del addon y versión | `get_addon_status` | `get_blendfile_summary_path_info` (ruta, guardado, backups) | JSON |
-| Inspeccionar la escena | `get_scene_info` | `get_objects_summary`, `get_blendfile_summary_datablocks` | JSON |
-| Detalle de un objeto | — (se hace con código) | `get_object_detail_summary` | JSON |
-| Ejecutar código en la sesión abierta | `execute_blender_code` | `execute_blender_code` | Texto o error |
-| Ejecutar código en un Blender de fondo | — | `execute_blender_code_for_cli` | Texto o error |
-| Ver el resultado | `look` | `get_screenshot_of_area_as_image`, `get_screenshot_of_window_as_image` | Imagen PNG |
-| Render rápido a disco | — (código + `render_sequence.py`) | `render_thumbnail_to_path`, `render_viewport_to_path` | Ruta del archivo |
-| Archivos faltantes | — (`validate_scene.py`) | `get_blendfile_summary_missing_files` | Lista |
-| Documentación de la API | — | `get_python_api_docs`, `search_api_docs`, `search_manual_docs` | Texto |
-| Buscar e importar assets | `search_assets`, `import_asset` | — | JSON con el objeto importado |
-| Generar un modelo | `generate_3d` | — | Objeto en escena |
+| Add-on status and version | `get_addon_status` | `get_blendfile_summary_path_info` (path, saved, backups) | JSON |
+| Inspect the scene | `get_scene_info` | `get_objects_summary`, `get_blendfile_summary_datablocks` | JSON |
+| Detail of one object | none (use code) | `get_object_detail_summary` | JSON |
+| Run code in the open session | `execute_blender_code` | `execute_blender_code` | Text or error |
+| Run code in a background Blender | none | `execute_blender_code_for_cli` | Text or error |
+| Look at the result | `look` | `get_screenshot_of_area_as_image`, `get_screenshot_of_window_as_image` | PNG image |
+| Quick render to disk | none (code + `still.py`) | `render_thumbnail_to_path`, `render_viewport_to_path` | File path |
+| Missing files | none (`validate_scene.py`) | `get_blendfile_summary_missing_files` | List |
+| API documentation | none | `get_python_api_docs`, `search_api_docs`, `search_manual_docs` | Text |
+| Search and import assets | `search_assets`, `import_asset` | none | JSON with the imported object |
+| Generate a model | `generate_3d` | none | Object in the scene |
 
-Lo que ninguno hace por la skill: renders finales, encoding y QC. Eso va siempre por `bpy` headless y
-los scripts de `scripts/`, con cualquiera de los dos backends.
+What neither does for the skill: plates, final renders, encoding and QC. Those always go through
+headless `bpy` and the scripts in `scripts/`, with either backend.
 
-## Cómo elegir
+## How to choose
 
-- Blender < 5.1, o necesitás assets o generación: **ahujasid**.
-- Blender 5.1+, querés la documentación de la API a mano o trabajás en análisis de archivos: **oficial**.
-- `BLENDER_MCP_BACKEND=ahujasid|official|auto` le dice a `doctor.py` cuál esperás. En `auto` decide por
-  la versión de Blender y, como el puerto no los distingue, cae en ahujasid.
+- Blender < 5.1, or you need assets or generation: **ahujasid**.
+- Blender 5.1+, you want the API docs at hand or you analyse files: **official**.
+- `BLENDER_MCP_BACKEND=ahujasid|official|auto` tells `doctor.py` which one you expect. In `auto` it
+  decides by Blender version and, since the port cannot tell them apart, falls back to ahujasid.

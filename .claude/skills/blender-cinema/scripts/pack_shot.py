@@ -119,7 +119,7 @@ def main():
             f"- `preset.txt`: motion preset to pick in the UI: {preset}\n"
             "- `negative.txt`: negative prompt, if the model takes one\n"
             "- `still.json`: frame, camera and lens of the render\n\n"
-            f"Move `{key}`, air required: {entry['air']}. Preset verified in the UI: "
+            f"Move `{key}`, margin required: {entry['margin']}. Preset verified in the UI: "
             f"{'yes' if entry['verified'] else 'no, confirm the name before generating'}.\n\n"
             f"## plate_lint (profile {a.profile})\n\n" + "\n".join(lint_lines) + "\n"
         ),
@@ -128,4 +128,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import clierr
+
+    clierr.run(main, __file__)

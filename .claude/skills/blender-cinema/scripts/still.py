@@ -126,6 +126,8 @@ def render_mask(sc, a, frame):
 
 def main():
     a = parse()
+    # Blender resolves a relative render path against the drive root, not the CWD
+    a.out = os.path.abspath(a.out)
     sc = bpy.context.scene
     os.makedirs(a.out, exist_ok=True)
     w, h = resolution(a.aspect, a.long_edge)
@@ -179,4 +181,7 @@ def main():
     print("wrote still.json")
 
 
-main()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clierr  # noqa: E402
+
+clierr.run(main, __file__)
