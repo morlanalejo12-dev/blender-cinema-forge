@@ -6,8 +6,10 @@ determinism. Every step writes a verifiable artefact to disk (`brief.json`, `sce
 
 ## Data flow
 
-intake → `brief.json` → `build_scene.py` (budget + layer contrast) → `scene.blend` → `still.py` (plate,
-mask) → `plate_lint.py` → `pack_shot.py` → upload to the video model.
+intake → `brief.json` → `build_scene.py` (budget + layer contrast, optional `--subject-file`) →
+`scene.blend` → `move.py` (baked move, judder limit) → `still.py` (plate, end plate, mask) → `guide.py`
+(guide, depth and mask clips, `camera.json`) → `plate_lint.py` → `pack_shot.py --model` → upload to the
+video model. `forge.py` runs the chain and stops at the first non-zero exit.
 
 A finished film, on request: `shotlist.json` → `plan.py` → `render_sequence.py` → `encode_delivery.py` → `qc_report.py`.
 
