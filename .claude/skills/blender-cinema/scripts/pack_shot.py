@@ -73,7 +73,11 @@ def main():
     a = ap.parse_args()
 
     meta = json.load(open(os.path.join(a.dir, "still.json"), encoding="utf-8"))
-    plates = [os.path.join(a.dir, f) for f in meta["files"].values() if f.endswith(".png")]
+    plates = [
+        os.path.join(a.dir, f)
+        for r, f in meta["files"].items()
+        if f.endswith(".png") and r != "mask"
+    ]
     if not plates:
         sys.exit("no PNG plates in still.json (control EXRs are not uploaded)")
 
@@ -100,7 +104,10 @@ def main():
     write("prompt.txt", prompt_text(a.subject, entry, a.keep, a.speed, describe))
     write("preset.txt", (chosen or "none") + "\n")
     write("negative.txt", NEGATIVE + "\n")
-    files = "\n".join(f"- `{f}`: {role} keyframe" for role, f in meta["files"].items())
+    files = "\n".join(
+        f"- `{f}`: " + ("subject mask, white on black" if role == "mask" else f"{role} keyframe")
+        for role, f in meta["files"].items()
+    )
     write(
         "README.md",
         (
@@ -112,7 +119,7 @@ def main():
             f"- `preset.txt`: motion preset to pick in the UI: {preset}\n"
             "- `negative.txt`: negative prompt, if the model takes one\n"
             "- `still.json`: frame, camera and lens of the render\n\n"
-            f"Move `{key}`, air required: {entry['air']}. Preset verified in the UI: "
+            f"Move `{key}`, margin required: {entry['margin']}. Preset verified in the UI: "
             f"{'yes' if entry['verified'] else 'no, confirm the name before generating'}.\n\n"
             f"## plate_lint (profile {a.profile})\n\n" + "\n".join(lint_lines) + "\n"
         ),
@@ -121,4 +128,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import clierr
+
+    clierr.run(main, __file__)

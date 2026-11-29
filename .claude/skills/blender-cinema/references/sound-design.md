@@ -1,9 +1,11 @@
-# Sonido
+# Sound
 
-Capas: room tone continuo, foley en cada contacto, ambience de fondo, música duckeada −6 dB bajo
-diálogo, silencio deliberado antes del remate.
+Only for a finished film; plates for image-to-video carry no audio.
 
-Master: −14 LUFS integrado, true peak ≤ −1 dBTP, 48 kHz. Foley 3–5 dB sobre ambience.
-Música de Pixabay o CC0, nunca genérica con copyright.
+Layers: continuous room tone, foley on every contact, background ambience, music ducked −6 dB under
+dialogue, deliberate silence before the payoff.
 
-Entregá `audio/mix.wav` 24-bit y que `encode_delivery.py --audio` lo muxee.
+Master: −14 LUFS integrated, true peak ≤ −1 dBTP, 48 kHz. Foley 3–5 dB above ambience. Music from
+Pixabay or CC0, never generic copyrighted tracks.
+
+Deliver `audio/mix.wav` at 24-bit and let `encode_delivery.py --audio` mux it.

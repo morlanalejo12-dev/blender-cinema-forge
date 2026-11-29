@@ -1,6 +1,6 @@
 {
-  "title": "Corredor sci-fi",
-  "logline": "Pasillo modular con tiras de luz cian y acentos ambar.",
+  "title": "Sci-fi corridor",
+  "logline": "Modular corridor with cyan light strips and amber accents.",
   "duration_s": 14,
   "aspect": "16:9",
   "fps": 24,
@@ -14,7 +14,7 @@
     "#ff9a3c"
   ],
   "constraints": [
-    "procedural, sin assets externos"
+    "procedural, no external assets"
   ],
   "hardware": {
     "gpu": "",

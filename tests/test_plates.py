@@ -80,7 +80,7 @@ def test_every_move_has_a_map_entry():
     moves |= set(lint_mod.EXIT_MOVES)
     for m in sorted(moves):
         key, entry = pack.resolve(m, mapping)
-        assert {"preset", "air", "direction", "verified"} <= set(entry), m
+        assert {"preset", "margin", "direction", "verified"} <= set(entry), m
 
 
 def test_map_only_holds_verified_names_or_prompt_only():

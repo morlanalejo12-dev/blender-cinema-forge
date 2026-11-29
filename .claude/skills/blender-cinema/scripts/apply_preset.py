@@ -258,4 +258,7 @@ def main():
     sys.exit(subprocess.run(cmd).returncode)
 
 
-main()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clierr  # noqa: E402
+
+clierr.run(main, __file__)

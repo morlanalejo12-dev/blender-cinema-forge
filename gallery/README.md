@@ -1,26 +1,26 @@
-# Galería
+# Gallery
 
-Renders reales de los templates, sin retoque. Cycles en CPU (Intel i7-12650H, sin GPU compatible),
-Blender 5.2.2 LTS, AgX, OIDN. Los tiempos incluyen renders que compartieron la CPU entre sí.
+Real renders from the templates, untouched. Cycles on CPU (Intel i7-12650H, no supported GPU),
+Blender 5.2.2 LTS, AgX, OIDN. Some timings include renders that shared the CPU.
 
-| Plano | Template | Preset | Resolución | Muestras | Minutos |
+| Shot | Template | Preset | Resolution | Samples | Minutes |
 | --- | --- | --- | --- | --- | --- |
-| [Placa clay, frame 40](plate_clay.jpg) | `product_turntable` | `still.py --target clay`, lint `clay` OK | 1920×1080 | 128 | 2.7 |
-| [Placa neutra, frame 40](plate_neutral.jpg) | `product_turntable` | `still.py --target plate`, lint `packshot` OK | 1920×1080 | 128 | 3.2 |
-| [Resultado graduado, frame 40](product.jpg) | `product_turntable` | `product_orbit` + `clean_commercial` | 1920×1080 | 128 | 3.0 |
-| [Corredor sci-fi](corridor.jpg) | `sci_fi_corridor` | escena por defecto | 1920×1080 | 128 | 29.7 |
-| [Establishing al atardecer](landscape.jpg) | `landscape_establishing` | escena por defecto, `--fog 0` | 1920×1080 | 128 | 3.7 |
-| [Turntable, frame 48](turntable_f048.jpg) del clip de 96 frames | `product_turntable` | `product_orbit` + `clean_commercial` | 1280×720 | 64 | 91.9 total (≈57 s/frame) |
+| [Clay plate, frame 40](plate_clay.jpg) | `product_turntable` | `still.py --target clay`, lint `clay` OK | 1920×1080 | 128 | 2.7 |
+| [Neutral plate, frame 40](plate_neutral.jpg) | `product_turntable` | `still.py --target plate`, lint `packshot` OK | 1920×1080 | 128 | 3.2 |
+| [Graded result, frame 40](product.jpg) | `product_turntable` | `product_orbit` + `clean_commercial` | 1920×1080 | 128 | 3.0 |
+| [Sci-fi corridor](corridor.jpg) | `sci_fi_corridor` | default scene | 1920×1080 | 128 | 29.7 |
+| [Establishing shot at sunset](landscape.jpg) | `landscape_establishing` | default scene, `--fog 0` | 1920×1080 | 128 | 3.7 |
+| [Turntable, frame 48](turntable_f048.jpg) of the 96-frame clip | `product_turntable` | `product_orbit` + `clean_commercial` | 1280×720 | 64 | 91.9 total (≈57 s/frame) |
 
-Las tres primeras filas son las etapas del mismo frame: placa clay (forma y movimiento), placa neutra
-(lo que se sube a imagen-a-video) y resultado graduado (look final, solo si se pide un film). Producto
-re-renderizado en v1.2.1 con piso, plato y luz trasera levantados.
+The first three rows are the stages of the same frame: clay plate (shape and motion), neutral plate
+(what goes to the image-to-video model) and graded result (final look, only when a film is asked for).
+The product was re-rendered in v1.2.1 with the floor, plinth and back light raised.
 
-El clip completo es el GIF del README (`docs/media/demo.gif`), encodeado con `encode_delivery.py` y
-con `qc_report.py` en verde (0 bloqueantes). El corredor es el más caro: volumen de haze y muchas
-superficies emisivas.
+The full clip is the README GIF (`docs/media/demo.gif`), encoded with `encode_delivery.py` and
+`qc_report.py` green (0 blockers). The corridor is the most expensive: haze volume and many emissive
+surfaces.
 
-## Reproducir
+## Reproduce
 
 ```bash
 S=.claude/skills/blender-cinema

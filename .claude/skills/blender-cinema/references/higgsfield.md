@@ -1,99 +1,103 @@
-# Placas para imagen-a-video (Higgsfield y similares)
+# Plates for image-to-video (Higgsfield and similar)
 
-El render de Blender es la **placa**: el keyframe que el modelo de video anima. El modelo amplifica
-todo lo que encuentra en la imagen, así que la placa tiene que ser limpia, neutra y con aire.
+The Blender render is the **plate**: the keyframe the video model animates. The model amplifies
+everything it finds in the image, so the plate has to be clean, neutral and leave margin for the move.
 
-## Flujo
+## Flow
 
 ```bash
-# 1. placa (o par A/B) desde la escena aprobada
-blender -b scene.blend -P scripts/still.py -- --out packs/S010 --shot S010 --target plate --aspect 16:9
-# variante sin color, para probar movimiento: --target clay   · para condicionamiento: --target control
-# par inicio/fin: --pair (start_#### en frame_start, end_#### en frame_end)
+# 0. brief and scene
+python3 scripts/intake.py --out brief.json
+python3 scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
+# 1. start plate (or a start/end pair) and the subject mask
+blender -b scene.blend -P scripts/still.py -- --out packs/S010 --shot S010 --target plate --mask
+# colour-free variant to test motion: --target clay   · conditioning passes: --target control
+# start/end pair: --pair (start_#### at frame_start, end_#### at frame_end)
 
-# 2. QC de la placa
-python3 scripts/plate_lint.py packs/S010/start_0001.png --move dolly_out
+# 2. plate QC
+python3 scripts/plate_lint.py packs/S010/start_0001.png --profile plate --move dolly_out
 
-# 3. pack listo para subir
+# 3. pack ready to upload
 python3 scripts/pack_shot.py --dir packs/S010 --move orbit \
   --subject "a rectangular glass perfume bottle with a gold cap" --keep "shape, cap, FORGE label, lighting"
 ```
 
-El pack trae la placa, `prompt.txt`, `preset.txt`, `negative.txt`, `README.md` y `still.json`.
-Un film terminado (`render_sequence.py` + `encode_delivery.py`) se hace solo si el usuario lo pide.
+The pack holds the plate(s), the mask, `prompt.txt`, `preset.txt`, `negative.txt`, `README.md` and
+`still.json`. A finished film (`render_sequence.py` + `encode_delivery.py`) is made only on request.
 
 ## Targets
 
-| Target | Qué es | Cuándo |
+| Target | What it is | When |
 | --- | --- | --- |
-| `plate` | AgX sin look, exposición 0, sin compositor: sin grano, viñeta ni glare horneados | Default: la placa que se sube |
-| `clay` | Mismo render con override gris medio (0.18) en el view layer y luces blancas; no toca el `.blend` | Probar movimiento y forma sin que el modelo se distraiga con materiales |
-| `control` | EXR multicapa 32-bit con Z, normal, mist y object index | Condicionamiento (profundidad, normales, máscaras) |
+| `plate` | AgX without a look, exposure 0, no compositor: no baked grain, vignette or glare | Default: the plate you upload |
+| `clay` | Same render with a mid-grey (0.18) view-layer override and white lights; the `.blend` is untouched | Test motion and shape without materials distracting the model |
+| `control` | 32-bit multilayer EXR with Z, normal, mist and object index | Conditioning (depth, normals, masks) |
+| `--mask` | `mask_####.png`: objects named `SUBJECT*` in white on black, everything else held out | Any model that takes a subject mask |
 
-Aspectos aceptados: 16:9, 9:16, 1:1, 4:5, 2.39:1, 21:9. Lado largo 2048 por defecto (`--long-edge`).
+Accepted aspects: 16:9, 9:16, 1:1, 4:5, 2.39:1, 21:9. Long edge 2048 by default (`--long-edge`).
 
-## Presets de movimiento
+## Motion presets
 
-`presets/higgsfield_map.json`, relevado el **2026-11-28** de las tiles públicas de
-<https://higgsfield.ai/camera-controls> (página en inglés, 67 presets, sin login). Cinema Studio no fue
-accesible (redirige a `/generate`, "available on desktop only"): nada sale de ahí. **Los catálogos
-cambian**: reverificá los nombres antes de confiar en el mapa y actualizá `verified_at`.
+`presets/higgsfield_map.json`, surveyed on **2026-11-28** from the public tiles of
+<https://higgsfield.ai/camera-controls> (English page, 67 presets, no login). Cinema Studio was not
+accessible (it redirects to `/generate`, "available on desktop only"): nothing comes from it.
+**Catalogs change**: re-verify the names before trusting the map and update `verified_at`.
 
-**Nunca dos movimientos.** Si la placa trae la cámara animada (par `start`/`end` de un movimiento
-`baked_move`), el preset va en sostén y el prompt describe solo el sujeto. Si la placa es estática,
-el preset es el que mueve y el prompt no describe cámara. `pack_shot.py` aplica esta regla solo.
+**Never two moves.** If the plate carries the camera move (a `start`/`end` pair of a `baked_move`),
+the preset only holds and the prompt describes the subject. If the plate is still, the preset makes
+the move and the prompt does not describe the camera. `pack_shot.py` applies this rule by itself.
 
-El sostén verificado es **`Static`**: "Hold" no existe en la página. `hold_presets` en el mapa lo lista.
+The verified hold is **`Static`**: "Hold" does not exist on the page. `hold_presets` in the map lists it.
 
-| Nuestro | Preset real (Camera Controls) | Aire requerido | `applies_when` |
+| Ours | Real preset (Camera Controls) | Margin needed | `applies_when` |
 | --- | --- | --- | --- |
-| orbit | 360 Orbit | bajo | `baked_move` |
-| dolly_in | Dolly In | alto al frente | `baked_move` |
-| dolly_out | Dolly Out | alto en bordes | `baked_move` |
-| crash_zoom_in | Crash Zoom In | alto en bordes | `baked_move` |
-| crane_up / crane_down | Crane Up / Crane Down | alto arriba / abajo | `baked_move` |
-| fpv | FPV Drone | alto general | `static_plate` |
-| bullet_time | Bullet Time | bajo | `static_plate` |
-| turntable | Lazy Susan | bajo | `baked_move` |
-| pov | Object POV ("POV" no existe; es la vista de un objeto) | bajo | `baked_move` |
-| pan_left / pan_right | Pan Left / Pan Right | alto lateral | `static_plate` |
-| truck_left / truck_right | Dolly Left / Dolly Right (así llama Higgsfield al lateral) | alto lateral | `baked_move` |
-| static | Static | bajo | `static_plate` |
-| rack_focus | Focus Change | bajo | `baked_move` |
-| parallax_slide | ninguno: `prompt_only`, el movimiento va en el prompt | alto lateral | `static_plate` |
+| orbit | 360 Orbit | low | `baked_move` |
+| dolly_in | Dolly In | high in front | `baked_move` |
+| dolly_out | Dolly Out | high at the edges | `baked_move` |
+| crash_zoom_in | Crash Zoom In | high at the edges | `baked_move` |
+| crane_up / crane_down | Crane Up / Crane Down | high above / below | `baked_move` |
+| fpv | FPV Drone | high everywhere | `static_plate` |
+| bullet_time | Bullet Time | low | `static_plate` |
+| turntable | Lazy Susan | low | `baked_move` |
+| pov | Object POV ("POV" does not exist; this is an object's view) | low | `baked_move` |
+| pan_left / pan_right | Pan Left / Pan Right | high on the side | `static_plate` |
+| truck_left / truck_right | Dolly Left / Dolly Right (Higgsfield's name for the lateral move) | high on the side | `baked_move` |
+| static | Static | low | `static_plate` |
+| rack_focus | Focus Change | low | `baked_move` |
+| parallax_slide | none: `prompt_only`, the move goes in the prompt | high on the side | `static_plate` |
 
-## Fórmula de prompt
+## Prompt formula
 
-`pack_shot.py` la escribe sola, en este orden y sin adjetivos de estilo (el estilo ya está en la imagen):
+`pack_shot.py` writes it in this order, with no style adjectives (the style is already in the image):
 
-1. Sujeto y acción, en palabras llanas.
-2. Dirección del movimiento de cámara.
-3. Qué debe quedar idéntico: geometría, label, logo, luz.
-4. Velocidad en palabras (slow / moderate / fast).
+1. Subject and action, in plain words.
+2. Camera direction (omitted when the pair already carries the move).
+3. What must stay identical: geometry, label, logo, light.
+4. Speed in words (slow / moderate / fast).
 5. `No change of scale of the subject.`
 
-## Qué dejar fijo y qué soltar
+## What to lock and what to leave
 
-- **Fijo en la placa**: forma, texto, logos, dirección de la luz, encuadre del frame héroe.
-- **Suelto para el modelo**: grano, bloom, viñeta, motion blur, partículas, humo. Si los horneás, el modelo
-  los amplifica o los hace hervir.
+- **Locked in the plate**: shape, text, logos, light direction, framing of the hero frame.
+- **Left to the model**: grain, bloom, vignette, motion blur, particles, smoke. Bake them in and the
+  model amplifies them or makes them boil.
 
-## Fallas típicas y cómo prevenirlas desde el render
+## Typical failures and how the render prevents them
 
-| Falla | Causa en la placa | Prevención |
+| Failure | Cause in the plate | Prevention |
 | --- | --- | --- |
-| Morphing del sujeto | Silueta ambigua, poco contraste local | Rim o fondo que separe; `plate_lint` avisa si `YHIGH − YLOW` < 30 |
-| Warping en bordes | Sujeto pegado al borde en un movimiento de salida | 8% de margen libre en `dolly_out`, `crash_zoom_in`, `crane_up` (`plate_lint --move`) |
-| Drift de cámara | Placa con perspectiva ambigua, horizonte torcido | Horizonte nivelado, una sola línea de fuga clara |
-| Cambio de label | Texto chico o de bajo contraste | Texto ≥ 5% del alto, contraste fuerte; nombralo en "keep identical" |
-| Flicker | Negros aplastados, altas clipeadas, ruido de pocas muestras | YAVG 40–215, sin YMIN < 6 masivo, YMAX ≤ 252, denoise |
+| Subject morphing | Ambiguous silhouette, low local contrast | Rim light or a separating background; ≥ 0.25 value between layers in `build_scene.py`; `plate_lint` warns if `YHIGH − YLOW` < 30 |
+| Edge warping | Subject touching the edge on an exit move | 8% clear margin on `dolly_out`, `crash_zoom_in`, `crane_up` (`plate_lint --move`) |
+| Camera drift | Ambiguous perspective, tilted horizon | Level horizon, one clear vanishing line |
+| Label change | Small or low-contrast text | Text ≥ 5% of the height, strong contrast; name it in "keep identical" |
+| Flicker | Crushed blacks, clipped highlights, low-sample noise | Profile thresholds below, denoise |
 
-## Caso real: el template de producto
+## Lint profiles and a real case
 
-El lint mide el **centro** (70% × 70%), así que un fondo negro intencional no lo castiga; el clipping se
-mide en el cuadro entero. Perfiles: `plate` (YAVG ≥ 40, ≤ 10% aplastado, ≤ 3% clip), `clay` (30 / 35% /
-3%) y `packshot` (15 / 70% / 6%, fondo negro intencional).
+The lint measures levels in the **centre** (70% × 70%), so an intentional black background is not
+punished; clipping is measured on the whole frame. Profiles: `plate` (YAVG ≥ 40, ≤ 10% crushed, ≤ 3%
+clipped), `clay` (30 / 35% / 3%) and `packshot` (15 / 70% / 6%, intentional black background).
 
-`product_turntable` con `--profile packshot` fallaba por poco (70–73% aplastado en el centro). Se arregló
-el render, no el umbral: piso 0.003 → 0.012, plato 0.02 → 0.05 y luz trasera 4 → 8 W. Ahora pasa con
-53–56% aplastado y 0% de clipping.
+`product_turntable` with `--profile packshot` failed by a hair (70–73% crushed in the centre). The
+render was fixed, not the threshold: floor 0.003 → 0.012, plinth 0.02 → 0.05 and back light 4 → 8 W.
+It now passes with 53–56% crushed and 0% clipping.

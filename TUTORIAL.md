@@ -1,102 +1,91 @@
-# Tutorial: tu primer plano en 8 pasos
+# Tutorial: from zero to a start plate
 
-De cero a un MP4 con QC en verde. Los comandos corren desde la raíz del repo. `S` es la carpeta
-de la skill: `S=.claude/skills/blender-cinema`.
+Eight steps, under ten minutes on a laptop CPU. Commands run from the repository root with
+`S=.claude/skills/blender-cinema`.
 
-## 1. Requisitos
+## 1. Requirements
 
 ```bash
 python3 $S/scripts/doctor.py --strict
 ```
 
-**Deberías ver** `0 blocker(s)`: Blender 4.2+, ffmpeg, ffprobe y uv encontrados, disco libre.
-Si falta algo, `prompts/install.md` lo instala con los gestores oficiales.
+**You should see** `0 blocker(s)`: Blender 4.2+, ffmpeg, ffprobe and uv found, free disk space. If
+something is missing, `prompts/install.md` installs it with the official package managers. MCP is
+optional for this flow: every step below is headless.
 
-## 2. MCP
-
-```bash
-uvx mcp-for-blender install-addon
-claude mcp add blender uvx mcp-for-blender
-```
-
-En Blender: `Edit > Preferences > Add-ons` → **Interface: MCP for Blender**. El servidor arranca solo.
-
-**Deberías ver** `[OK] mcp_port: listening on 9876` al repetir el paso 1. Solo en `localhost`
-(ver `SECURITY.md`).
-
-## 3. Brief
-
-Partí de un template o del modelo vacío:
+## 2. Intake
 
 ```bash
-cp $S/templates/product_turntable/project.json project.json
+python3 $S/scripts/intake.py --out brief.json --subject "a ceramic vase" --purpose packshot
 ```
 
-**Deberías ver** duración, aspecto, fps, motor y presupuesto de GPU llenos. Si el usuario no los
-dio: 6 s, 16:9, 24 fps, y se dice que es un supuesto.
+**You should see** four more questions (move, aspect, what stays identical, brand), one at a time, each
+with its default. Press Enter or answer "don't know" to accept it. It ends with a one-line summary
+and the next command. Rules and defaults: `$S/references/intake.md`.
 
-## 4. Shotlist y `plan.py`
+## 3. Scene
 
 ```bash
-cp $S/templates/product_turntable/shotlist.json shotlist.json
-python3 $S/scripts/plan.py shotlist.json
+python3 $S/scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
 ```
 
-**Deberías ver** `shots 4  duration 12.00s`, el porcentaje de presupuesto usado y `0 issue(s)`.
-Dos planos seguidos con la misma lente y movimiento, o dos fijos seguidos, salen como `[lint]`.
-Gate G1: no se toca geometría hasta que esto pasa.
+**You should see** `[budget] product_void: 3/4 objects, 3/3 materials, 3/3 lights`, the value of each
+depth layer and `built product_void (simple)`. If a layer is too close to its neighbour or the scene is
+over budget, the build fails, saves nothing and says what to change.
 
-## 5. Animatic
+## 4. Start plate and mask
 
 ```bash
-blender -b --factory-startup -P $S/templates/product_turntable/scene.py -- --out scene.blend
-python3 $S/scripts/apply_preset.py --scene scene.blend --camera product_orbit --target BOTTLE --animate
-blender -b scene.blend -P $S/scripts/render_sequence.py -- --out renders/S010_px --shot S010 --proxy
-python3 $S/scripts/encode_delivery.py --frames renders/S010_px --out dist --name animatic --animatic
+blender -b scene.blend -P $S/scripts/still.py -- --out packs/S010 --shot S010 --target plate --aspect 16:9 --mask
 ```
 
-**Deberías ver** `dist/animatic.mp4` a 33% de resolución, 16 muestras, en pocos minutos. Se juzga
-ritmo y encuadre, no materiales. Gate G2: el usuario aprueba el animatic.
+**You should see** `plate start frame 1`, `mask frame 1 ... coverage` and `wrote still.json`. The plate is
+a neutral 16-bit PNG (AgX, no look, no grain); the mask is the subject in white on black. Try
+`--target clay` to judge shape and motion without materials.
 
-## 6. Blockout y lookdev
+## 5. Lint the plate
 
 ```bash
-python3 $S/scripts/apply_preset.py --scene scene.blend --look clean_commercial
-blender -b scene.blend -P $S/scripts/render_sequence.py -- --out renders/test --shot S010 --start 48 --end 48 --percent 50 --samples 32
+python3 $S/scripts/plate_lint.py packs/S010/start_0001.png --profile plate --move static
 ```
 
-**Deberías ver** un frame de prueba con proporciones reales, AgX, luz de tres puntos. Compará con la
-referencia lado a lado. Recetas en `$S/cookbook/`.
+**You should see** the centre YAVG, the crushed and clipped percentages and `PLATE OK`. Use
+`--profile packshot` for an intentional black background. A failure names the problem: fix the render,
+not the threshold.
 
-## 7. Render y color
+## 6. Pack
 
 ```bash
-blender -b scene.blend -P $S/scripts/validate_scene.py -- --json qc/scene.json --final
-blender -b scene.blend -P $S/scripts/render_sequence.py -- --out renders/S010 --shot S010 --format dpx
+python3 $S/scripts/pack_shot.py --dir packs/S010 --move static --subject "a ceramic vase on a plinth"
 ```
 
-**Deberías ver** `0 blocker(s)` en la validación y después `frame N ok  avg Xs  eta Ymin`. El render
-se reanuda solo si se corta. Master DPX 10-bit con AgX horneado; EXR multicapa solo para comp
-(`--format exr-multilayer`). Gate G3.
+**You should see** `pack ready`. The folder now has the plate, the mask, `prompt.txt`, `preset.txt`,
+`negative.txt`, `README.md` and `still.json`. With a start/end pair of a baked move, the preset switches
+to the `Static` hold and the prompt stops describing the camera: never two moves.
 
-## 8. QC y entrega
+## 7. Upload
 
-```bash
-python3 $S/scripts/encode_delivery.py --frames renders/S010 --audio audio/mix.wav --out dist --name film
-python3 $S/scripts/qc_report.py --video dist/film.mp4 --expect-fps 24 --json qc/final.json
-```
+Open your image-to-video tool, upload `start_0001.png` (and the mask if it takes one), pick the preset
+named in `preset.txt`, paste `prompt.txt` and, if available, `negative.txt`. Preset names were verified
+on higgsfield.ai/camera-controls on 2026-11-28; check the UI before trusting them.
 
-**Deberías ver** `film_master.mov` (ProRes 422 HQ), `film.mp4`, `film.webm`, `film_contact.jpg` y
-`0 blocker(s)` con LUFS cerca de −14. Gate G4: entregá rutas, duraciones, tamaños y la lectura LUFS.
+## 8. Judge the result
 
-## Qué mirar cuando algo sale mal
+Watch for the failures in `$S/references/higgsfield.md`: subject morphing, edge warping, camera drift,
+label change, flicker. Each one has a fix in the render, not in the prompt.
 
-| Síntoma | Mirá primero |
+## A finished film instead
+
+Write a shotlist, lint it with `plan.py`, render with `render_sequence.py --format dpx`, encode with
+`encode_delivery.py` and check with `qc_report.py`. Details in `$S/SKILL.md`, phases 2 and 8–12.
+
+## What to look at when something goes wrong
+
+| Symptom | Look first at |
 | --- | --- |
-| `doctor` con BLOCKER | El binario está en PATH y responde `--version` |
-| Render negro | `scene.camera`, `clip_end`, fuerza del world |
-| Video oscuro o lavado | Encodeaste EXR lineal; usá DPX o PNG |
-| `enum ... not found` | Blender 5.x: `media_type` antes de `file_format` (ya lo hace el renderer) |
-| Frames que no aparecen | `encode_delivery` deriva el patrón del primer archivo: un prefijo por carpeta |
-| LUFS fuera de rango | La mezcla, no el encoder: master a −14 LUFS, true peak −1 dBTP |
-| Todo lo demás | `bash $S/scripts/selfcheck.sh` y `$S/references/troubleshooting.md` |
+| `doctor` with a BLOCKER | the binary is on PATH and answers `--version` |
+| Build FAIL budget | merge objects or share materials; `--detail rich` lifts the budget |
+| Build FAIL contrast | lighten or darken one layer by ≥ 0.25 |
+| `PLATE FAIL` crushed | lift the floor or the world, or `--profile packshot` for a black background |
+| Mask empty | subject objects must be named `SUBJECT*` (or pass `--subject PREFIX`) |
+| Everything else | `bash $S/scripts/selfcheck.sh` and `$S/references/troubleshooting.md` |

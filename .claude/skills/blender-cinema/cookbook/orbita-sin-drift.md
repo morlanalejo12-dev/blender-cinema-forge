@@ -1,15 +1,15 @@
-# Órbita limpia sin drift
+# Clean orbit without drift
 
-## Objetivo
+## Goal
 
-Una órbita alrededor del sujeto que mantiene el encuadre exacto: el sujeto no se corre del centro
-ni cambia de tamaño.
+An orbit around the subject that keeps the framing exact: the subject neither drifts from the centre
+nor changes size.
 
-## Shotlist mínimo
+## Minimal shotlist
 
-| id | frames | lente | movimiento | qué |
+| id | frames | lens | move | what |
 | --- | --- | --- | --- | --- |
-| S010 | 96 | 50 | orbit_clean | Órbita de 30° con ease in/out |
+| S010 | 96 | 50 | orbit_clean | 30° orbit with ease in/out |
 
 ## Preset
 
@@ -17,20 +17,21 @@ ni cambia de tamaño.
 python3 scripts/apply_preset.py --scene scene.blend --camera orbit_clean --target HERO --animate
 ```
 
-## Ajustes clave
+## Key settings
 
-- Rotá un **pivot** (empty) en el centro del sujeto, no la cámara por keys de posición.
-- El pivot va en el centro del bounding box del sujeto, no en el origen del objeto.
-- Actualizá el depsgraph (`view_layer.update()`) antes de calcular el `matrix_parent_inverse`.
-- Ease in/out (Bézier) en las dos keys; lineal solo para un plato giratorio.
-- Foco: `focus_distance` = distancia cámara–pivot, constante durante toda la órbita.
+- Rotate a **pivot** (empty) at the subject's centre, not the camera through position keys.
+- The pivot goes at the centre of the subject's bounding box, not at the object origin.
+- Update the depsgraph (`view_layer.update()`) before computing `matrix_parent_inverse`.
+- Ease in/out (Bézier) on both keys; linear only for a turntable.
+- Focus: `focus_distance` = camera-to-pivot distance, constant through the orbit.
+- Speed: ≤ HFOV/7 per second; with easing the peak is 1.5× the average (`camera-moves.md`).
 
-## Errores típicos
+## Typical mistakes
 
-- Cámara emparentada con la matriz vieja del pivot: el sujeto aparece más bajo de lo previsto.
-- Keys de posición en arco: la cámara corta camino por dentro y el sujeto "respira".
-- Track-to sobre un objeto que también se mueve: drift garantizado.
+- Camera parented with the pivot's stale matrix: the subject sits lower than planned.
+- Position keys along an arc: the camera cuts inside and the subject "breathes".
+- Track-to on an object that also moves: guaranteed drift.
 
-## Criterio de terminado
+## Definition of done
 
-En el primer y el último frame el centro del sujeto cae en el mismo píxel ±1%.
+On the first and last frame the subject's centre falls on the same pixel ±1%.

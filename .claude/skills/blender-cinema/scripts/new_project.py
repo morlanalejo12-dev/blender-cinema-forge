@@ -71,4 +71,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import clierr
+
+    clierr.run(main, __file__)

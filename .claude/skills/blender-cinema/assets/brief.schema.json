@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Brief",
+  "type": "object",
+  "required": ["subject", "purpose", "move", "aspect", "duration_s", "keep", "brand", "archetype"],
+  "properties": {
+    "subject": { "type": "string", "minLength": 2 },
+    "purpose": { "enum": ["packshot", "hero", "establishing", "character", "abstract"] },
+    "move": { "type": "string", "minLength": 2 },
+    "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "2.39:1", "21:9"] },
+    "duration_s": { "type": "number", "minimum": 1, "maximum": 30 },
+    "keep": { "type": "string", "minLength": 2 },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "colors": { "type": "array", "items": { "type": "string" } },
+        "text": { "type": "string" }
+      }
+    },
+    "archetype": { "enum": ["product_void", "portrait_stage", "interior_corridor", "landscape_layer", "abstract_loop"] }
+  }
+}

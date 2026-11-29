@@ -5,190 +5,190 @@
       "preset": "360 Orbit",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "bajo",
       "direction": "the camera orbits slowly around the subject at a constant distance",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "low"
     },
     "dolly_in": {
       "preset": "Dolly In",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto al frente",
       "direction": "the camera moves forward toward the subject in a straight line",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high in front"
     },
     "dolly_out": {
       "preset": "Dolly Out",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto en bordes",
       "direction": "the camera moves backward away from the subject in a straight line",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high at the edges"
     },
     "crash_zoom_in": {
       "preset": "Crash Zoom In",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto en bordes",
       "direction": "a fast zoom into the subject",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high at the edges"
     },
     "crane_up": {
       "preset": "Crane Up",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto arriba",
       "direction": "the camera rises vertically while keeping the subject in frame",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high above"
     },
     "crane_down": {
       "preset": "Crane Down",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto abajo",
       "direction": "the camera descends vertically while keeping the subject in frame",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high below"
     },
     "fpv": {
       "preset": "FPV Drone",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto general",
       "direction": "a drone flies forward past the subject",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "static_plate"
+      "applies_when": "static_plate",
+      "margin": "high everywhere"
     },
     "bullet_time": {
       "preset": "Bullet Time",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "bajo",
       "direction": "time freezes while the camera arcs around the subject",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "static_plate"
+      "applies_when": "static_plate",
+      "margin": "low"
     },
     "turntable": {
       "preset": "Lazy Susan",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "bajo",
       "direction": "the subject rotates on its vertical axis, the camera stays still",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "low"
     },
     "pov": {
       "preset": "Object POV",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "bajo",
       "direction": "point of view of an object moving through the scene",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
       "note": "'POV' does not exist; 'Object POV' is the closest real tile and means the view of an object, not a person",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "low"
     },
     "pan_left": {
       "preset": "Pan Left",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto lateral",
       "direction": "the camera pans left on a fixed tripod",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "static_plate"
+      "applies_when": "static_plate",
+      "margin": "high on the side"
     },
     "pan_right": {
       "preset": "Pan Right",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto lateral",
       "direction": "the camera pans right on a fixed tripod",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "static_plate"
+      "applies_when": "static_plate",
+      "margin": "high on the side"
     },
     "static": {
       "preset": "Static",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "bajo",
       "direction": "the camera does not move",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "static_plate"
+      "applies_when": "static_plate",
+      "margin": "low"
     },
     "truck_left": {
       "preset": "Dolly Left",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto lateral",
       "direction": "the camera slides left in a straight line, parallel to the subject",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
       "note": "Higgsfield calls the lateral move Dolly Left",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high on the side"
     },
     "truck_right": {
       "preset": "Dolly Right",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "alto lateral",
       "direction": "the camera slides right in a straight line, parallel to the subject",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
       "note": "Higgsfield calls the lateral move Dolly Right",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "high on the side"
     },
     "rack_focus": {
       "preset": "Focus Change",
       "library": "camera-controls",
       "mode": "preset",
-      "air": "bajo",
       "direction": "the camera stays still while focus shifts from foreground to background",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
-      "applies_when": "baked_move"
+      "applies_when": "baked_move",
+      "margin": "low"
     },
     "parallax_slide": {
       "preset": null,
       "library": null,
       "mode": "prompt_only",
-      "air": "alto lateral",
       "direction": "the camera slides sideways so foreground and background separate in depth",
       "verified": false,
       "note": "no parallax tile on the page; describe it in prompt.txt",
-      "applies_when": "static_plate"
+      "applies_when": "static_plate",
+      "margin": "high on the side"
     }
   },
   "aliases": {

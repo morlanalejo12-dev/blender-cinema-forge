@@ -1,21 +1,30 @@
-# Arquitectura
+# Architecture
 
-MCP decide, CLI ejecuta. El MCP sirve para inspección y cambios chicos; `bpy` headless para volumen
-y determinismo. Cada fase escribe un artefacto verificable en disco (`shotlist.json`, `qc/scene.json`,
-frames, `qc/final.json`) para que el gate sea objetivo y no una opinión.
+MCP decides, the CLI executes. MCP is for inspection and small changes; headless `bpy` for volume and
+determinism. Every step writes a verifiable artefact to disk (`brief.json`, `scene.blend`, plates,
+`still.json`, the pack) so each gate is a script's exit code, not an opinion.
 
-## Flujo de datos
+## Data flow
 
-brief → shotlist.json → validación → scene.blend → frames → qc → dist
+intake → `brief.json` → `build_scene.py` (budget + layer contrast) → `scene.blend` → `still.py` (plate,
+mask) → `plate_lint.py` → `pack_shot.py` → upload to the video model.
 
-## Color: DPX master, EXR para comp
+A finished film, on request: `shotlist.json` → `plan.py` → `render_sequence.py` → `encode_delivery.py` → `qc_report.py`.
 
-El EXR es lineal y no lleva el view transform: encodearlo directo pierde AgX. El master es DPX
-10-bit con AgX horneado por Blender, y el encoder solo convierte RGB→YUV BT.709. PNG 16-bit sigue
-el mismo camino para revisión. El EXR multicapa queda para comp en Resolve o After Effects; si se
-encodea directo, el encoder lee la capa `ViewLayer.Combined` y aplica un tonemap aproximado.
+## Why simple scenes
 
-## Compatibilidad
+A video model animates what it can separate. Simple scenes keep three depth layers (background,
+midground, subject) at least 0.25 apart in value, flat albedo and few objects, so silhouettes stay
+clean and nothing high-frequency boils when the model moves the camera.
 
-`assets/blender_scene_skeleton.py` setea atributos con `hasattr` y prueba formatos en orden, porque
-los nombres de pases y de enums cambian entre 4.2 y 5.x. Ver `COMPAT.md`.
+## Colour: DPX master, EXR for comp
+
+EXR is linear and does not carry the view transform: encoding it directly loses AgX. Plates are 16-bit
+PNG with AgX and no look. A film master is DPX 10-bit with AgX baked by Blender; the encoder only
+converts RGB to BT.709 YUV. Multilayer EXR is for comp; encoded directly, the encoder reads the
+`ViewLayer.Combined` layer and applies an approximate tonemap.
+
+## Compatibility
+
+Scripts set attributes behind `hasattr` and try formats in order, because pass and enum names change
+between 4.2 and 5.x. See `COMPAT.md`.

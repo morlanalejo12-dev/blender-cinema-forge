@@ -1,37 +1,38 @@
-# Retrato con rim
+# Portrait with rim light
 
-## Objetivo
+## Goal
 
-Separar al sujeto del fondo oscuro con un contorno de luz cálida, manteniendo la cara modelada.
+Separate the subject from a dark background with a warm outline of light, keeping the face modelled.
 
-## Shotlist mínimo
+## Minimal shotlist
 
-| id | frames | lente | movimiento | qué |
+| id | frames | lens | move | what |
 | --- | --- | --- | --- | --- |
-| S010 | 96 | 85 | orbit_clean | Tres cuartos a perfil |
-| S020 | 48 | 135 | static | Close-up de la mirada |
+| S010 | 96 | 85 | orbit_clean | Three-quarter to profile |
+| S020 | 48 | 135 | static | Close-up of the gaze |
 
 ## Preset
 
-`templates/portrait_hero/` para el brief; luz `golden_hour` como base. Busto CC0:
+`templates/portrait_hero/` for the brief, or the simple `portrait_stage` archetype; light `golden_hour`
+as a base. A CC0 bust:
 
 ```bash
 python3 scripts/fetch_asset.py --source polyhaven --type models --query bust --search-only
 ```
 
-## Ajustes clave
+## Key settings
 
-- Key a 45° y 35° de elevación, grande y suave (área 1–2 m).
-- Rim detrás del sujeto, azimut 150–170°, 2–3× la potencia de la key, 3800–4300 K.
-- Fill del lado opuesto a −60°, una cuarta parte de la key o un rebote.
-- 85–135 mm, DOF f/2–2.8 con foco en el ojo más cercano.
+- Key at 45° and 35° elevation, big and soft (a 1–2 m area light).
+- Rim behind the subject, azimuth 150–170°, 2–3× the key's power, 3800–4300 K.
+- Fill on the opposite side at −60°, a quarter of the key or a bounce.
+- 85–135 mm, f/2–2.8 focused on the nearest eye.
 
-## Errores típicos
+## Typical mistakes
 
-- Rim más fuerte que la key en cámara: el sujeto se vuelve silueta.
-- Fill que contradice la dirección de la key: cara plana.
-- 35 mm en un close-up: nariz grande, orejas chicas.
+- A rim stronger than the key on camera: the subject becomes a silhouette.
+- A fill that contradicts the key's direction: a flat face.
+- 35 mm on a close-up: big nose, small ears.
 
-## Criterio de terminado
+## Definition of done
 
-Línea de rim continua en hombro y pelo, catchlight en el ojo, fondo al menos 3 stops bajo la cara.
+Continuous rim line on shoulder and hair, a catchlight in the eye, background at least 3 stops under the face.

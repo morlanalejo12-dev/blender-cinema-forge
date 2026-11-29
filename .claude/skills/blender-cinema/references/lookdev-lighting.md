@@ -1,27 +1,29 @@
-# Lookdev e iluminación
+# Look development and lighting
 
 ## PBR
 
-Albedo medido, nunca gris de librería. Roughness con variación, no constante. IOR correcto por
-material (agua 1.33, vidrio 1.5, piel 1.4, metal por conductividad). Normal sutil: si se ve el
-relieve a tamaño de entrega, está exagerado.
+Measured albedo, never library grey. Roughness with variation, not constant. Correct IOR per material
+(water 1.33, glass 1.5, skin 1.4, metals by conductivity). Subtle normals: if the relief reads at
+delivery size, it is overdone. Simple scenes skip all of this on purpose: flat albedo, see `build_scene.py`.
 
-## Luz
+## Light
 
-Tres puntos mínimo: key motivada, fill por bounce o área, rim de separación. La key define la
-dirección; el fill nunca la contradice. Prácticas visibles existen como geometría con emisión real.
+Three-point minimum: a motivated key, fill from a bounce or an area, a rim for separation. The key
+sets direction; the fill never contradicts it. Practicals visible in frame exist as geometry with real
+emission.
 
 ## HDRI
 
-Una sola por set. Rotación ajustada para que el sol coincida con la key. Strength 0.3–1.0; si
-tenés que subirla para ver algo, el problema son las luces, no el HDRI.
+One per set. Rotate it so the sun matches the key. Strength 0.3–1.0; if you have to push it to see
+anything, the problem is the lights, not the HDRI.
 
-## Control de calidad
+## Quality control
 
-Pasada de falso color: nada clipeado sobre el sujeto. Histograma sin columna en el extremo.
-Sombras con detalle, no negro plano. Espejos con algo que reflejar.
+False-colour pass: nothing clipped on the subject. Histogram without a spike at either end. Shadows
+with detail, not flat black. Mirrors with something to reflect. For plates, `plate_lint.py` checks
+levels in the centre of the frame.
 
-## Errores
+## Mistakes
 
-HDRI de mediodía para escena nocturna, rim más fuerte que la key, emisión sin geometría, DOF a
-f/1.4 sobre un plano general.
+Midday HDRI for a night scene, rim brighter than the key, emission without geometry, f/1.4 depth of
+field on a wide shot.

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blender Cinema Forge</title>
-<meta name="description" content="Renders de Blender listos para animar con imagen-a-video: placas de keyframe, clay, control y packs para Higgsfield.">
+<meta name="description" content="Blender scenes built to be animated by image-to-video models: a start plate, a mask and a prompt pack.">
 <meta property="og:image" content="media/social.png">
 <style>
   :root { --bg: #0b0b0d; --fg: #ece7dd; --mute: #8f8a80; --gold: #c9a24a; --line: #23232a; }
@@ -30,20 +30,20 @@
 <main>
   <section>
     <h1>Blender Cinema <span>Forge</span></h1>
-    <p>Renders de Blender listos para animar con imagen-a-video. Placas de keyframe neutras, clay y control, validadas y empaquetadas para Higgsfield o similar. El GIF es un ejemplo del render.</p>
-<pre><b>$</b> uvx mcp-for-blender install-addon
-<b>$</b> claude mcp add blender uvx mcp-for-blender
-<b>$</b> cp -r .claude/skills/blender-cinema ~/.claude/skills/
-<b>$</b> bash .claude/skills/blender-cinema/scripts/selfcheck.sh</pre>
+    <p>Video models don't fail at motion. They fail at what they can't read. Blender scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves. A start plate, a mask and a prompt pack. The GIF is a source render.</p>
+<pre><b>$</b> python3 scripts/intake.py --out brief.json --subject "a ceramic vase"
+<b>$</b> python3 scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
+<b>$</b> blender -b scene.blend -P scripts/still.py -- --out packs/S010 --shot S010 --mask
+<b>$</b> python3 scripts/pack_shot.py --dir packs/S010 --move static --subject "a ceramic vase"</pre>
     <div class="cta">
-      <a class="btn" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">Tutorial en 8 pasos</a>
-      <a class="btn ghost" href="https://github.com/morlanalejo12-dev/blender-cinema-forge">Código en GitHub</a>
+      <a class="btn" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">8-step tutorial</a>
+      <a class="btn ghost" href="https://github.com/morlanalejo12-dev/blender-cinema-forge">Code on GitHub</a>
     </div>
   </section>
   <section>
-    <img src="media/demo.gif" width="640" height="360" alt="Frasco de vidrio con líquido ámbar girando sobre un plato negro, render de Cycles">
+    <img src="media/demo.gif" width="640" height="360" alt="Source render: a glass bottle with amber liquid turning on a black plinth, Cycles">
   </section>
-  <footer>MIT · Assets procedurales o CC0 · Addon MCP de terceros, no afiliado a Blender Foundation.</footer>
+  <footer>MIT · Procedural or CC0 assets · Third-party MCP add-on, not affiliated with the Blender Foundation.</footer>
 </main>
 </body>
 </html>

@@ -77,6 +77,23 @@ done
 echo "  pack: $(ls "$TMP/packs/S010" | tr '
 ' ' ')"
 
+echo "== intake + simple scenes (5 archetypes) + plate + mask + lint"
+python3 "$SK/scripts/intake.py" --from-flags --out "$TMP/brief.json" --subject "a ceramic vase" \
+  --purpose packshot >/dev/null || { echo "FAIL: intake"; exit 1; }
+for arch in product_void portrait_stage interior_corridor landscape_layer abstract_loop; do
+  python3 "$SK/scripts/build_scene.py" --archetype "$arch" --out "$TMP/$arch.blend" --samples 8 >"$TMP/build.log" 2>&1 ||
+    { cat "$TMP/build.log"; echo "FAIL: build_scene $arch"; exit 1; }
+  blender -b "$TMP/$arch.blend" -P "$SK/scripts/still.py" -- --out "$TMP/plates/$arch" --shot S010 \
+    --target plate --long-edge 1280 --samples 8 --mask >"$TMP/still.log" 2>&1 ||
+    { tail -20 "$TMP/still.log"; echo "FAIL: still.py $arch"; exit 1; }
+  [ -s "$TMP/plates/$arch/mask_0001.png" ] || { echo "FAIL: no mask for $arch"; exit 1; }
+  python3 "$SK/scripts/plate_lint.py" "$TMP/plates/$arch/start_0001.png" --profile plate >"$TMP/lint.log" ||
+    { cat "$TMP/lint.log"; echo "FAIL: plate_lint $arch"; exit 1; }
+  echo "  $arch: $(grep -o 'center YAVG [0-9.]*' "$TMP/lint.log"), mask ok"
+done
+python3 "$SK/scripts/pack_shot.py" --dir "$TMP/plates/product_void" --move static --subject "a ceramic vase" >/dev/null ||
+  { echo "FAIL: pack_shot with mask"; exit 1; }
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }

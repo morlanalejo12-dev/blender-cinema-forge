@@ -1,15 +1,15 @@
-# Compatibilidad
+# Compatibility
 
-| Blender | Estado | Notas |
+| Blender | Status | Notes |
 | --- | --- | --- |
-| 4.2 LTS (4.2.22) | probado | `selfcheck.sh` completo en CI (`smoke-render.yml`), Ubuntu, CPU; sin `media_type`, EEVEE = `BLENDER_EEVEE_NEXT` |
-| 4.5 LTS (4.5.3) | probado | `selfcheck.sh` completo en CI (`smoke-render.yml`), Ubuntu, CPU |
-| 5.2 LTS (5.2.2) | probado | CI + Windows 11 local, CPU; `media_type` antes de `file_format` |
+| 4.2 LTS (4.2.22) | tested | full `selfcheck.sh` in CI (`smoke-render.yml`), Ubuntu, CPU; no `media_type`, EEVEE = `BLENDER_EEVEE_NEXT` |
+| 4.5 LTS (4.5.3) | tested | full `selfcheck.sh` in CI (`smoke-render.yml`), Ubuntu, CPU |
+| 5.2 LTS (5.2.2) | tested | CI + local Windows 11, CPU; `media_type` before `file_format` |
 
-| Backend MCP | Blender | Estado |
+| MCP backend | Blender | Status |
 | --- | --- | --- |
-| ahujasid (`mcp-for-blender` 2.3.x) | 4.2+ en esta skill (el addon declara 3.0+) | usado en el desarrollo con 5.2.2 |
-| Oficial Blender Lab (`lab/blender_mcp` 1.0.3) | 5.1+ | documentado, no probado con esta skill |
+| ahujasid (`mcp-for-blender` 2.3.x) | 4.2+ in this skill (the add-on declares 3.0+) | used during development with 5.2.2 |
+| Official Blender Lab (`lab/blender_mcp` 1.0.3) | 5.1+ | documented, not tested with this skill |
 
-El skeleton y el renderer nunca asumen un nombre de pase o de enum: prueban, saltean y loguean.
-Si una build nueva rompe algo, corré `selfcheck.sh` y abrí un issue con el log.
+The scene builders and the renderer never assume a pass or enum name: they probe, skip and log. If a
+new build breaks something, run `selfcheck.sh` and open an issue with the log.

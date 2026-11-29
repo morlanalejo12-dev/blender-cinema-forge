@@ -1,7 +1,8 @@
 # Roadmap
 
-- [ ] Render distribuido multi-maquina con manifiesto de frames
-- [ ] Presets de audio y ducking automatico
-- [ ] Export a Resolve con marcadores de corte
-- [ ] Validador de continuidad entre planos
-- [ ] Modo `--dry-run` sin render
+- [ ] Multi-machine distributed rendering with a frame manifest
+- [ ] Audio presets and automatic ducking
+- [ ] Export to Resolve with cut markers
+- [ ] Continuity validator across shots
+- [ ] A `--dry-run` mode without rendering
+- [ ] More archetypes for `build_scene.py`

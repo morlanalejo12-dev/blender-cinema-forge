@@ -1,40 +1,41 @@
-# Establishing al atardecer
+# Establishing shot at sunset
 
-## Objetivo
+## Goal
 
-Plano general que sitúa al espectador: dónde estamos, a qué hora, qué importa. Sol bajo, aire con
-profundidad, un sujeto claro.
+A wide shot that places the viewer: where we are, what time it is, what matters. Low sun, air with
+depth, one clear subject.
 
-## Shotlist mínimo
+## Minimal shotlist
 
-| id | frames | lente | movimiento | qué |
+| id | frames | lens | move | what |
 | --- | --- | --- | --- | --- |
-| S010 | 120 | 24–35 | crane_down | Del cielo al sujeto |
-| S020 | 72 | 135 | static | Compresión del sujeto contra el sol |
+| S010 | 120 | 24–35 | crane_down | From the sky to the subject |
+| S020 | 72 | 135 | static | Subject compressed against the sun |
 
 ## Preset
 
-`templates/landscape_establishing/` (faro, acantilado, mar, cielo físico, niebla baja).
+`templates/landscape_establishing/` (lighthouse, cliff, sea, physical sky, optional low fog), or the
+simple `landscape_layer` archetype for a plate.
 
 ```bash
 blender -b --factory-startup -P templates/landscape_establishing/scene.py -- --out scene.blend --sun-bearing 112
 ```
 
-## Ajustes clave
+## Key settings
 
-- Cielo `MULTIPLE_SCATTERING` (5.x) con el sol a 3–5° de elevación; el sun lamp con el mismo azimut.
-- Cámara sobre el terreno mirando **a lo largo** de la costa: el acantilado rasante no parece una pared.
-- Niebla en una caja con densidad que cae con la altura; caja mucho más grande que el encuadre.
-- Sol dentro de cuadro solo si el horizonte está nivelado.
+- `MULTIPLE_SCATTERING` sky (5.x) with the sun at 3–5° elevation; the sun lamp on the same azimuth.
+- Camera on the terrain looking **along** the coast: a grazing cliff does not read as a wall.
+- Fog in a box whose density falls with height; the box much bigger than the frame.
+- Sun in frame only with a level horizon.
 
-## Errores típicos
+## Typical mistakes
 
-- Sol detrás de la cámara: cielo gris y plano.
-- Caja de niebla densa: se lee como suelo naranja.
-- Niebla con el sol bajo 5°: las sombras largas la cortan en bandas curvas sobre el mar. Apagala (`--fog 0`) o subí el sol.
-- Cámara a la altura del pie del acantilado: el plano es una pared.
+- Sun behind the camera: a grey, flat sky.
+- A dense fog box: it reads as an orange floor.
+- Fog with the sun under 5°: long shadows cut it into curved bands over the sea. Turn it off (`--fog 0`) or raise the sun.
+- Camera at the foot of the cliff: the shot is a wall.
 
-## Criterio de terminado
+## Definition of done
 
-Se lee el lugar en un segundo, horizonte nivelado, sujeto en tercios, reflejo del sol en el agua,
-ningún borde de volumen visible.
+The place reads in one second, level horizon, subject on a third, sun reflection in the water, no
+volume edge visible.

@@ -1,6 +1,6 @@
 {
-  "title": "Busto heroico",
-  "logline": "Un busto de marmol CC0 recortado por un rim calido.",
+  "title": "Hero bust",
+  "logline": "A CC0 marble bust outlined by a warm rim light.",
   "duration_s": 9,
   "aspect": "16:9",
   "fps": 24,
@@ -14,8 +14,8 @@
     "#5a6b7d"
   ],
   "constraints": [
-    "asset CC0 de Poly Haven",
-    "fondo oscuro"
+    "CC0 asset from Poly Haven",
+    "dark background"
   ],
   "hardware": {
     "gpu": "",

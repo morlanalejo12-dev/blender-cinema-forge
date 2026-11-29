@@ -120,4 +120,7 @@ def main():
     sys.exit(1 if blockers else 0)
 
 
-main()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clierr  # noqa: E402
+
+clierr.run(main, __file__)
