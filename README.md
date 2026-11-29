@@ -1,100 +1,120 @@
 # Blender Cinema Forge
 
-Renders de Blender listos para animar con imagen-a-video (Higgsfield o similar).
-
-Render de origen para animar, no el video final:
-
-![Render de origen: frasco de vidrio girando sobre un plato negro, Cycles](docs/media/demo.gif)
-
-Una skill de Claude Code que arma la escena, renderiza placas de keyframe limpias (plate, clay, control), las
-valida con perfiles y deja un pack listo para subir al modelo de imagen-a-video.
+> Video models don't fail at motion. They fail at what they can't read. This skill renders Blender
+> scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves.
+> You get a start plate, a mask, and a prompt pack. The model does the rest.
 
 [![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20probado%204.2%2C%204.5%2C%205.2-orange)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/smoke-render.yml)
+[![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20tested%204.2%2C%204.5%2C%205.2-orange)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/smoke-render.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-## El problema
+A Claude Code skill for image-to-video (Higgsfield and similar). The GIF below is a source render, not
+the model's output.
 
-- Un modelo de imagen-a-video amplifica todo lo que trae la placa: grano, negros aplastados, bordes sucios.
-- Pedirle "un render 3D" a un agente devuelve un `.blend` a medio hacer, sin criterio de terminado.
-- Nadie verifica la placa antes de subirla: aspecto, niveles y aire para el movimiento se descubren tarde.
+![Source render: a glass bottle turning on a black plinth, Cycles](docs/media/demo.gif)
+
+## The problem
+
+- An image-to-video model amplifies whatever the plate carries: grain, crushed blacks, busy textures, dirty edges.
+- Ask an agent for "a 3D render" and you get a half-built `.blend` with no definition of done.
+- Nobody checks the plate before it is uploaded: aspect, levels and margin for the move show up too late.
+
+## How it works
+
+1. **Intake.** Six questions, each with a default; the skill never asks what you already said.
+2. **Scene.** A minimal scene per archetype: a hard budget, flat albedo, background, midground and subject
+   at least 0.25 apart in value. Over budget, the build fails.
+3. **Plate.** A neutral 16-bit start plate (AgX, no grain or bloom) and a subject mask, linted for aspect,
+   levels and margin.
+4. **Pack.** Plate, mask, prompt, a preset verified against the Higgsfield gallery, a negative prompt.
+   Never two moves: if the plate carries the camera move, the preset holds.
 
 ## Quickstart
 
 ```bash
-uvx mcp-for-blender install-addon
-claude mcp add blender uvx mcp-for-blender
-cp -r .claude/skills/blender-cinema ~/.claude/skills/
-bash .claude/skills/blender-cinema/scripts/selfcheck.sh
+S=.claude/skills/blender-cinema
+python3 $S/scripts/intake.py --out brief.json --subject "a ceramic vase" --purpose packshot
+python3 $S/scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
+blender -b scene.blend -P $S/scripts/still.py -- --out packs/S010 --shot S010 --mask
+python3 $S/scripts/pack_shot.py --dir packs/S010 --move static --subject "a ceramic vase"
 ```
 
-Después, en Claude Code: `/blender-cinema` y el brief. Ejemplo: *"6 s, dron orbital sobre un faro de 1920, niebla, atardecer"*.
+Or in Claude Code: `/blender-cinema` and say what you want. Setup: [`INSTALL.md`](INSTALL.md).
 
-## Qué incluye
+## What's included
 
-| Pieza | Qué hace |
+| Piece | What it does |
 | --- | --- |
-| `SKILL.md` | 12 fases con 4 gates; el entregable por defecto es una placa, no un film |
-| `scripts/still.py` | Placas de keyframe: `plate` neutra, `clay` gris, `control` EXR; aspectos de video; par A/B |
-| `scripts/plate_lint.py` | QC de placa con perfiles `plate`/`clay`/`packshot`: aspecto, niveles del centro, clipping, aire |
-| `scripts/pack_shot.py` | Pack para subir: placa, prompt, preset, negativo, README |
-| `presets/higgsfield_map.json` | Movimiento → preset de Higgsfield Camera Controls, 16 nombres verificados (2026-11-28) |
-| `scripts/plan.py` | Lint del shotlist y presupuesto de render; exit 1 si algo no cierra |
-| `scripts/render_sequence.py` | Render por frame, reanudable: PNG, DPX 10-bit con AgX horneado, EXR multicapa |
-| `scripts/qc_report.py` | Frames negros, congelados, fps, LUFS |
-| `scripts/validate_scene.py` | Cámara, rango, muestras, texturas perdidas, polígonos |
-| `scripts/apply_preset.py` | Presets de cámara, luz y look; órbita con ease; `--subject/--fill` |
-| `scripts/framing.py` | Distancia para un encuadre, FOV, dolly zoom, límite de paneo |
-| `scripts/fetch_asset.py` | Poly Haven y ambientCG con sha256 en `CREDITS.md` |
-| `scripts/selfcheck.sh` | Placa clay + lint + pack, y los tres caminos de color del film |
-| `templates/` | Producto, paisaje, retrato y corredor sci-fi; tres con escena procedural (`scene.py`) |
-| `presets/` · `cookbook/` | Rigs JSON y seis recetas con criterio de terminado |
-| `scripts/encode_delivery.py` | Opcional, solo para film completo: MP4, WebM, master ProRes, contact sheet |
-
-## Lo que no hace (todavía)
-
-- No toca rigging, escultura, retopología, UV ni export a motor. Para eso usá un pack generalista como `cc-blender-skill`.
-- Caras humanas desde primitivas salen abstractas: importá un modelo.
-- Sin render farm: 4K en CPU tarda lo que tarda (el clip del demo, 720p, tardó 108 min).
-- Probado en CI con Blender 4.2.22, 4.5.3 y 5.2.2; otras versiones no están probadas.
-- La ruta EXR usa tonemap Hable, no AgX. Solo PNG y DPX llevan AgX real.
-- Los presets son punto de partida, no resultados.
-- Los looks (Punchy, etc.) en DPX se avisan, no se hornean.
-- No hay control de versiones de assets ni colaboración multiusuario.
-
-Detalle por versión y backend en [`COMPAT.md`](COMPAT.md). ¿Falta algo que necesitás? [Abrí un issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
-
-## Galería
-
-| Placa clay → placa neutra → resultado graduado | |
-| --- | --- |
-| ![Placa clay del frasco](gallery/plate_clay.jpg) | ![Placa neutra del frasco](gallery/plate_neutral.jpg) |
-| ![Resultado graduado del frasco](gallery/product.jpg) | Las tres etapas del mismo frame: forma, placa para subir, look final |
-
-| Establishing al atardecer | Corredor sci-fi |
-| --- | --- |
-| ![Faro sobre un acantilado al atardecer, sol bajo sobre el mar](gallery/landscape.jpg) | ![Pasillo octogonal con tiras de luz cian y puerta ámbar al fondo](gallery/corridor.jpg) |
-
-Datos de cada render (preset, muestras, minutos) en [`gallery/`](gallery/README.md).
+| `scripts/intake.py` | Six-question interview with defaults; writes a validated `brief.json` |
+| `scripts/build_scene.py` | Five archetypes, simple by default, hard object/material/light budgets |
+| `scripts/still.py` | Start plate (`plate`, `clay`, `control`), video aspects, start/end pair, `--mask` |
+| `scripts/plate_lint.py` | Plate QC with `plate`/`clay`/`packshot` profiles: aspect, centre levels, clipping, margin |
+| `scripts/pack_shot.py` | Upload pack: plate, mask, prompt, preset, negative, README |
+| `presets/higgsfield_map.json` | Move → Higgsfield Camera Controls preset, 16 names verified (2026-11-28) |
+| `scripts/framing.py` | Distance for a framing, FOV, dolly zoom, pan speed limit |
+| `SKILL.md` + `references/` | Twelve phases, four gates; intake, camera moves, perspective, MCP backends |
+| `scripts/selfcheck.sh` | Intake, five scenes, plates, masks, lint, pack and the film colour paths |
+| `scripts/render_sequence.py` · `encode_delivery.py` | Optional, for a finished film only: DPX master, ProRes, H.264 |
 
 ## Tutorial
 
-[`TUTORIAL.md`](TUTORIAL.md): de cero a un MP4 con QC en verde, en 8 pasos con el comando exacto y qué deberías ver.
+[`TUTORIAL.md`](TUTORIAL.md): from zero to an uploadable start plate in eight steps, each with the exact
+command and what you should see.
 
-## Arquitectura
+## Why plates and not finished renders
 
-1. MCP decide (inspeccionar, mirar, cambios chicos); `bpy` headless ejecuta lo repetido y el render final.
-2. Cada fase deja un artefacto en disco (`shotlist.json`, `qc/scene.json`, frames, `qc/final.json`).
-3. Ningún gate se aprueba con una opinión: lo aprueba un script con exit code.
-4. Color: AgX horneado en DPX 10-bit para el master; EXR multicapa solo para comp.
-5. Compatibilidad 4.2 → 5.x por `hasattr`, nunca por versión asumida. Detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+1. The video model makes the motion; a baked move plus a preset is two moves fighting.
+2. Grain, bloom and vignette get amplified or boil; they belong after the model, not before.
+3. A model separates layers by value: three clear layers beat a detailed, busy scene.
+4. A plate costs minutes on a laptop CPU; a 96-frame film costs an hour and a half.
+5. A plate can be linted before upload; a bad generation can only be regenerated.
 
-## Créditos
+## What it does not do (yet)
 
-Escenas y materiales procedurales. Assets externos solo CC0 (Poly Haven, ambientCG, Poly Pizza, Kenney) o
-CC-BY con atribución automática en `CREDITS.md`. Ver [`assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
+- No rigging, sculpting, retopology, UVs or engine export. For that, use a general pack such as `cc-blender-skill`.
+- Human faces from primitives come out abstract: import a model.
+- No render farm: 4K on a CPU takes as long as it takes.
+- Tested in CI with Blender 4.2.22, 4.5.3 and 5.2.2; other versions are untested.
+- The EXR path uses a Hable tonemap, not AgX. Only PNG and DPX carry real AgX.
+- Preset names were verified on one date; galleries change.
 
-## Licencia
+Per-version and per-backend detail in [`COMPAT.md`](COMPAT.md). Missing something?
+[Open an issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
 
-MIT. El addon MCP (`mcp-for-blender`) es de terceros y no está afiliado a Blender Foundation.
+## Gallery
+
+| Clay plate → neutral plate → graded result | |
+| --- | --- |
+| ![Clay plate of the bottle](gallery/plate_clay.jpg) | ![Neutral plate of the bottle](gallery/plate_neutral.jpg) |
+| ![Graded result of the bottle](gallery/product.jpg) | Three stages of the same frame: shape, the plate you upload, the final look |
+
+| Establishing shot at sunset | Sci-fi corridor |
+| --- | --- |
+| ![Lighthouse on a cliff at sunset, low sun over the sea](gallery/landscape.jpg) | ![Octagonal corridor with cyan strips and an amber door](gallery/corridor.jpg) |
+
+Preset, samples and minutes for every render in [`gallery/`](gallery/README.md).
+
+## Docs
+
+[`SKILL.md`](.claude/skills/blender-cinema/SKILL.md) (the phases) ·
+[`references/`](.claude/skills/blender-cinema/references/) ·
+[`cookbook/`](.claude/skills/blender-cinema/cookbook/) ·
+[`presets/`](.claude/skills/blender-cinema/presets/README.md) ·
+[`ARCHITECTURE`](docs/ARCHITECTURE.md) · [`SECURITY`](SECURITY.md) · [`CHANGELOG`](CHANGELOG.md) ·
+[`ROADMAP`](ROADMAP.md) · [`CONTRIBUTING`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT`](CODE_OF_CONDUCT.md) ·
+[`prompts/`](prompts/) (install prompt and the original build prompt, kept verbatim in Spanish) ·
+[`LAUNCH`](LAUNCH.md)
+
+## Credits
+
+Scenes and materials are procedural. External assets only CC0 (Poly Haven, ambientCG, Poly Pizza,
+Kenney) or CC-BY with automatic attribution in `CREDITS.md`. The social image title is rendered with
+Blender's built-in font. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender` (MIT),
+the official Blender Lab MCP (GPL-3.0). Pan-speed rule from RED Digital Cinema, cited in
+`camera-moves.md`. See
+[`assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
+
+## License
+
+MIT. The MCP add-on (`mcp-for-blender`) is third-party and not affiliated with the Blender Foundation.

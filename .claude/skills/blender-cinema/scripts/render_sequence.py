@@ -85,6 +85,8 @@ def configure(sc, fmt):
 
 def main():
     a = parse()
+    # Blender resolves a relative render path against the drive root, not the CWD
+    a.out = os.path.abspath(a.out)
     sc = bpy.context.scene
     start = a.start if a.start is not None else sc.frame_start
     end = a.end if a.end is not None else sc.frame_end
@@ -128,4 +130,7 @@ def main():
     print(f"finished {done}/{len(todo)} in {(time.time() - t0) / 60:.1f}min")
 
 
-main()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clierr  # noqa: E402
+
+clierr.run(main, __file__)

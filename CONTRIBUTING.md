@@ -1,10 +1,11 @@
-# Contribuir
+# Contributing
 
-1. Fork y rama `feat/algo`.
-2. `make doctor` en verde.
-3. `ruff check .` y `pytest -q` limpios.
-4. `skills-ref validate .claude/skills/blender-cinema` sin errores.
-5. Un cambio = un commit. Conventional Commits.
-6. PR con: qué cambia, cómo se verificó, y un frame antes/después si toca lookdev o luz.
+1. Fork and branch `feat/something`.
+2. `make doctor` green.
+3. `ruff check .`, `ruff format --check .` and `pytest -q` clean.
+4. `skills-ref validate .claude/skills/blender-cinema` without errors.
+5. `bash .claude/skills/blender-cinema/scripts/selfcheck.sh` passes.
+6. One change, one commit. Conventional Commits, in English.
+7. A PR with what changes, how it was verified, and a before/after frame if it touches look or light.
 
-No agregues dependencias que no sean stdlib salvo que sea imposible evitarlo.
+Do not add non-stdlib dependencies unless it is impossible to avoid.

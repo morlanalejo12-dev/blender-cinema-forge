@@ -1,21 +1,21 @@
 ---
 name: Feature request
-about: Proponé una mejora para el pipeline, un preset o una herramienta
+about: Propose an improvement to the pipeline, a preset or a tool
 labels: enhancement
 ---
 
-## Problema
+## Problem
 
-Qué no se puede hacer hoy, o qué cuesta demasiado. Un plano o un caso concreto.
+What cannot be done today, or costs too much. A concrete shot or case.
 
-## Propuesta
+## Proposal
 
-Qué cambiarías. Script, preset, fase del `SKILL.md` o referencia afectada.
+What you would change: script, preset, `SKILL.md` phase or reference.
 
-## Cómo sabríamos que funciona
+## How we would know it works
 
-El comando o el frame que lo demuestra (`selfcheck.sh`, `plan.py`, un render antes/después).
+The command or the frame that proves it (`selfcheck.sh`, `plate_lint.py`, a before/after render).
 
-## Alternativas
+## Alternatives
 
-Lo que probaste y por qué no alcanzó.
+What you tried and why it was not enough.

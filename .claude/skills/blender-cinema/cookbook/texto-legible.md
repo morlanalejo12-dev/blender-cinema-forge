@@ -1,35 +1,36 @@
-# Texto en pantalla legible
+# Readable on-screen text
 
-## Objetivo
+## Goal
 
-Que el texto 3D o el título se lea en el móvil, en el H.264 comprimido y en los primeros 12 frames.
+3D text or a title that reads on a phone, in a compressed H.264 and in the first 12 frames. For
+image-to-video, text is the first thing a model warps: name it in "keep identical".
 
-## Shotlist mínimo
+## Minimal shotlist
 
-| id | frames | lente | movimiento | qué |
+| id | frames | lens | move | what |
 | --- | --- | --- | --- | --- |
-| S010 | 72 | 50 | push_in | Título entra en foco |
-| S020 | 48 | 35 | static | Título sostenido, sin movimiento |
+| S010 | 72 | 50 | push_in | The title comes into focus |
+| S020 | 48 | 35 | static | The title held, no motion |
 
 ## Preset
 
-Look `clean_commercial`; cámara frontal sin órbita.
+Look `clean_commercial`; front camera, no orbit.
 
-## Ajustes clave
+## Key settings
 
-- Altura mínima del texto: 5% del alto de cuadro (54 px a 1080p).
-- Sostené el texto al menos 1.5 s + 0.3 s por palabra antes de cortar.
-- Contraste: diferencia de luminancia ≥ 40% contra el fondo; si no alcanza, sombra o caja.
-- Extrusión 2–5% de la altura de la letra y bevel chico: el canto atrapa luz.
-- Motion blur apagado en el texto si se mueve rápido hacia la cámara.
-- Margen de seguridad: 5% a cada lado (title safe).
+- Minimum text height: 5% of the frame height (54 px at 1080p).
+- Hold the text at least 1.5 s + 0.3 s per word before cutting.
+- Contrast: luminance difference ≥ 40% against the background; if not, a shadow or a box.
+- Extrusion 2–5% of the letter height and a small bevel: the edge catches light.
+- Motion blur off on text that moves fast toward the camera.
+- Safe margin: 5% on each side (title safe).
 
-## Errores típicos
+## Typical mistakes
 
-- DOF que deja el texto blando en el frame de lectura.
-- Texto blanco puro sobre cielo claro: desaparece en AgX.
-- Fuente fina a 720p: los trazos se pierden en la compresión.
+- Depth of field leaving the text soft on the reading frame.
+- Pure white text over a bright sky: it disappears in AgX.
+- A thin font at 720p: strokes vanish in compression.
 
-## Criterio de terminado
+## Definition of done
 
-Se lee en el contact sheet a 480 px de ancho y en el MP4 a 50% de zoom.
+It reads on the contact sheet at 480 px wide and in the MP4 at 50% zoom.

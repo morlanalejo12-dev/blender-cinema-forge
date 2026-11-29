@@ -21,4 +21,4 @@ case "$(uname -s)" in
       (Get-ScheduledTask -TaskName bcf-launch | Get-ScheduledTaskInfo).NextRunTime"
     ;;
 esac
-echo "lanzamiento programado para $D"
+echo "launch scheduled for $D"

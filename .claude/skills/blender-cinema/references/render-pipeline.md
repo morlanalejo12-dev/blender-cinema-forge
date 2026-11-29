@@ -1,35 +1,36 @@
 # Render
 
-## Motor
+## Engine
 
-Cycles para final. EEVEE Next solo previz o deadline imposible. Nunca mezclar motores en un film.
+Cycles for finals. EEVEE only for previz or an impossible deadline. Never mix engines in one film.
 
-## Muestras
+## Samples
 
-Hero 256–512, medio 128, fondo 64. Denoise OIDN con albedo y normal. Adaptive threshold 0.02.
+Hero 256–512, mid 128, background 64. OIDN denoise with albedo and normal. Adaptive threshold 0.02.
 
 ## Clamping
 
-`sample_clamp_indirect` 10, `blur_glossy` 0.5, `max_bounces` 8. Fireflies residuales se limpian en
-comp, no subiendo muestras.
+`sample_clamp_indirect` 10, `blur_glossy` 0.5, `max_bounces` 8. Residual fireflies are cleaned in
+comp, not by raising samples.
 
-## Salida
+## Output
 
-Master: `--format dpx`, DPX 10-bit con AgX horneado; el encoder solo convierte RGB→YUV BT.709.
-Revisión: PNG 16-bit (default), mismo camino. Composición: `--format exr-multilayer`, pases
-beauty, diffuse, glossy, transmission, emission, mist, cryptomatte. El EXR es lineal: el encoder
-aplica un tonemap hable aproximado (no es AgX). Para entregar, DPX; el EXR es para comp.
+Default deliverable: a **plate** from `still.py` (16-bit PNG, AgX without a look, no compositor), plus an
+optional `--mask`. For a finished film only: master with `render_sequence.py --format dpx` (DPX 10-bit
+with AgX baked, the encoder only converts RGB to BT.709 YUV); review as 16-bit PNG on the same path;
+compositing with `--format exr-multilayer` (beauty, diffuse, glossy, transmission, emission, mist,
+cryptomatte). EXR is linear: the encoder applies an approximate Hable tonemap, which is not AgX.
 
 ## GPU
 
-OptiX (NVIDIA), HIP (AMD), Metal (Apple). `blender -b --factory-startup` para evitar addons rotos.
-4K con 8 bounces pide 8 GB+ de VRAM.
+OptiX (NVIDIA), HIP (AMD), Metal (Apple). `blender -b --factory-startup` to avoid broken add-ons.
+4K with 8 bounces needs 8 GB+ of VRAM.
 
-## Reanudación
+## Resume
 
-`render_sequence.py` saltea frames existentes. Nunca borres una secuencia a medias.
+`render_sequence.py` skips frames that already exist. Never delete a half-rendered sequence.
 
-## Presupuesto
+## Budget
 
-Medí 1 frame antes del final. `minutos = tiempo_frame * frames / 60`. Si excede, bajá muestras de
-fondo, no la resolución final.
+Measure one frame before the final. `minutes = frame_time * frames / 60`. If it is over, lower
+background samples, not the final resolution.

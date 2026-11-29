@@ -1,6 +1,6 @@
 {
   "title": "Product turntable",
-  "logline": "Un frasco de vidrio gira sobre un plato negro bajo luz de estudio.",
+  "logline": "A glass bottle turns on a black plinth under studio light.",
   "duration_s": 12,
   "aspect": "16:9",
   "fps": 24,
@@ -14,8 +14,8 @@
     "#e8e2d6"
   ],
   "constraints": [
-    "fondo negro",
-    "sin texto en pantalla"
+    "black background",
+    "no on-screen text"
   ],
   "hardware": {
     "gpu": "",

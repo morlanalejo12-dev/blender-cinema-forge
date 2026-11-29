@@ -1,28 +1,29 @@
 ---
 name: Show and tell
-about: Mostrá un render hecho con Blender Cinema Forge
+about: Show a plate or a render made with Blender Cinema Forge
 labels: show and tell
 ---
 
 ## Render
 
-Arrastrá aquí la imagen, el GIF o el link al video.
+Drag the image, GIF or video link here. For image-to-video, the plate and the generated clip side by side.
 
-## Datos
+## Data
 
-| Campo | Valor |
+| Field | Value |
 | --- | --- |
-| Template / brief | |
-| Preset(s) de cámara, luz, look | |
-| Motor y muestras | |
-| Resolución y frames | |
-| Minutos de render (y hardware) | |
-| Versión de Blender | |
+| Archetype or template | |
+| Camera, light and look presets | |
+| Video model and preset | |
+| Engine and samples | |
+| Resolution and frames | |
+| Render minutes (and hardware) | |
+| Blender version | |
 
-## Qué aprendiste
+## What you learned
 
-Un ajuste que cambió el plano, o un error que conviene evitar.
+One setting that changed the shot, or a mistake worth avoiding.
 
-## Licencias
+## Licences
 
-Assets usados y su licencia (CC0 o CC-BY con atribución en `CREDITS.md`).
+Assets used and their licence (CC0, or CC-BY with attribution in `CREDITS.md`).

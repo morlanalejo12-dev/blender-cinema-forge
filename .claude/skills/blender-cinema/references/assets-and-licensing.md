@@ -1,37 +1,37 @@
 # Assets
 
-## Fuentes limpias (sin registro, sin key)
+## Clean sources (no sign-up, no key)
 
-| Fuente | Qué | Licencia |
+| Source | What | Licence |
 | --- | --- | --- |
-| polyhaven.com | HDRI, PBR, modelos escaneados | CC0 |
-| ambientcg.com | Materiales, HDRI | CC0 |
-| poly.pizza | Modelos low-poly | CC0 / CC-BY |
+| polyhaven.com | HDRIs, PBR, scanned models | CC0 |
+| ambientcg.com | Materials, HDRIs | CC0 |
+| poly.pizza | Low-poly models | CC0 / CC-BY |
 | kenney.nl | Props, UI, audio | CC0 |
-| Wikimedia Commons | Referencia, texturas | dominio público / CC-BY |
-| NASA / ESA | Cielos, terreno planetario | dominio público |
-| freesound.org | Foley (filtrar CC0) | CC0 / CC-BY |
-| pixabay.com | Música y ambience | licencia Pixabay |
+| Wikimedia Commons | Reference, textures | public domain / CC-BY |
+| NASA / ESA | Skies, planetary terrain | public domain |
+| freesound.org | Foley (filter for CC0) | CC0 / CC-BY |
+| pixabay.com | Music and ambience | Pixabay licence |
 
-## Con atribución obligatoria
+## Attribution required
 
-Sketchfab (CC-BY), Mixamo (gratis con cuenta Adobe), Incompetech (CC-BY). La línea va a `CREDITS.md`
-en el momento de importar, no al final.
+Sketchfab (CC-BY), Mixamo (free with an Adobe account), Incompetech (CC-BY). The line goes into
+`CREDITS.md` when the asset is imported, not at the end.
 
-## Prohibido
+## Forbidden
 
-Mirrors tipo Softpedia o CNET para binarios. Instaladores `.exe` de sitios de descarga. Modelos sin
-licencia declarada. Packs de 512 px para planos 4K.
+Mirrors such as Softpedia or CNET for binaries. `.exe` installers from download sites. Models without a
+declared licence. 512 px packs for 4K shots.
 
-## Flujo
+## Flow
 
 ```bash
 python3 scripts/fetch_asset.py --source polyhaven --type hdris --query sunset --search-only
 python3 scripts/fetch_asset.py --source polyhaven --type hdris --query sunset --id kloofendal_48d_partly_cloudy --resolution 2k
 ```
 
-Verificá el sha256 en `CREDITS.md` y abrí el asset en Blender antes de usarlo.
+Check the sha256 in `CREDITS.md` and open the asset in Blender before using it.
 
-## Regla de oro
+## Golden rule
 
-Sin licencia escrita, no entra.
+No written licence, no entry.

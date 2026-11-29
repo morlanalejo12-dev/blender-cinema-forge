@@ -15,7 +15,7 @@
       "camera_move": "orbit_clean",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Orbita corta de 30 grados mientras el plato gira",
+      "description": "Short 30-degree orbit while the plinth turns",
       "estimated_gpu_minutes": 20
     },
     {
@@ -25,7 +25,7 @@
       "camera_move": "push_in",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Macro del grabado, push-in lento",
+      "description": "Macro of the engraving, slow push in",
       "estimated_gpu_minutes": 15
     },
     {
@@ -35,7 +35,7 @@
       "camera_move": "static",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Producto entero, camara fija, plato girando",
+      "description": "Whole product, locked camera, plinth turning",
       "estimated_gpu_minutes": 10
     },
     {
@@ -45,7 +45,7 @@
       "camera_move": "pedestal_up",
       "engine": "CYCLES",
       "samples": 128,
-      "description": "Sube del plato a la tapa dorada",
+      "description": "Rises from the plinth to the gold cap",
       "estimated_gpu_minutes": 15
     }
   ]
