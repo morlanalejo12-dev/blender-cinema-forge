@@ -7,6 +7,7 @@ blender -b scene.blend -P still.py -- --out packs/S010 --shot S010 --target clay
 --target clay     plate + mid-grey material override on the view layer, white lights
 --target control  multilayer EXR with Z, normal, mist and object index, for conditioning
 --pair            start_####.png at frame_start and end_####.png at frame_end
+--mask            mask_####.png: subject (objects named SUBJECT*) white on black, for the video model
 Nothing is saved back to the .blend: overrides live only in this background process.
 """
 
@@ -34,6 +35,8 @@ def parse():
     ap.add_argument("--frame", type=int, help="single plate frame; default frame_start")
     ap.add_argument("--pair", action="store_true", help="start at frame_start, end at frame_end")
     ap.add_argument("--samples", type=int)
+    ap.add_argument("--mask", action="store_true", help="also write mask_####.png of the subject")
+    ap.add_argument("--subject", default="SUBJECT", help="name prefix of the subject objects")
     return ap.parse_args(argv)
 
 
@@ -87,6 +90,40 @@ def control(sc):
     sc.render.image_settings.color_depth = "32"
 
 
+def render_mask(sc, a, frame):
+    """White subject on black: every non-subject object becomes a holdout, alpha becomes the mask."""
+    import numpy as np
+
+    subject = [o for o in sc.objects if o.name.startswith(a.subject)]
+    if not subject:
+        sys.exit(f"--mask: no object named {a.subject}*; name the subject or pass --subject PREFIX")
+    for o in sc.objects:
+        if o.type in {"MESH", "CURVE", "SURFACE", "META", "FONT"} and o not in subject:
+            o.is_holdout = True
+    bpy.context.view_layer.material_override = None
+    sc.render.film_transparent = True
+    s = sc.render.image_settings
+    set_format(s, "PNG")
+    s.color_mode, s.color_depth = "RGBA", "8"
+    path = os.path.join(a.out, f"mask_{frame:04d}.png")
+    sc.frame_set(frame)
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(path)
+    px = np.empty(len(img.pixels), dtype=np.float32)
+    img.pixels.foreach_get(px)
+    alpha = px[3::4].copy()
+    px[0::4] = px[1::4] = px[2::4] = alpha
+    px[3::4] = 1.0
+    img.pixels.foreach_set(px)
+    img.filepath_raw, img.file_format = path, "PNG"
+    img.save()
+    print(
+        f"mask frame {frame} -> {path} ({len(subject)} subject object(s), {alpha.mean():.1%} coverage)"
+    )
+    return os.path.basename(path)
+
+
 def main():
     a = parse()
     sc = bpy.context.scene
@@ -119,6 +156,9 @@ def main():
         bpy.ops.render.render(write_still=True)
         files[role] = os.path.basename(path)
         print(f"plate {role} frame {f} -> {path}")
+
+    if a.mask:
+        files["mask"] = render_mask(sc, a, frames["start"])
 
     cam = sc.camera
     meta = {
