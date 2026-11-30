@@ -1,4 +1,4 @@
-# Headless Blender + ffmpeg for renders, CI and the devcontainer.
+# Headless Blender + ffmpeg for renders and CI.
 # Blender comes from download.blender.org and is checked against the official sha256.
 FROM ubuntu:24.04
 

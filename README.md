@@ -138,8 +138,7 @@ Source renders from Blender, not model output. Preset, samples and minutes for e
 [`cookbook/`](.claude/skills/blender-cinema/cookbook/) ·
 [`presets/`](.claude/skills/blender-cinema/presets/README.md) · [`TUTORIAL`](TUTORIAL.md) ·
 [`ARCHITECTURE`](docs/ARCHITECTURE.md) · [`STYLE`](docs/STYLE.md) · [`CONTRIBUTING`](CONTRIBUTING.md) ·
-[`SECURITY`](SECURITY.md) · [`CHANGELOG`](CHANGELOG.md) · [`ROADMAP`](ROADMAP.md) ·
-[`CODE_OF_CONDUCT`](CODE_OF_CONDUCT.md) · [`prompts/`](prompts/) · [`LAUNCH`](LAUNCH.md)
+[`SECURITY`](SECURITY.md) · [`CHANGELOG`](CHANGELOG.md) · [`BUILD-LOG`](docs/BUILD-LOG.md)
 
 ## Credits
 

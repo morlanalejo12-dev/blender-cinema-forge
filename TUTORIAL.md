@@ -18,7 +18,7 @@ python3 $S/scripts/doctor.py --strict
 ```
 
 **You should see** `0 blocker(s)`: Blender 4.2+, ffmpeg, ffprobe and uv found, free disk space. If
-something is missing, `prompts/install.md` installs it with the official package managers. MCP is
+something is missing, `doctor.py --install` offers the official install command for each. MCP is
 optional for this flow: every step below is headless.
 
 ## 2. Intake
