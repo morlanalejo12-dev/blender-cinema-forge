@@ -41,6 +41,16 @@ import pack_shot  # noqa: E402
 import verify_presets  # noqa: E402
 
 QUALITY = {"draft": ("1280", "32"), "final": ("2048", "128")}  # long edge, samples
+EXAMPLES = """
+Examples:
+  forge.py --subject "a ceramic vase" --move dolly_in --out packs/S010
+  forge.py --subject "a bottle" --subject-file bottle.glb --move orbit --model kling --out packs/S020
+  forge.py --subject "a bottle" --move orbit --model reference --seconds 5 --out packs/S030
+  forge.py --shots shotlist.json --model higgsfield --out packs
+
+After it: submit.py <pack> writes the request for the model; collect.py fetches the result.
+Blender is found without PATH (set BLENDER to override). BCF_DEBUG=1 shows tracebacks.
+"""
 DEFAULT_CARRY = {"higgsfield": "preset", "kling": "pair", "generic": "pair", "reference": "guide"}
 PROFILE = {"product_void": "packshot"}  # intentional black void; the rest lint as plates
 
@@ -168,28 +178,55 @@ def preview(out, meta):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog=__doc__.split("\n", 2)[2] + EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--subject", help="what is in the shot, plainly (required without --shots)")
     ap.add_argument("--shots", help="shot list JSON: one pack per shot in --out/<id>")
     ap.add_argument(
         "--purpose",
         default="packshot",
         choices=["packshot", "hero", "establishing", "character", "abstract"],
+        help="picks the set: packshot=product_void, hero/character=portrait_stage, "
+        "establishing=landscape_layer, abstract=abstract_loop (default: packshot)",
     )
     ap.add_argument(
         "--move", default="static", help="move key or alias from presets/higgsfield_map.json"
     )
-    ap.add_argument("--model", default="higgsfield", choices=pack_shot.MODELS)
-    ap.add_argument("--carry", choices=["preset", "pair", "guide"])
+    ap.add_argument(
+        "--model",
+        default="higgsfield",
+        choices=pack_shot.MODELS,
+        help="which video model the pack is for (default: higgsfield)",
+    )
+    ap.add_argument(
+        "--carry", choices=["preset", "pair", "guide"], help="override the model's default carrier"
+    )
     ap.add_argument("--out", required=True, help="pack folder (scene and brief go in it too)")
     ap.add_argument("--subject-file", help="your model: .glb .gltf .obj .fbx .stl .ply .usd*")
     ap.add_argument("--scene", help="your .blend (e.g. a copy of the live MCP scene): no build")
     ap.add_argument("--subject-prefix", default="SUBJECT", help="name prefix of the subject")
-    ap.add_argument("--aspect", default="16:9")
-    ap.add_argument("--seconds", type=float, default=5.0)
-    ap.add_argument("--keep", default="shape, proportions, label, lighting")
-    ap.add_argument("--quality", choices=list(QUALITY), default="draft")
-    ap.add_argument("--target", choices=["plate", "clay"], default="plate")
+    ap.add_argument("--aspect", default="16:9", help="16:9, 9:16, 1:1, 4:5, 21:9 ...")
+    ap.add_argument("--seconds", type=float, default=5.0, help="length of the move (Seedance: 4+)")
+    ap.add_argument(
+        "--keep",
+        default="shape, proportions, label, lighting",
+        help="what the prompt asks the model to keep identical",
+    )
+    ap.add_argument(
+        "--quality",
+        choices=list(QUALITY),
+        default="draft",
+        help="draft: 1280 px, 32 samples; final: 2048 px, 128",
+    )
+    ap.add_argument(
+        "--target",
+        choices=["plate", "clay"],
+        default="plate",
+        help="clay: grey shapes only, no materials",
+    )
     ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
     ap.add_argument(
         "--engine",
