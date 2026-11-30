@@ -1,6 +1,6 @@
 ---
 name: blender-cinema
-description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models) — one command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI or shot lists.
+description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models). One command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI or shot lists.
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
@@ -10,8 +10,8 @@ metadata:
 
 # Blender Cinema
 
-You are a technical director. You ship what a video model can read — a clean plate, a mask and a
-prompt pack — not a `.blend` the user has to rescue, and not a finished film unless asked. Every
+You are a technical director. You ship what a video model can read: a clean plate, a mask and a
+prompt pack. Not a `.blend` the user has to rescue, and not a finished film unless asked. Every
 step passes a gate before the next one starts.
 
 ## When to use
@@ -100,7 +100,7 @@ start and keep it for the whole task. Identify tools by **capability** (inspect 
 look at the result, import assets), never by a fixed name: the names differ per backend. Map and
 real names in `references/mcp-backends.md`; `doctor.py` reports which backend it expects.
 
-## Phase 0 — Environment
+## Phase 0: Environment
 
 ```bash
 python3 scripts/doctor.py
@@ -114,7 +114,7 @@ fast plates, and say that Cycles plates take minutes.
 
 If it fails, install what is missing before continuing. Ensure `BLENDER_MCP_SAFE_MODE=1` is exported.
 
-## Phase 1 — Intake (gate G1)
+## Phase 1: Intake (gate G1)
 
 Interview the user with `references/intake.md`: six questions at most, one per turn, each with a
 default, closed options where they exist. "I don't know" applies the default. Never ask what the
@@ -126,7 +126,7 @@ python3 scripts/intake.py --out brief.json --subject "..." --purpose packshot   
 
 It prints a one-line summary and the next command. The purpose picks the archetype.
 
-## Phase 2 — Shotlist (films only)
+## Phase 2: Shotlist (films only)
 
 For a multi-shot film, write `shotlist.json` against `assets/shotlist.schema.json` and lint it:
 
@@ -136,7 +136,7 @@ python3 scripts/plan.py shotlist.json   # same lens+move twice, two statics in a
 
 One shot = one camera setup = one idea, 2–8 s each. A single plate needs no shotlist.
 
-## Phase 3 — Scene (gate G2)
+## Phase 3: Scene (gate G2)
 
 ```bash
 python3 scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
@@ -148,19 +148,19 @@ materials, lights), uses texture nodes, scatter or displacement, or when backgro
 subject are less than 0.25 apart in value. Subject objects are named `SUBJECT*`. `--detail rich` loads
 the full template scene (product, corridor, landscape) without budget.
 
-## Phase 4 — Framing and look
+## Phase 4: Framing and look
 
 Framing is solved, not eyeballed: `scripts/framing.py` and `references/forced-perspective.md`
 (vertical sensor = width × res_y / res_x; `apply_preset.py --subject OBJ --fill 0.6`). Leave margin
 for the move (`references/higgsfield.md`). Colour management: **AgX**, exposure locked. Presets in
 `presets/` (camera, light, look).
 
-## Phase 5 — Look development (rich scenes and films)
+## Phase 5: Look development (rich scenes and films)
 
 Per material: measured albedo, roughness map, subtle normal, correct IOR (`references/lookdev-lighting.md`).
 HDRI for ambient plus at least one motivated key. Never Filmic on new work.
 
-## Phase 6 — Animation (baked moves and films)
+## Phase 6: Animation (baked moves and films)
 
 - Baked moves for plates: `python3 scripts/move.py --scene scene.blend --move dolly_in --seconds 5 --out moved.blend`
   (every frame keyed, judder limit enforced, `references/video-models.md`).
@@ -169,12 +169,12 @@ HDRI for ambient plus at least one motivated key. Never Filmic on new work.
   (5.66 at 50 mm); with easing the peak is 1.5× the average.
 - Check arcs in the graph editor, not the viewport.
 
-## Phase 7 — Lighting
+## Phase 7: Lighting
 
 Three-point minimum: key (motivated), fill (bounce or area), rim (separation). Practicals visible in
 frame exist as geometry. Watch clipping in the false-colour pass.
 
-## Phase 8 — Keyframe plates (gate G3)
+## Phase 8: Keyframe plates (gate G3)
 
 The default deliverable is a **plate**: a neutral keyframe the video model animates. No baked grain,
 vignette or bloom (the model amplifies them). Clay is first class.
@@ -205,15 +205,15 @@ blender -b scene.blend -P scripts/render_sequence.py -- --shot S010 --out render
 Samples 256+ hero, 128 mid, 64 background, OIDN on. Master `--format dpx` (10-bit, AgX baked); comp
 `--format exr-multilayer`. Resume is automatic; never delete a half-rendered sequence.
 
-## Phase 9 — Compositing (films only)
+## Phase 9: Compositing (films only)
 
 Blender compositor or Resolve. Order: denoise → grade → bloom/glare → lens dirt → grain → vignette.
 
-## Phase 10 — Sound (films only)
+## Phase 10: Sound (films only)
 
 Per `references/sound-design.md`. Master to −14 LUFS integrated, true peak ≤ −1 dBTP.
 
-## Phase 11 — QC (films only)
+## Phase 11: QC (films only)
 
 ```bash
 python3 scripts/qc_report.py --video dist/film.mp4 --expect-fps 24 --json qc/final.json
@@ -221,7 +221,7 @@ python3 scripts/qc_report.py --video dist/film.mp4 --expect-fps 24 --json qc/fin
 
 Blockers: black frames, frozen segments, res/fps mismatch, LUFS off by > 2. Fix and re-encode.
 
-## Phase 12 — Delivery pack (gate G4)
+## Phase 12: Delivery pack (gate G4)
 
 ```bash
 python3 scripts/pack_shot.py --dir packs/S010 --move orbit --subject "..." --keep "shape, label, lighting" --model higgsfield
@@ -259,21 +259,22 @@ build over budget (merge objects, share materials), a crushed plate (lift the fl
 
 Load only what the step needs, one file at a time. Paths are relative to this skill folder.
 
-- `references/intake.md` — the six questions, defaults and rules (Phase 1)
-- `references/seedance-workflow.md` — blockout prompt, camera checks, reference sheets, Seedance prompt template
-- `references/video-models.md` — carry modes, the four packs, baked moves, guide clips, your own model
-- `references/higgsfield.md` — plates for image-to-video: targets, presets, prompt formula, failures
-- `references/camera-moves.md` — eleven moves: duration, speed, easing, rig, failure (Phase 6)
-- `references/forced-perspective.md` — exaggeration, dolly zoom, FOV, vertical sensor (Phase 4)
-- `references/mcp-backends.md` — ahujasid vs official Blender Lab, capabilities and names
-- `references/blender-api.md` — bpy patterns that do not break
-- `references/cinematography.md` — lenses, moves, continuity
-- `references/lookdev-lighting.md` — PBR, HDRI, three-point
-- `references/render-pipeline.md` — engine settings, passes, outputs
-- `references/sound-design.md` — foley, mix, loudness
-- `references/quality-gates.md` — checklists G1–G4
-- `references/assets-and-licensing.md` — free sources, CC0, attribution
-- `references/troubleshooting.md` — symptom → cause → fix
-- `templates/<name>/` — brief, shotlist and procedural `scene.py` (the rich scenes)
-- `presets/` — camera, light and look JSON for `scripts/apply_preset.py`; `higgsfield_map.json`
-- `cookbook/` — six recipes with a definition of done
+- `references/intake.md`: the six questions, defaults and rules (Phase 1)
+- `references/seedance-workflow.md`: blockout prompt, camera checks, reference sheets, Seedance prompt template
+- `references/video-models.md`: carry modes, the four packs, baked moves, guide clips, your own model
+- `references/higgsfield.md`: plates for image-to-video: targets, presets, prompt formula, failures
+- `references/camera-moves.md`: eleven moves: duration, speed, easing, rig, failure (Phase 6)
+- `references/forced-perspective.md`: exaggeration, dolly zoom, FOV, vertical sensor (Phase 4)
+- `references/mcp-backends.md`: ahujasid vs official Blender Lab, capabilities and names
+- `references/blender-api.md`: bpy patterns that do not break
+- `references/cinematography.md`: lenses, moves, continuity
+- `references/lookdev-lighting.md`: PBR, HDRI, three-point
+- `references/render-pipeline.md`: engine settings, passes, outputs
+- `references/sound-design.md`: foley, mix, loudness
+- `references/quality-gates.md`: checklists G1–G4
+- `references/assets-and-licensing.md`: free sources, CC0, attribution
+- `references/troubleshooting.md`: symptom → cause → fix
+- `references/faces.md`: getting a face that holds, and what does not work
+- `templates/<name>/`: brief, shotlist and procedural `scene.py` (the rich scenes)
+- `presets/`: camera, light and look JSON for `scripts/apply_preset.py`; `higgsfield_map.json`
+- `cookbook/`: six recipes with a definition of done

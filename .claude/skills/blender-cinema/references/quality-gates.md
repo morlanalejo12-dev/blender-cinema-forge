@@ -1,6 +1,6 @@
 # Gates
 
-## G1 — Brief and shotlist
+## G1: Brief and shotlist
 
 - [ ] `brief.json` written by `intake.py` and valid
 - [ ] Subject, purpose, move, aspect and duration stated
@@ -8,20 +8,20 @@
 - [ ] Render estimate within budget
 - [ ] Every asset has a licence line
 
-## G2 — Scene
+## G2: Scene
 
 - [ ] `build_scene.py` within budget for its archetype (simple mode)
 - [ ] Background, midground and subject at least 0.25 apart in value
 - [ ] Subject readable as a silhouette, with margin for the move
 
-## G3 — Plate
+## G3: Plate
 
 - [ ] `plate_lint.py` passes with the right profile (`plate`, `clay` or `packshot`)
 - [ ] Level horizon, correct headroom
 - [ ] Mask covers the subject only
 - [ ] One test frame at final settings reviewed
 
-## G4 — Pack (or film)
+## G4: Pack (or film)
 
 - [ ] `pack_shot.py` wrote prompt, preset, negative and README
 - [ ] Preset name verified, no double move (hold preset on a baked move)
