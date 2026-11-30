@@ -23,16 +23,76 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg xz-utils \
             libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+      # download.blender.org sometimes answers 403 to CI runners: cache the official tarball
+      - uses: actions/cache@v4
+        id: blender-cache
+        with:
+          path: |
+            blender.tar.xz
+            blender.sha256
+          key: blender-${{ matrix.blender }}-linux-x64
       - name: blender ${{ matrix.blender }} from download.blender.org
         run: |
           V=${{ matrix.blender }}; S=${V%.*}
-          BASE="https://download.blender.org/release/Blender$S"
-          # download.blender.org sometimes answers 403 to CI runners: retry, same official source
-          C="curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -A blender-cinema-forge-ci"
-          $C -o blender.tar.xz "$BASE/blender-$V-linux-x64.tar.xz"
-          $C "$BASE/blender-$V.sha256" | grep linux-x64 | sed 's/ .*/  blender.tar.xz/' | sha256sum -c -
+          # download.blender.org first, then mirrors from blender.org's own mirror list
+          fetch() {
+            for m in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+              curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 -A blender-cinema-forge-ci -o "$2" "$m/release/Blender$S/$1" && return 0
+              echo "fetch $1 from $m failed, next mirror"
+            done
+            return 1
+          }
+          [ -s blender.tar.xz ] || fetch "blender-$V-linux-x64.tar.xz" blender.tar.xz
+          [ -s blender.sha256 ] || fetch "blender-$V.sha256" blender.sha256
+          # the official checksum is verified on every run, cached or not
+          grep linux-x64 blender.sha256 | sed 's/ .*/  blender.tar.xz/' | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/blender" && tar -xJf blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - uses: astral-sh/setup-uv@v6
       - run: blender --version && ffmpeg -version | head -1 && uv --version
+      - run: bash .claude/skills/blender-cinema/scripts/selfcheck.sh
+
+  windows:
+    name: windows, blender 5.2.2
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      V: "5.2.2"
+      BCF_NO_GPU: "1"  # no OpenGL on the runner: Workbench and Eevee crash, guide and previz use Cycles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            blender.zip
+            blender.sha256
+          key: blender-5.2.2-windows-x64
+      - name: blender from download.blender.org, ffmpeg from gyan.dev (linked by ffmpeg.org)
+        run: |
+          C="curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -A blender-cinema-forge-ci"
+          T="$(cygpath -u "$RUNNER_TEMP")"
+          fetch() {
+            for m in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+              curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 -A blender-cinema-forge-ci -o "$2" "$m/release/Blender${V%.*}/$1" && return 0
+              echo "fetch $1 from $m failed, next mirror"
+            done
+            return 1
+          }
+          [ -s blender.zip ] || fetch "blender-$V-windows-x64.zip" blender.zip
+          [ -s blender.sha256 ] || fetch "blender-$V.sha256" blender.sha256
+          grep 'windows-x64.zip' blender.sha256 | sed 's/ .*/  blender.zip/' | sha256sum -c -
+          7z x -y -o"$T" blender.zip >/dev/null
+          F="https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          $C -o ffmpeg.zip "$F"
+          echo "$($C "$F.sha256")  ffmpeg.zip" | sha256sum -c -
+          7z x -y -o"$T/ffmpeg" ffmpeg.zip >/dev/null
+          cygpath -w "$(dirname "$(ls "$T"/ffmpeg/*/bin/ffmpeg.exe)")" >> "$GITHUB_PATH"
+          # Blender stays off PATH on purpose: selfcheck finds it through $BLENDER and blenderbin.py
+          echo "BLENDER=$(cygpath -w "$T/blender-$V-windows-x64/blender.exe")" >> "$GITHUB_ENV"
+      - run: ffmpeg -version | head -1 && python --version && "$BLENDER" --version | head -1
       - run: bash .claude/skills/blender-cinema/scripts/selfcheck.sh

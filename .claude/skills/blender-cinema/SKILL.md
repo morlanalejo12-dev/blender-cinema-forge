@@ -4,7 +4,7 @@ description: Blender scenes built to be animated by video models (Higgsfield, Kl
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -35,14 +35,63 @@ When the user wants a plate or pack and gave the subject (and maybe a model file
 instead of the phases below, then report what it printed:
 
 ```bash
-python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \n    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \
+    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
 python3 scripts/forge.py --shots shotlist.json --model kling --out packs   # one pack per shot
+python3 scripts/forge.py --scene live.blend --subject-prefix Vase --subject "a vase" --out packs/S010
 ```
 
 `--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what
 moves the camera (one thing only). Which to choose, and what each pack holds:
 `references/video-models.md`. If a step fails, forge stops and prints that step's message: fix it there
 and rerun. Use the phases when the user wants control over a step or a film.
+
+**Live Blender (MCP).** When the user built or opened the scene in their running Blender, do not
+rebuild it: save a copy through the MCP and forge that copy. The user's own file stays untouched.
+
+1. `execute_blender_code`: `bpy.ops.wm.save_as_mainfile(filepath=r"<out>/live.blend", copy=True)`.
+2. Ask which objects are the subject unless their names share an obvious prefix.
+3. `forge.py --scene <out>/live.blend --subject-prefix <prefix> --subject "..." --move ... --out <out>`.
+
+The scene needs an active camera. `--scene` also works with `--shots` (same scene, one move per shot).
+
+## Hyperreal AI video: Blender blockout → reference images → Seedance
+
+When the user wants a photoreal, cinematic AI video (the "Blender + Claude blockout, Seedance
+result" reels), run this pipeline. Blender fixes the camera, staging, action and timing; the video
+model invents the look. Full method, templates and checks: `references/seedance-workflow.md`.
+Every gate waits for the user's yes.
+
+1. **Script (gate W1).** Write a script worth watching: scale, action, a hook in the first second,
+   a payoff at the end. Not a person standing still. 4–30 s, one continuous camera move unless the
+   user wants cuts, with camera beats per second. Write it as the blockout prompt
+   (PURPOSE, SCENE, CHARACTER, ACTION, CAMERA beats, RULES, LOOK). Show it; wait for approval.
+2. **Blockout (gate W2).** Write the scene as a script built on `scripts/blockkit.py` (proxies,
+   lattice towers, smoke, trails, cloud layers, bounded mist, scatter) with simple real colours and
+   a grey proxy per character; put the camera on `scripts/camrig.py` beats anchored to whatever
+   moves (`examples/blockouts/` has three complete scenes). Run `scripts/camcheck.py` (collisions,
+   whip turns, roll, subject in frame, per cut; `--ignore` what the camera flies through,
+   `--allow-turn` for an intended flick) and fix until it passes; then `scripts/previz.py` (MP4,
+   first-frame PNG, contact sheet every 0.5 s). Review the contact sheet yourself, fix, then show
+   it; wait for approval.
+3. **References (gate W3).** Write one prompt per reference image: a character sheet per hero
+   (several views and a face close-up of ONE person on grey), plus one or two environment images.
+   Quote the credits and wait for OK before each Nano Banana Pro generation; show the images.
+   Write the script, beats, references and prompt parts into one `project.json`;
+   `scripts/kit.py project.json --zip` writes GUION.md, PROMPTS.md, COWORK.md and the kit zip.
+4. **Video (gate W4).** Write the Seedance 2.5 prompt with @tags, following the template:
+   follow the reference camera, staging and timing; one paragraph per tag; restate every camera
+   beat; natural performance instead of the proxy's motion; physical realism; sound. Quote the
+   credits, wait for OK, generate.
+5. **Breakdown (optional).** `scripts/breakdown.py` composes the social cut: result on top,
+   blockout and references below.
+
+Several characters or props that could be confused with each other: paint them in flat ID
+colours (`scripts/cast.py`, `previz.py --plan`) and map each colour to its image in the prompt.
+
+Where generation runs: if a Higgsfield connector is in the session, find its image and video
+tools by capability and generate there. Otherwise, or if the user prefers Cowork, write
+`COWORK.md` with the files and a paste-ready prompt that keeps the same gates.
 
 ## Backend
 
@@ -211,6 +260,7 @@ build over budget (merge objects, share materials), a crushed plate (lift the fl
 Load only what the step needs, one file at a time. Paths are relative to this skill folder.
 
 - `references/intake.md` — the six questions, defaults and rules (Phase 1)
+- `references/seedance-workflow.md` — blockout prompt, camera checks, reference sheets, Seedance prompt template
 - `references/video-models.md` — carry modes, the four packs, baked moves, guide clips, your own model
 - `references/higgsfield.md` — plates for image-to-video: targets, presets, prompt formula, failures
 - `references/camera-moves.md` — eleven moves: duration, speed, easing, rig, failure (Phase 6)

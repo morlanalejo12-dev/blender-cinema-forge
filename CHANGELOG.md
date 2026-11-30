@@ -4,6 +4,45 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-30
+
+### Added
+
+- Blockout → Seedance pipeline (`references/seedance-workflow.md`, SKILL.md gates W1–W4):
+  - `camrig.py`: camera beats anchored to moving subjects, eased relative to them, view direction
+    slerped between targets; `bake()` for one shot, `cuts()` for several cameras.
+  - `blockkit.py`: proxies, walking, falls, lattice towers, smoke billows, trails, cloud layers,
+    bounded mist, scatter, sky colour over time.
+  - `camcheck.py`: collisions, whip turns, roll and subject in frame, frame by frame; cuts from
+    timeline markers, `--ignore`, several subjects, `--allow-turn`.
+  - `previz.py`: Eevee blockout render, first-frame PNG, contact sheet every 0.5 s, stops on a black
+    frame; `--plan` paints a colour-ID cast (`cast.py`).
+  - `kit.py`: one `project.json` → GUION.md, PROMPTS.md (Seedance prompt in the blockout structure),
+    COWORK.md and the kit zip.
+  - `breakdown.py`: the social cut with the result, the blockout and the references.
+  - `examples/blockouts/`: CALVING (15 s, one shot), ASCENT (30 s, one shot), RETAKE (30 s, cuts).
+- Logo, wordmark and social preview in `assets/`.
+- `BCF_NO_GPU=1`: guide and previz render with Cycles on machines without OpenGL.
+- `forge.py --scene my.blend --subject-prefix NAME`: forge your own scene instead of a built one. The
+  move, plates and pack run on a copy. With the MCP, the skill saves a copy of the live scene
+  (`save_as_mainfile(copy=True)`, the open file is untouched) and forges that. Works with `--shots`.
+- `reference` packs write `seedance.json`, a Seedance 2.5 reference-to-video request for Higgsfield
+  (fields from docs.higgsfield.ai, read 2026-11-30): the baked Blender move is the motion reference,
+  a photoreal first frame the look reference. The README warns when the guide is shorter than 4 s.
+- CI: a Windows job runs the whole selfcheck with Blender 5.2.2 off PATH (found through `$BLENDER`).
+- CI: the Blender tarball and its official checksum are cached per version and fall back to
+  blender.org's official mirrors on a 403; the checksum is verified on every run.
+
+### Fixed
+
+- `selfcheck.sh` runs on Windows (Git Bash): it finds Python 3.10+ as `python3`, `python` or `py`,
+  finds Blender through `blenderbin.py`, and hands native tools `C:/` paths.
+- `python3 blenderbin.py` exits 1 with the install hint when Blender is missing (it printed the hint
+  with exit 0).
+- SKILL.md: the forge example had a literal `\n` instead of a line break.
+- INSTALL.md: measured render times. The 1.6.0 Cycles settings (capped bounces, threshold 0.02) gave
+  no measurable speed-up on CPU (157–178 s per 1080×1920 plate either way); Eevee took 7 s.
+
 ## [1.6.0] - 2026-11-29
 
 ### Added

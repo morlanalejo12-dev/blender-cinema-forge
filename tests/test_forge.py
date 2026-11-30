@@ -194,6 +194,19 @@ def test_shot_args_from_shotlist():
     )
 
 
+def test_shot_args_live_scene():
+    project = {"fps": 24, "_path": "/proj/shots.json"}
+    base = {"subject": "a vase", "model": "higgsfield", "purpose": "packshot",
+            "quality": "draft", "scene": "live.blend", "subject_prefix": "Vase"}  # fmt: skip
+    args = forge.shot_args({"id": "S010", "duration_frames": 48}, project, base, "o")
+    kv = dict(zip(args[::2], args[1::2], strict=True))
+    assert kv["--scene"].endswith("live.blend") and kv["--subject-prefix"] == "Vase"
+    base["subject_prefix"] = "SUBJECT"  # the default is not passed
+    assert "--subject-prefix" not in forge.shot_args(
+        {"id": "S010", "duration_frames": 48}, project, base, "o"
+    )
+
+
 def test_blender_candidates_newest_first(tmp_path):
     import blenderbin
 
@@ -219,3 +232,14 @@ def test_doctor_install_commands_official_only():
             ), (tool, plat, cmd)
     assert doctor.install_cmd("gpu", "win32") is None  # hardware: nothing to install
     assert doctor.os_key("win32") == "win" and doctor.os_key("linux") == "linux"
+
+
+def test_seedance_request_limits():
+    import pack_shot
+
+    r = pack_shot.seedance_request(2.0, "9:16")
+    assert r["duration"] == 4 and r["aspect_ratio"] == "9:16" and r["generate_audio"] is False
+    assert pack_shot.seedance_request(41.5, "2.39:1")["duration"] == 30
+    assert (
+        pack_shot.seedance_request(5.2, "2.39:1")["aspect_ratio"] == "16:9"
+    )  # not in the API list

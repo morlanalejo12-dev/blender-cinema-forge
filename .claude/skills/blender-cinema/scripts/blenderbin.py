@@ -77,4 +77,4 @@ def require():
 
 
 if __name__ == "__main__":
-    print(find() or MISSING)
+    print(require())  # exit 1 with the install hint when Blender is missing

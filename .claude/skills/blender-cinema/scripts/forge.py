@@ -17,6 +17,11 @@ A whole shot list (assets/shotlist.schema.json) in one go, one pack per shot in 
 python3 forge.py --shots shotlist.json --model kling --out packs [--subject "default subject"]
 Per shot: subject (or description), camera_move, duration_frames / project fps, project aspect;
 optional purpose, subject_file and model. A failed shot is reported and the rest still run.
+
+Your own scene instead of a built one (--scene): the move, plates and pack run on a copy of it.
+Live Blender: through the MCP, save a copy of the open scene
+(bpy.ops.wm.save_as_mainfile(filepath=..., copy=True)) and pass it here. The scene needs an
+active camera; the subject objects share a name prefix (--subject-prefix, default SUBJECT).
 """
 
 from __future__ import annotations
@@ -109,6 +114,10 @@ def shot_args(shot, project, base, out, here=None):
     sf = shot.get("subject_file") or base.get("subject_file")
     if sf:
         args += ["--subject-file", sf if os.path.isabs(sf) else os.path.join(here, sf)]
+    if base.get("scene") and not sf:
+        args += ["--scene", os.path.abspath(base["scene"])]
+    if base.get("subject_prefix", "SUBJECT") != "SUBJECT":
+        args += ["--subject-prefix", base["subject_prefix"]]
     return args
 
 
@@ -118,8 +127,9 @@ def batch(a):
     project["_path"] = a.shots
     base = {
         k: getattr(a, k)
-        for k in ("subject", "model", "purpose", "quality", "subject_file", "engine")
+        for k in ("subject", "model", "purpose", "quality", "subject_file", "engine", "scene")
     }
+    base["subject_prefix"] = a.subject_prefix
     done, failed = [], []
     for shot in shots:
         print(f"######## {shot['id']}: {shot.get('description', '')}", flush=True)
@@ -172,6 +182,8 @@ def main():
     ap.add_argument("--carry", choices=["preset", "pair", "guide"])
     ap.add_argument("--out", required=True, help="pack folder (scene and brief go in it too)")
     ap.add_argument("--subject-file", help="your model: .glb .gltf .obj .fbx .stl .ply .usd*")
+    ap.add_argument("--scene", help="your .blend (e.g. a copy of the live MCP scene): no build")
+    ap.add_argument("--subject-prefix", default="SUBJECT", help="name prefix of the subject")
     ap.add_argument("--aspect", default="16:9")
     ap.add_argument("--seconds", type=float, default=5.0)
     ap.add_argument("--keep", default="shape, proportions, label, lighting")
@@ -193,6 +205,10 @@ def main():
         sys.exit("--subject is required (or pass --shots)")
     if a.subject_file and not os.path.exists(a.subject_file):
         sys.exit(f"--subject-file {a.subject_file} not found")
+    if a.scene and a.subject_file:
+        sys.exit("--scene and --subject-file exclude each other: import the model into the scene")
+    if a.scene and not os.path.exists(a.scene):
+        sys.exit(f"--scene {a.scene} not found")
     key, entry = pack_shot.resolve(a.move)
     carry = resolve_carry(a.model, a.carry, key)
     out = os.path.abspath(a.out)
@@ -242,7 +258,13 @@ def main():
     ]
     if a.subject_file:
         cmd += ["--subject-file", os.path.abspath(a.subject_file)]
-    step("scene", cmd)
+    if a.scene:  # a copy, so nothing touches the user's file
+        if os.path.abspath(a.scene) != os.path.abspath(scene):
+            shutil.copyfile(a.scene, scene)
+        print("== scene")
+        print(f"your scene: {os.path.abspath(a.scene)}")
+    else:
+        step("scene", cmd)
 
     if carry in ("pair", "guide"):
         moved = os.path.join(out, "scene_move.blend")
@@ -257,6 +279,8 @@ def main():
                 key,
                 "--seconds",
                 f"{a.seconds:g}",
+                "--subject",
+                a.subject_prefix,
                 "--out",
                 moved,
             ],
@@ -285,6 +309,8 @@ def main():
         "--samples",
         samples,
         "--mask",
+        "--subject",
+        a.subject_prefix,
         "--engine",
         a.engine,
     ]
@@ -310,6 +336,8 @@ def main():
                 a.aspect,
                 "--depth",
                 "--mask",
+                "--subject",
+                a.subject_prefix,
             ],
         )
 
