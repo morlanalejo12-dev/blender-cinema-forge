@@ -103,6 +103,7 @@ def shot_args(shot, project, base, out, here=None):
         "--model", shot.get("model", base["model"]),
         "--purpose", shot.get("purpose", base["purpose"]),
         "--quality", base["quality"],
+        "--engine", base.get("engine") or "cycles",
         "--out", os.path.join(out, shot["id"]),
     ]  # fmt: skip
     sf = shot.get("subject_file") or base.get("subject_file")
@@ -115,7 +116,10 @@ def batch(a):
     data = json.load(open(a.shots, encoding="utf-8"))
     project, shots = data.get("project", {}), data["shots"]
     project["_path"] = a.shots
-    base = {k: getattr(a, k) for k in ("subject", "model", "purpose", "quality", "subject_file")}
+    base = {
+        k: getattr(a, k)
+        for k in ("subject", "model", "purpose", "quality", "subject_file", "engine")
+    }
     done, failed = [], []
     for shot in shots:
         print(f"######## {shot['id']}: {shot.get('description', '')}", flush=True)
@@ -174,6 +178,12 @@ def main():
     ap.add_argument("--quality", choices=list(QUALITY), default="draft")
     ap.add_argument("--target", choices=["plate", "clay"], default="plate")
     ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
+    ap.add_argument(
+        "--engine",
+        choices=["cycles", "eevee"],
+        default="cycles",
+        help="eevee: seconds per plate on any GPU, iGPU included; cycles: cleaner reflections",
+    )
     a = ap.parse_args()
 
     blender = blenderbin.require()
@@ -275,6 +285,8 @@ def main():
         "--samples",
         samples,
         "--mask",
+        "--engine",
+        a.engine,
     ]
     if carry == "pair" and key != "static":
         cmd.append("--pair")

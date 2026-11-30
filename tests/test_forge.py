@@ -207,3 +207,15 @@ def test_blender_candidates_newest_first(tmp_path):
         "Blender 4.5",
         "Blender 4.2",
     ]
+
+
+def test_doctor_install_commands_official_only():
+    doctor = _load("doctor")
+    for tool in ("blender", "ffmpeg", "uv", "python"):
+        for plat in ("win32", "darwin", "linux"):
+            cmd = doctor.install_cmd(tool, plat)
+            assert cmd and any(
+                k in cmd for k in ("winget", "brew", "apt-get", "snap", "astral.sh")
+            ), (tool, plat, cmd)
+    assert doctor.install_cmd("gpu", "win32") is None  # hardware: nothing to install
+    assert doctor.os_key("win32") == "win" and doctor.os_key("linux") == "linux"

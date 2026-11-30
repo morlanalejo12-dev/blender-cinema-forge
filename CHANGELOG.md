@@ -14,6 +14,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
   (`scripts/blenderbin.py`); every launcher and `doctor.py` use it.
 - `move.py rack_focus`: the camera holds, the focus pulls from 3x the subject distance to the subject.
 - `preview.jpg` adds the middle frame of the guide and depth clips.
+- `doctor.py` prints the official install command for every missing tool and `--install` offers to
+  install each one (winget, Homebrew, apt/snap, astral.sh); it also probes the GPUs Cycles can use.
+  `uv` is now a warning, not a blocker: only the live MCP backend needs it.
+- `--engine eevee` on `still.py` and `forge.py`: a plate in seconds on any GPU, integrated included.
+  Cycles plates use adaptive sampling, the denoiser and capped bounces; masks render with 16 samples
+  and no bounces (only alpha matters).
 
 ### Fixed
 

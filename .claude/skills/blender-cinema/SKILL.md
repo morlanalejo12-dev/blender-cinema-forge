@@ -54,8 +54,14 @@ real names in `references/mcp-backends.md`; `doctor.py` reports which backend it
 ## Phase 0 — Environment
 
 ```bash
-python3 scripts/doctor.py --strict
+python3 scripts/doctor.py
 ```
+
+Every missing tool comes with its official install command. Tell the user what is missing and what
+it is for, then offer to install it: with their yes run `python3 scripts/doctor.py --install --yes`
+(winget, Homebrew, apt/snap, astral.sh only), and rerun `doctor.py` to confirm. Never install
+without that yes. A `gpu` warning means Cycles runs on the CPU: use `forge.py --engine eevee` for
+fast plates, and say that Cycles plates take minutes.
 
 If it fails, install what is missing before continuing. Ensure `BLENDER_MCP_SAFE_MODE=1` is exported.
 
