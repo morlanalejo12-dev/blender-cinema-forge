@@ -5,5 +5,5 @@ type: software
 authors:
   - name: blender-cinema-forge contributors
 license: MIT
-version: 1.6.0
-date-released: 2026-11-29
+version: 1.7.0
+date-released: 2026-11-30

@@ -32,6 +32,25 @@ back to `preset`; a `reference` pack refuses them, because there is no clip with
   the start plate as the image and `guide.mp4` as the reference video. The prompt never describes the
   camera; it says to follow the clip and to take look from the image.
 
+### Blender motion, AI look (the "animate in Blender, make it real" route)
+
+The baked move is the motion; the video model only adds the look. Two steps:
+
+1. A photoreal version of the start plate from any image model, keeping its framing exactly.
+2. Seedance 2.5 reference-to-video on Higgsfield, with the request in the pack's `seedance.json`:
+   `video_urls` holds the guide clip (motion reference) and `image_urls` the photoreal frame (look
+   reference). Documented fields: `video_urls` (up to 10), `image_urls` (up to 30), `duration` 4–30 s,
+   `aspect_ratio` 16:9, 4:3, 1:1, 3:4, 9:16 or 21:9, `resolution` 480p, 720p or 1080p,
+   `generate_audio`. Media must be public URLs.
+
+Alternative on the same service: Genjutsu Restyle keeps a source video's motion and composition and
+restyles it (`video_url` of 4 s or more and up to 200 MiB, up to 5 `image_urls`). It needs a
+`preset_id` from its style catalog, so check the catalog instead of assuming a photoreal style exists.
+
+Both need a clip of 4 s or more: forge with `--seconds 4` or longer. With the MCP connector the agent
+uploads the files itself; ask for the cost before every generation. Sources, read 2026-11-30:
+docs.higgsfield.ai "Seedance 2.5 — Reference to video" and "Genjutsu — Restyle".
+
 ## Baked moves (`move.py`)
 
 Every frame is keyed. Ease in and out (smoothstep, peak speed 1.5× the average); turntable is linear.

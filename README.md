@@ -35,6 +35,10 @@ placeholder. In Claude Code, just ask: `/blender-cinema` "make a Kling pack of m
 A whole short or trailer: `forge.py --shots shotlist.json --model higgsfield --out packs` writes one
 pack per shot (`packs/S010`, `packs/S020`, ...) from a [shot list](.claude/skills/blender-cinema/assets/shotlist.schema.json).
 
+Your own scene, or the one open in Blender: `forge.py --scene my.blend --subject-prefix Vase ...` runs
+the move, plates and pack on a copy of it. With the MCP connected, Claude saves a copy of the live
+scene and forges that, so the file you are working on is never touched.
+
 Blender does not need to be on PATH: forge finds it in the usual install folders, or set `BLENDER` to
 the executable. On Windows, run the commands with `py` or `python` instead of `python3`.
 
