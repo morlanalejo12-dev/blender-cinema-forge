@@ -14,7 +14,7 @@ camera sentence in the prompt) fight each other and the result drifts.
 | `pair` | start and end plates of a baked move | the two keyframes; the preset holds (`Static`) | `kling`, `generic` |
 | `guide` | start plate + grey reference clip | the clip | `reference` |
 
-Moves `move.py` cannot bake (`fpv`, `bullet_time`, `pov`, `rack_focus`, `parallax_slide`) always fall
+Moves `move.py` cannot bake (`fpv`, `bullet_time`, `pov`, `parallax_slide`) always fall
 back to `preset`; a `reference` pack refuses them, because there is no clip without a baked move.
 
 ## Models
@@ -45,8 +45,9 @@ Every frame is keyed. Ease in and out (smoothstep, peak speed 1.5× the average)
 | `turntable` | 360°, linear | distance, aim |
 | `pan_left` / `pan_right` | 90% of the judder limit | position |
 | `crash_zoom_in` | focal length × 1.6 | position, rotation |
+| `rack_focus` | focus from 3× the subject distance to the subject, f/2 or wider | position, rotation, lens |
 
-Judder limit: eased peak ≤ HFOV/7 °/s (`framing.max_pan_deg_s`; 5.66 °/s at 50 mm), so a 5 s orbit at
+Judder limit: eased peak ≤ HFOV/7 °/s (HFOV of the image width, so a 9:16 frame gets a lower limit) (`framing.max_pan_deg_s`; 5.66 °/s at 50 mm), so a 5 s orbit at
 50 mm is at most 18.9°. A larger `--arc` fails unless `--allow-fast`. `--amount` and `--arc` override
 the defaults. The move is stored in the scene (`bcf_move`), copied into `still.json` and read by
 `pack_shot.py`.

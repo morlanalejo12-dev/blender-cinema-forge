@@ -5,6 +5,26 @@ Official installers only: `uv` with its installer, Blender from winget / Homebre
 
 ## 1. Tools
 
+One command checks everything, prints the official install command for each missing tool, and
+offers to install it (it asks before each one):
+
+```bash
+python3 .claude/skills/blender-cinema/scripts/doctor.py --install   # Windows: py or python
+```
+
+| Tool | Needed for | Windows | macOS | Linux |
+| --- | --- | --- | --- | --- |
+| Python 3.10+ | every script | `winget install -e --id Python.Python.3.12` | `brew install python@3.12` | `sudo apt-get install -y python3` |
+| Blender 4.2+ | scenes, plates, guide clips | `winget install -e --id BlenderFoundation.Blender` | `brew install --cask blender` | `sudo snap install blender --classic` |
+| ffmpeg + ffprobe | lint, masks, clips, previews | `winget install -e --id Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt-get install -y ffmpeg` |
+| uv (optional) | the live MCP backend only | astral.sh installer (`doctor.py` prints it) | same | same |
+| GPU (optional) | fast Cycles (OptiX, CUDA, HIP, Metal, oneAPI on Arc) | driver from the GPU vendor | built in | driver from the GPU vendor |
+
+No GPU Cycles can use (integrated Intel UHD, for example)? Cycles renders on the CPU, minutes per
+plate. `forge.py --engine eevee` renders a plate in seconds on any GPU, integrated included.
+
+Check by hand:
+
 ```bash
 uv --version
 blender --version      # 4.2+; tested 4.2.22, 4.5.3 and 5.2.2

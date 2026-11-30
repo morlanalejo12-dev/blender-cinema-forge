@@ -16,7 +16,6 @@ import argparse
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
 
@@ -121,7 +120,7 @@ def frame_subject(k, lens, fill, elevation_deg=8.0, azimuth_deg=0.0):
     r = bpy.context.scene.render
     d = max(
         framing.distance_for_framing(h, lens, fill, 36, r.resolution_x, r.resolution_y),
-        (w / fill) * lens / 36,  # same fill across the image width (sensor fit horizontal)
+        (w / fill) * lens / framing.horizontal_sensor(36, r.resolution_x, r.resolution_y),
     )
     el, az = math.radians(elevation_deg), math.radians(azimuth_deg)
     loc = (
@@ -531,10 +530,9 @@ def launch():
             sys.exit(
                 f"cannot read the aspect from {a.brief} ({e}); run intake.py first or pass --res"
             )
-    if not shutil.which("blender"):
-        sys.exit(
-            "blender is not on PATH: install Blender 4.2+ or add it to PATH (doctor.py --strict checks this)"
-        )
+    import blenderbin
+
+    exe = blenderbin.require()
     if a.detail == "rich":
         t = RICH.get(a.archetype)
         if not t:
@@ -549,7 +547,7 @@ def launch():
     if os.path.exists(a.out):
         os.remove(a.out)  # a failed build must not leave a stale scene behind
     cmd = [
-        "blender",
+        exe,
         "-b",
         "--factory-startup",
         "--python-exit-code",

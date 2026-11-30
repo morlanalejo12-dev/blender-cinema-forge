@@ -12,6 +12,11 @@ stops at the first failure with that step's message. How the camera move reaches
   guide   the move is baked and rendered as a grey reference clip + depth + mask + camera.json
           (reference default)
 Moves that cannot be baked (fpv, bullet_time, ...) fall back to preset.
+
+A whole shot list (assets/shotlist.schema.json) in one go, one pack per shot in --out/<id>:
+python3 forge.py --shots shotlist.json --model kling --out packs [--subject "default subject"]
+Per shot: subject (or description), camera_move, duration_frames / project fps, project aspect;
+optional purpose, subject_file and model. A failed shot is reported and the rest still run.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import blenderbin  # noqa: E402
 import move as move_mod  # noqa: E402  (pure math part; no bpy needed)
 import pack_shot  # noqa: E402
 
@@ -84,9 +90,76 @@ def resolve_carry(model, carry, key):
     return carry
 
 
+def shot_args(shot, project, base, out, here=None):
+    """Command-line args to forge one shot of a shot list."""
+    here = here or os.path.dirname(os.path.abspath(project.get("_path", ".")))
+    fps = project.get("fps", 24)
+    subject = shot.get("subject") or base.get("subject") or shot["description"]
+    args = [
+        "--subject", subject,
+        "--move", shot.get("camera_move", "static"),
+        "--seconds", f"{shot['duration_frames'] / fps:g}",
+        "--aspect", project.get("aspect", base.get("aspect", "16:9")),
+        "--model", shot.get("model", base["model"]),
+        "--purpose", shot.get("purpose", base["purpose"]),
+        "--quality", base["quality"],
+        "--engine", base.get("engine") or "cycles",
+        "--out", os.path.join(out, shot["id"]),
+    ]  # fmt: skip
+    sf = shot.get("subject_file") or base.get("subject_file")
+    if sf:
+        args += ["--subject-file", sf if os.path.isabs(sf) else os.path.join(here, sf)]
+    return args
+
+
+def batch(a):
+    data = json.load(open(a.shots, encoding="utf-8"))
+    project, shots = data.get("project", {}), data["shots"]
+    project["_path"] = a.shots
+    base = {
+        k: getattr(a, k)
+        for k in ("subject", "model", "purpose", "quality", "subject_file", "engine")
+    }
+    done, failed = [], []
+    for shot in shots:
+        print(f"######## {shot['id']}: {shot.get('description', '')}", flush=True)
+        cmd = [sys.executable, os.path.abspath(__file__), *shot_args(shot, project, base, a.out)]
+        if a.force:
+            cmd.append("--force")
+        (done if subprocess.run(cmd).returncode == 0 else failed).append(shot["id"])
+    print(f"batch: {len(done)}/{len(shots)} packs in {os.path.abspath(a.out)}", end="")
+    print(f"; failed: {', '.join(failed)}" if failed else "")
+    if failed:
+        sys.exit(1)
+
+
+def preview(out, meta):
+    """One glance: plates, mask and (with a guide) the middle frame of guide and depth."""
+    if not shutil.which("ffmpeg"):
+        return
+    ins = [["-i", os.path.join(out, f)] for f in meta["files"].values() if f.endswith(".png")]
+    g = os.path.join(out, "guide.json")
+    if os.path.exists(g):
+        gd = json.load(open(g, encoding="utf-8"))
+        mid = f"{gd['seconds'] / 2:.3f}"
+        for clip in ("guide.mp4", "depth.mp4"):
+            if os.path.exists(os.path.join(out, clip)):
+                ins.append(["-ss", mid, "-i", os.path.join(out, clip)])
+    if len(ins) < 2:
+        return
+    fc = "".join(f"[{i}]scale=-2:360,setsar=1[v{i}];" for i in range(len(ins)))
+    fc += "".join(f"[v{i}]" for i in range(len(ins))) + f"hstack={len(ins)}"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", *sum(ins, []), "-filter_complex", fc,
+         "-frames:v", "1", os.path.join(out, "preview.jpg")],
+        check=False,
+    )  # fmt: skip
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--subject", required=True, help="what is in the shot, plainly")
+    ap.add_argument("--subject", help="what is in the shot, plainly (required without --shots)")
+    ap.add_argument("--shots", help="shot list JSON: one pack per shot in --out/<id>")
     ap.add_argument(
         "--purpose",
         default="packshot",
@@ -105,17 +178,26 @@ def main():
     ap.add_argument("--quality", choices=list(QUALITY), default="draft")
     ap.add_argument("--target", choices=["plate", "clay"], default="plate")
     ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
+    ap.add_argument(
+        "--engine",
+        choices=["cycles", "eevee"],
+        default="cycles",
+        help="eevee: seconds per plate on any GPU, iGPU included; cycles: cleaner reflections",
+    )
     a = ap.parse_args()
 
-    if not shutil.which("blender"):
-        sys.exit("blender is not on PATH: install Blender 4.2+ (doctor.py --strict checks this)")
+    blender = blenderbin.require()
+    if a.shots:
+        return batch(a)
+    if not a.subject:
+        sys.exit("--subject is required (or pass --shots)")
     if a.subject_file and not os.path.exists(a.subject_file):
         sys.exit(f"--subject-file {a.subject_file} not found")
     key, entry = pack_shot.resolve(a.move)
     carry = resolve_carry(a.model, a.carry, key)
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
-    py, blender = sys.executable, "blender"
+    py = sys.executable
     script = lambda n: os.path.join(HERE, n)  # noqa: E731
     long_edge, samples = QUALITY[a.quality]
 
@@ -203,6 +285,8 @@ def main():
         "--samples",
         samples,
         "--mask",
+        "--engine",
+        a.engine,
     ]
     if carry == "pair" and key != "static":
         cmd.append("--pair")
@@ -247,25 +331,7 @@ def main():
     ]
     step("pack", cmd + (["--force"] if a.force else []), quiet=False)
 
-    meta = json.load(open(os.path.join(out, "still.json"), encoding="utf-8"))
-    pngs = [os.path.join(out, f) for r, f in meta["files"].items() if f.endswith(".png")]
-    if shutil.which("ffmpeg") and len(pngs) > 1:  # one glance: plates and mask side by side
-        ins = sum((["-i", p] for p in pngs), [])
-        fc = "".join(f"[{i}]scale=-2:360[v{i}];" for i in range(len(pngs)))
-        fc += "".join(f"[v{i}]" for i in range(len(pngs))) + f"hstack={len(pngs)}"
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-y",
-                *ins,
-                "-filter_complex",
-                fc,
-                os.path.join(out, "preview.jpg"),
-            ],
-            check=False,
-        )
+    preview(out, json.load(open(os.path.join(out, "still.json"), encoding="utf-8")))
     print(f"done: {out} ({a.model}, move {key}, carried by {carry}). Open README.md there.")
 
 

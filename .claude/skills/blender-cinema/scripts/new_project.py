@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 
@@ -50,10 +49,13 @@ def main():
     json.dump(shots, open(os.path.join(a.out, "shotlist.json"), "w"), indent=2)
 
     blend = os.path.join(a.out, "scene.blend")
-    if shutil.which("blender"):
+    import blenderbin
+
+    exe = blenderbin.find()
+    if exe:
         rc = subprocess.run(
             [
-                "blender",
+                exe,
                 "-b",
                 "--factory-startup",
                 "-P",

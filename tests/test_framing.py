@@ -51,3 +51,11 @@ def test_backend_choice():
     assert doctor.pick_backend("auto", (4, 5))[1] == "ahujasid"
     assert doctor.pick_backend("auto", (5, 2))[1] == "ahujasid"
     assert doctor.pick_backend("nope", (5, 2))[0] == "BLOCKER"
+
+
+def test_portrait_auto_fit():
+    # AUTO fit: the 36 mm sensor spans the longer side, so a 9:16 frame is 36 mm tall
+    assert fr.vertical_sensor(36, 1080, 1920) == 36
+    assert fr.horizontal_sensor(36, 1080, 1920) == 20.25
+    assert fr.horizontal_sensor(36, 1920, 1080) == 36
+    assert fr.distance_for_framing(0.9, 50, 0.5, 36, 1080, 1920) == 2.5
