@@ -38,6 +38,7 @@ sys.path.insert(0, HERE)
 import blenderbin  # noqa: E402
 import move as move_mod  # noqa: E402  (pure math part; no bpy needed)
 import pack_shot  # noqa: E402
+import verify_presets  # noqa: E402
 
 QUALITY = {"draft": ("1280", "32"), "final": ("2048", "128")}  # long edge, samples
 DEFAULT_CARRY = {"higgsfield": "preset", "kling": "pair", "generic": "pair", "reference": "guide"}
@@ -211,6 +212,8 @@ def main():
         sys.exit(f"--scene {a.scene} not found")
     key, entry = pack_shot.resolve(a.move)
     carry = resolve_carry(a.model, a.carry, key)
+    if warn := verify_presets.stale_warning(entry):
+        print(warn, file=sys.stderr)
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
     py = sys.executable
