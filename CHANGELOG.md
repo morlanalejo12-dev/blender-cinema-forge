@@ -4,6 +4,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-29
+
+### Added
+
+- `scripts/forge.py`: one command from an idea or a model file to a checked pack (intake, scene, move,
+  plates, guide, pack); stops at the first failing step with its message.
+- `build_scene.py --subject-file`: your model (`.glb .gltf .obj .fbx .stl .ply .usd*`) replaces the
+  placeholder subject, joined, scaled, placed and framed; the framing solver now also fits the width.
+- `scripts/move.py`: twelve baked camera moves, every frame keyed, eased, with the HFOV/7 judder limit;
+  the move travels to `still.json` and `pack_shot.py`.
+- `scripts/guide.py`: grey guide clip, depth clip, mask clip and per-frame `camera.json` (Blender and
+  OpenCV conventions, pixel intrinsics) for reference-to-video and camera-conditioned models.
+- `pack_shot.py --model higgsfield|kling|generic|reference`; `presets/models.json` with documented Kling
+  fields only, each with its source and date. `--move` defaults to the baked move.
+- `references/video-models.md`; tests for the move math, camera conventions, packs and routing;
+  selfcheck runs forge for all four packs with an imported model.
+
+### Fixed
+
+- `mcp-for-blender` is GPL-3.0-or-later from 2.4.0 (MIT up to 2.3.4); README and `mcp-backends.md` said MIT.
+
 ## [1.4.0] - 2026-11-29
 
 ### Added

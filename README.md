@@ -1,83 +1,114 @@
 # Blender Cinema Forge
 
-> Video models don't fail at motion. They fail at what they can't read. This skill renders Blender
-> scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves.
-> You get a start plate, a mask, and a prompt pack. The model does the rest.
+> Video models don't fail at motion. They fail at what they can't read. This skill turns an idea, or
+> your own 3D model, into what a video model reads best: a clean start plate, a matching end frame,
+> a subject mask, a grey guide clip with depth and the exact camera path, and a prompt pack. Checked
+> before you upload. Free, local, one command.
 
 [![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20tested%204.2%2C%204.5%2C%205.2-orange)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/smoke-render.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-A Claude Code skill for image-to-video (Higgsfield and similar). The GIF below is a source render, not
-the model's output.
+A Claude Code skill (and a set of plain Python scripts) for Higgsfield, Kling, any image-to-video model
+and reference-to-video models.
 
-![Source render: a glass bottle turning on a black plinth, Cycles](docs/media/demo.gif)
+![One command: your model in, start plate, end plate, mask, guide clip and depth out](docs/media/forge.jpg)
 
-## The problem
+Top: start plate, end plate of the baked orbit, subject mask. Bottom: a frame of the guide clip and of
+the depth clip. Subject: Blender's Suzanne exported to `.glb` and passed with `--subject-file`.
 
-- An image-to-video model amplifies whatever the plate carries: grain, crushed blacks, busy textures, dirty edges.
-- Ask an agent for "a 3D render" and you get a half-built `.blend` with no definition of done.
-- Nobody checks the plate before it is uploaded: aspect, levels and margin for the move show up too late.
-
-## How it works
-
-1. **Intake.** Six questions, each with a default; the skill never asks what you already said.
-2. **Scene.** A minimal scene per archetype: a hard budget, flat albedo, background, midground and subject
-   at least 0.25 apart in value. Over budget, the build fails.
-3. **Plate.** A neutral 16-bit start plate (AgX, no grain or bloom) and a subject mask, linted for aspect,
-   levels and margin.
-4. **Pack.** Plate, mask, prompt, a preset verified against the Higgsfield gallery, a negative prompt.
-   Never two moves: if the plate carries the camera move, the preset holds.
-
-## Quickstart
+## One command
 
 ```bash
 S=.claude/skills/blender-cinema
-python3 $S/scripts/intake.py --out brief.json --subject "a ceramic vase" --purpose packshot
-python3 $S/scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
-blender -b scene.blend -P $S/scripts/still.py -- --out packs/S010 --shot S010 --mask
-python3 $S/scripts/pack_shot.py --dir packs/S010 --move static --subject "a ceramic vase"
+python3 $S/scripts/forge.py --subject "a glass perfume bottle" --subject-file bottle.glb \
+    --move orbit --model kling --out packs/S010
 ```
 
-Or in Claude Code: `/blender-cinema` and say what you want. Setup: [`INSTALL.md`](INSTALL.md).
+Under a minute on a laptop CPU at draft quality (measured on an i7-12650H: 24 s for one plate, 54 s
+for a start/end pair). You get `packs/S010/` with the plates, the mask, `prompt.txt`,
+`negative.txt`, the model-specific file (`preset.txt`, `kling.json` or the guide clip) and a `README.md`
+that says what to upload where. No model file? Leave out `--subject-file` and the scene uses a clean
+placeholder. In Claude Code, just ask: `/blender-cinema` "make a Kling pack of my bottle.glb orbiting".
+
+## Why it helps
+
+- **The camera does exactly what you asked.** `move.py` bakes the move (dolly, truck, crane, orbit, pan,
+  turntable, crash zoom) and renders start and end frames that match it, under the judder limit.
+- **Never two moves.** A preset and a baked move fight. The pack picks one carrier: the preset, the
+  start/end pair, or the guide clip, and the prompt never describes a camera the files already carry.
+- **Your product stays your product.** Bring a `.glb`, `.obj`, `.fbx`, `.stl`, `.ply` or `.usd`: it is
+  scaled, placed on the set and framed by a solver, with a mask for the video model.
+- **Nothing bad gets uploaded.** `plate_lint.py` rejects plates with crushed blacks, clipping, the
+  wrong aspect or no margin for the move.
+- **Readable scenes.** Minimal sets with hard budgets and three depth layers at least 0.25 apart in
+  value; over budget, the build fails.
+- **Real data for camera-conditioned models.** `camera.json` per frame, in Blender and OpenCV
+  conventions, with pixel intrinsics.
+
+## Packs
+
+| `--model` | Camera carried by | You upload |
+| --- | --- | --- |
+| `higgsfield` | a Camera Controls preset verified on higgsfield.ai (16 names, with date) | start plate + `preset.txt` |
+| `kling` | the start/end pair (`image_tail`), or `camera_control` for truck and crane | plates + `kling.json` fields |
+| `generic` | the start/end pair, or the prompt | plates + prompt |
+| `reference` | a grey guide clip (+ depth, mask, `camera.json`) | start plate + `guide.mp4` |
+
+Details and the rules behind each: [`video-models.md`](.claude/skills/blender-cinema/references/video-models.md).
+Model-specific fields come only from public docs, with the source and date in
+[`presets/models.json`](.claude/skills/blender-cinema/presets/models.json).
+
+## Step by step
+
+Every step of `forge.py` is a script you can run alone:
+
+```bash
+python3 $S/scripts/intake.py --out brief.json --subject "a ceramic vase" --purpose packshot
+python3 $S/scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend [--subject-file vase.glb]
+python3 $S/scripts/move.py --scene scene.blend --move dolly_in --seconds 5 --out moved.blend
+blender -b moved.blend -P $S/scripts/still.py -- --out packs/S010 --shot S010 --pair --mask
+blender -b moved.blend -P $S/scripts/guide.py -- --out packs/S010 --depth --mask
+python3 $S/scripts/pack_shot.py --dir packs/S010 --subject "a ceramic vase" --model reference
+```
+
+Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 
 ## What's included
 
 | Piece | What it does |
 | --- | --- |
+| `scripts/forge.py` | The whole chain in one command; stops at the first failing step with its message |
 | `scripts/intake.py` | Six-question interview with defaults; writes a validated `brief.json` |
-| `scripts/build_scene.py` | Five archetypes, simple by default, hard object/material/light budgets |
+| `scripts/build_scene.py` | Five archetypes with hard budgets; `--subject-file` brings your model |
+| `scripts/move.py` | Twelve baked camera moves, every frame keyed, HFOV/7 judder limit |
 | `scripts/still.py` | Start plate (`plate`, `clay`, `control`), video aspects, start/end pair, `--mask` |
+| `scripts/guide.py` | Guide clip, depth clip, mask clip and per-frame `camera.json` |
 | `scripts/plate_lint.py` | Plate QC with `plate`/`clay`/`packshot` profiles: aspect, centre levels, clipping, margin |
-| `scripts/pack_shot.py` | Upload pack: plate, mask, prompt, preset, negative, README |
-| `presets/higgsfield_map.json` | Move → Higgsfield Camera Controls preset, 16 names verified (2026-11-28) |
+| `scripts/pack_shot.py` | Packs for `higgsfield`, `kling`, `generic` and `reference` |
 | `scripts/framing.py` | Distance for a framing, FOV, dolly zoom, pan speed limit |
-| `SKILL.md` + `references/` | Twelve phases, four gates; intake, camera moves, perspective, MCP backends |
-| `scripts/selfcheck.sh` | Intake, five scenes, plates, masks, lint, pack and the film colour paths |
+| `SKILL.md` + `references/` | Twelve phases, four gates; intake, camera moves, perspective, video models, MCP backends |
+| `scripts/selfcheck.sh` | Every path above end to end, plus the film colour paths; runs in CI on Blender 4.2, 4.5 and 5.2 |
 | `scripts/render_sequence.py` · `encode_delivery.py` | Optional, for a finished film only: DPX master, ProRes, H.264 |
-
-## Tutorial
-
-[`TUTORIAL.md`](TUTORIAL.md): from zero to an uploadable start plate in eight steps, each with the exact
-command and what you should see.
 
 ## Why plates and not finished renders
 
-1. The video model makes the motion; a baked move plus a preset is two moves fighting.
+1. The video model makes the motion; your files should say where the camera goes, once.
 2. Grain, bloom and vignette get amplified or boil; they belong after the model, not before.
 3. A model separates layers by value: three clear layers beat a detailed, busy scene.
-4. A plate costs minutes on a laptop CPU; a 96-frame film costs an hour and a half.
+4. A plate costs seconds on a laptop CPU; a 96-frame film costs an hour and a half.
 5. A plate can be linted before upload; a bad generation can only be regenerated.
 
 ## What it does not do (yet)
 
+- It does not call any video model or upload anything: you upload the pack. No API keys, no credits.
 - No rigging, sculpting, retopology, UVs or engine export. For that, use a general pack such as `cc-blender-skill`.
-- Human faces from primitives come out abstract: import a model.
-- No render farm: 4K on a CPU takes as long as it takes.
+- `fpv`, `bullet_time`, `pov`, `rack_focus` and `parallax_slide` are not baked: they stay presets or prompt text.
+- Kling `camera_control` is mapped only for truck and crane; public docs disagree on pan, tilt and zoom.
+- Human faces from primitives come out abstract: bring a model.
 - Tested in CI with Blender 4.2.22, 4.5.3 and 5.2.2; other versions are untested.
-- The EXR path uses a Hable tonemap, not AgX. Only PNG and DPX carry real AgX.
-- Preset names were verified on one date; galleries change.
+- Preset names and API fields were verified on one date; catalogs change.
 
 Per-version and per-backend detail in [`COMPAT.md`](COMPAT.md). Missing something?
 [Open an issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
@@ -92,6 +123,10 @@ Per-version and per-backend detail in [`COMPAT.md`](COMPAT.md). Missing somethin
 | Establishing shot at sunset | Sci-fi corridor |
 | --- | --- |
 | ![Lighthouse on a cliff at sunset, low sun over the sea](gallery/landscape.jpg) | ![Octagonal corridor with cyan strips and an amber door](gallery/corridor.jpg) |
+
+The GIF is a source render, not a model's output:
+
+![Source render: a glass bottle turning on a black plinth, Cycles](docs/media/demo.gif)
 
 Preset, samples and minutes for every render in [`gallery/`](gallery/README.md).
 
@@ -110,9 +145,10 @@ Preset, samples and minutes for every render in [`gallery/`](gallery/README.md).
 
 Scenes and materials are procedural. External assets only CC0 (Poly Haven, ambientCG, Poly Pizza,
 Kenney) or CC-BY with automatic attribution in `CREDITS.md`. The social image title is rendered with
-Blender's built-in font. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender` (MIT),
-the official Blender Lab MCP (GPL-3.0). Pan-speed rule from RED Digital Cinema, cited in
-`camera-moves.md`. See
+Blender's built-in font. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender`
+(GPL-3.0-or-later from 2.4.0, MIT up to 2.3.4), the official Blender Lab MCP (GPL-3.0). Pan-speed rule
+from RED Digital Cinema, cited in `camera-moves.md`. Kling field names from the ComfyUI and AI SDK
+docs, cited in `presets/models.json`. See
 [`assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
 
 ## License

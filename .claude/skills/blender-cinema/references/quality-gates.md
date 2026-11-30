@@ -25,4 +25,6 @@
 
 - [ ] `pack_shot.py` wrote prompt, preset, negative and README
 - [ ] Preset name verified, no double move (hold preset on a baked move)
+- [ ] One carrier for the camera: preset, start/end pair or guide clip (`references/video-models.md`)
+- [ ] Reference packs: guide clip between 2 and 15 s, or checked against the model's own limit
 - [ ] Film only: `qc_report.py` without blockers, −14 LUFS ±2, credits written

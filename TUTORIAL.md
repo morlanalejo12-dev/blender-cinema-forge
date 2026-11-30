@@ -1,5 +1,13 @@
 # Tutorial: from zero to a start plate
 
+In a hurry? One command does all of it:
+
+```bash
+python3 .claude/skills/blender-cinema/scripts/forge.py --subject "a ceramic vase" --move orbit --out packs/S010
+```
+
+The steps below are what it runs, one at a time, so you can see and change each one.
+
 Eight steps, under ten minutes on a laptop CPU. Commands run from the repository root with
 `S=.claude/skills/blender-cinema`.
 
