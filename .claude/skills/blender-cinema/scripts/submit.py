@@ -111,7 +111,7 @@ def instructions(pack, model, meta, video_url=None, image_url=None):
         fields = {
             k: v
             for k, v in json.load(open(os.path.join(pack, "kling.json"), encoding="utf-8")).items()
-            if not k.startswith("_")
+            if not k.startswith("_") and k != "image_tail"
         }
         end = meta["files"].get("end")
         return [
@@ -120,7 +120,7 @@ def instructions(pack, model, meta, video_url=None, image_url=None):
             "",
             f"- image: `{start}`" + (f"\n- image_tail: `{end}` (pro mode)" if end else ""),
             "- prompt and negative_prompt: below",
-            "- other fields: " + json.dumps(fields),
+            *(["- other fields: " + json.dumps(fields)] if fields else []),
             "",
             "```text",
             prompt,
@@ -198,7 +198,7 @@ def main():
         sys.exit("plate_lint failed: nothing to submit (fix the plate or pass --force)")
 
     text = "\n".join(
-        [f"# Submit {meta.get('shot', '')} ({model})", ""]
+        [f"# Submit: {model}", ""]
         + instructions(a.pack, model, meta, a.video_url, a.image_url)
         + ["", f"## plate_lint ({a.profile})", ""]
         + lint_lines
