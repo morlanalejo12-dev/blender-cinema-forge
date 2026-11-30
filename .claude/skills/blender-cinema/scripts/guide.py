@@ -119,6 +119,11 @@ def encode(folder, fps, out, alpha=False):
 
 
 def flat(sc):
+    if os.environ.get("BCF_NO_GPU"):  # Workbench needs OpenGL; a GPU-less machine crashes in it
+        sc.render.engine = "CYCLES"
+        sc.cycles.samples, sc.cycles.use_denoising = 4, False
+        sc.view_settings.view_transform = "Standard"
+        return
     sc.render.engine = "BLENDER_WORKBENCH"
     sh = sc.display.shading
     sh.light, sh.color_type = "STUDIO", "MATERIAL"
