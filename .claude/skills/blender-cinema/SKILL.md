@@ -4,7 +4,7 @@ description: Blender scenes built to be animated by video models (Higgsfield, Kl
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -35,7 +35,8 @@ When the user wants a plate or pack and gave the subject (and maybe a model file
 instead of the phases below, then report what it printed:
 
 ```bash
-python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit     --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \n    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --shots shotlist.json --model kling --out packs   # one pack per shot
 ```
 
 `--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what

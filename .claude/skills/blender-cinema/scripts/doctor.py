@@ -30,9 +30,11 @@ BLENDER_VERSION: tuple | None = None
 
 def check_blender():
     global BLENDER_VERSION
-    exe = shutil.which("blender")
+    import blenderbin
+
+    exe = blenderbin.find()
     if not exe:
-        return "BLOCKER", "blender not on PATH"
+        return "BLOCKER", blenderbin.MISSING
     rc, out = run([exe, "--version"])
     if rc != 0:
         return "BLOCKER", f"blender --version failed: {out[:200]}"

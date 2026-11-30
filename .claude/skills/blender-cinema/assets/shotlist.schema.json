@@ -34,7 +34,11 @@
           "dialogue": { "type": "string" },
           "assets": { "type": "array", "items": { "type": "string" } },
           "estimated_gpu_minutes": { "type": "number" },
-          "notes": { "type": "string" }
+          "notes": { "type": "string" },
+          "subject": { "type": "string", "description": "forge.py: what is in the shot (default: description)" },
+          "subject_file": { "type": "string", "description": "forge.py: model file, relative to the shot list" },
+          "purpose": { "enum": ["packshot", "hero", "establishing", "character", "abstract"] },
+          "model": { "enum": ["higgsfield", "kling", "generic", "reference"] }
         }
       }
     }

@@ -4,7 +4,8 @@
 python3 move.py --scene scene.blend --move dolly_in --seconds 5 --out moved.blend [--amount 0.25]
 
 Moves (names from presets/higgsfield_map.json): static, dolly_in, dolly_out, truck_left,
-truck_right, crane_up, crane_down, orbit, turntable, pan_left, pan_right, crash_zoom_in.
+truck_right, crane_up, crane_down, orbit, turntable, pan_left, pan_right, crash_zoom_in,
+rack_focus (camera holds; focus pulls from the background to the subject).
 Every frame is keyed (no handle surprises). Ease in and out by default; turntable is linear.
 Pan and orbit obey the judder rule in framing.py: eased peak speed (1.5x the average)
 <= HFOV/7 deg/s. With no --arc the arc is 90% of that limit; a larger --arc fails unless
@@ -19,7 +20,6 @@ import argparse
 import json
 import math
 import os
-import shutil
 import subprocess
 import sys
 
@@ -46,9 +46,11 @@ BAKEABLE = {
     "pan_left",
     "pan_right",
     "crash_zoom_in",
+    "rack_focus",
 }
 ANGULAR = {"orbit", "pan_left", "pan_right"}  # judder rule applies
-DEFAULT_AMOUNT = {"dolly": 0.25, "truck": 0.2, "crane": 0.3, "zoom": 1.6}
+DEFAULT_AMOUNT = {"dolly": 0.25, "truck": 0.2, "crane": 0.3, "zoom": 1.6, "rack": 3.0}
+RACK_FSTOP = 2.0  # shallow enough that the pull reads on a plate
 EASE_PEAK = 1.5  # peak / average speed of smoothstep
 
 
@@ -98,7 +100,7 @@ def pose(move, t, cam, target, lens, amount=None, arc=None):
     e = ease(t, "linear" if lin else "ease_in_out")
     d = math.dist(cam, target)
     fwd = _norm(_sub(target, cam))
-    if move == "static":
+    if move in ("static", "rack_focus"):
         return cam, None, lens
     if move in ("dolly_in", "dolly_out"):
         k = (amount or DEFAULT_AMOUNT["dolly"]) * d * e * (1 if move == "dolly_in" else -1)
@@ -119,6 +121,12 @@ def pose(move, t, cam, target, lens, amount=None, arc=None):
     if move == "crash_zoom_in":
         return cam, None, lens * (1 + ((amount or DEFAULT_AMOUNT["zoom"]) - 1) * e)
     raise ValueError(f"{move} is not bakeable")
+
+
+def focus(t, d, amount=None):
+    """rack_focus distance at t: from amount x the subject distance (background) to the subject."""
+    k = amount or DEFAULT_AMOUNT["rack"]
+    return d * (k + (1 - k) * ease(t))
 
 
 def plan(move, seconds, fps, sensor_w, lens, arc=None, allow_fast=False):
@@ -167,9 +175,9 @@ def inside_blender():
         sys.exit("the scene has no active camera: add one or run build_scene.py first")
     fps = sc.render.fps / sc.render.fps_base
     lens0 = cam.data.lens
-    frames, arc, notes = plan(
-        a.move, a.seconds, fps, cam.data.sensor_width, lens0, a.arc, a.allow_fast
-    )
+    r = sc.render
+    hsensor = framing.horizontal_sensor(cam.data.sensor_width, r.resolution_x, r.resolution_y)
+    frames, arc, notes = plan(a.move, a.seconds, fps, hsensor, lens0, a.arc, a.allow_fast)
     bpy.context.view_layer.update()
     c0 = tuple(cam.matrix_world.translation)
     target = subject_center(a.subject)
@@ -183,6 +191,12 @@ def inside_blender():
     cam.constraints.clear()
     cam.animation_data_clear()
     cam.data.animation_data_clear()
+    rack = a.move == "rack_focus"
+    if rack:
+        dof = cam.data.dof
+        dof.use_dof, dof.focus_object = True, None
+        dof.aperture_fstop = min(dof.aperture_fstop, RACK_FSTOP)
+        d_subject = math.dist(c0, target)
     cam.rotation_mode = "QUATERNION"
     sc.frame_start, sc.frame_end = 1, frames
     for f in range(1, frames + 1):
@@ -197,6 +211,9 @@ def inside_blender():
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_quaternion", frame=f)
         cam.data.keyframe_insert("lens", frame=f)
+        if rack:
+            cam.data.dof.focus_distance = focus(t, d_subject, a.amount)
+            cam.data.dof.keyframe_insert("focus_distance", frame=f)
     meta = {"move": a.move, "seconds": a.seconds, "fps": fps, "frames": [1, frames], "arc_deg": arc}
     sc["bcf_move"] = json.dumps(meta)
     for n in notes:
@@ -216,7 +233,9 @@ def parser():
     ap.add_argument("--seconds", type=float, default=5.0)
     ap.add_argument("--out", required=True, help="new .blend; the source is never overwritten")
     ap.add_argument(
-        "--amount", type=float, help="fraction of distance (dolly, truck, crane) or zoom factor"
+        "--amount",
+        type=float,
+        help="fraction of distance (dolly, truck, crane), zoom factor, or rack start x subject distance",
     )
     ap.add_argument("--arc", type=float, help="degrees for orbit and pan")
     ap.add_argument("--subject", default="SUBJECT", help="name prefix of the subject objects")
@@ -230,12 +249,13 @@ def launch():
         sys.exit("--scene is required: the .blend to move")
     if os.path.abspath(a.scene) == os.path.abspath(a.out):
         sys.exit("--out must differ from --scene: never overwrite the source")
-    if not shutil.which("blender"):
-        sys.exit("blender is not on PATH: install Blender 4.2+ (doctor.py --strict checks this)")
+    import blenderbin
+
+    exe = blenderbin.require()
     argv = [x for x in sys.argv[1:]]
     i = argv.index("--scene")
     del argv[i : i + 2]
-    cmd = ["blender", "-b", a.scene, "--python-exit-code", "1", "-P", __file__, "--", *argv]
+    cmd = [exe, "-b", a.scene, "--python-exit-code", "1", "-P", __file__, "--", *argv]
     p = subprocess.run(cmd, capture_output=True, text=True)
     for line in p.stdout.splitlines():
         if line.startswith(("[move]", "baked", "Error")):

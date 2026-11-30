@@ -4,6 +4,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-29
+
+### Added
+
+- `forge.py --shots shotlist.json`: one pack per shot (`--out/<id>`), each shot's move, length, aspect,
+  subject, model and file from the shot list; a failed shot is reported and the rest still run.
+- Blender is found without PATH: `$BLENDER`, PATH, then the usual install folders, newest first
+  (`scripts/blenderbin.py`); every launcher and `doctor.py` use it.
+- `move.py rack_focus`: the camera holds, the focus pulls from 3x the subject distance to the subject.
+- `preview.jpg` adds the middle frame of the guide and depth clips.
+
+### Fixed
+
+- Vertical frames (9:16, 4:5): the framing solver and the judder limit assumed a 36 mm wide sensor;
+  with Blender's AUTO fit the 36 mm spans the height, so the camera ended up inside the subject.
+
 ## [1.5.0] - 2026-11-29
 
 ### Added

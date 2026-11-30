@@ -254,7 +254,17 @@ def main():
     a = parse(sys.argv[1:])
     if not a.scene:
         sys.exit("--scene is required outside Blender")
-    cmd = ["blender", "-b", a.scene, "-P", os.path.abspath(__file__), "--", *sys.argv[1:]]
+    import blenderbin
+
+    cmd = [
+        blenderbin.require(),
+        "-b",
+        a.scene,
+        "-P",
+        os.path.abspath(__file__),
+        "--",
+        *sys.argv[1:],
+    ]
     sys.exit(subprocess.run(cmd).returncode)
 
 

@@ -115,6 +115,20 @@ for m in higgsfield kling generic reference; do
 done
 not_black "$TMP/forge/reference/guide.mp4"
 
+echo "== forge --shots: vertical shot list, rack focus"
+cat >"$TMP/shots.json" <<'EOF'
+{"project": {"title": "t", "duration_s": 2, "aspect": "9:16", "fps": 24, "engine": "CYCLES"},
+ "shots": [{"id": "S010", "duration_frames": 48, "lens": 50, "camera_move": "rack_focus",
+            "engine": "CYCLES", "samples": 16, "description": "a stone head", "subject_file": "model.glb"}]}
+EOF
+python3 "$SK/scripts/forge.py" --shots "$TMP/shots.json" --model kling --out "$TMP/batch" >"$TMP/batch.log" 2>&1 ||
+  { cat "$TMP/batch.log"; echo "FAIL: forge --shots"; exit 1; }
+for f in start_0001.png end_0048.png kling.json; do
+  [ -s "$TMP/batch/S010/$f" ] || { cat "$TMP/batch.log"; echo "FAIL: batch missing $f"; exit 1; }
+done
+grep -o '[0-9.]*% coverage' "$TMP/batch.log" | python3 -c "import sys; c=float(sys.stdin.read().split('%')[0]); print(f'  9:16 subject coverage {c}%'); sys.exit(0 if 3 < c < 60 else 1)" ||
+  { echo "FAIL: vertical framing"; exit 1; }
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }

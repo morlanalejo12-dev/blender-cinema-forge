@@ -168,3 +168,42 @@ def test_bakeable_moves_exist_in_map():
 
 def test_importers_cover_common_formats():
     assert {".glb", ".gltf", ".obj", ".fbx", ".stl", ".ply", ".usdz"} <= set(build.IMPORTERS)
+
+
+# ---------------------------------------------------------------- v1.6
+
+
+def test_rack_focus_pulls_to_subject():
+    assert "rack_focus" in move.BAKEABLE
+    assert move.pose("rack_focus", 0.5, CAM, TARGET, 50) == (CAM, None, 50)  # camera holds
+    assert move.focus(0, 4.0) == pytest.approx(12.0) and move.focus(1, 4.0) == pytest.approx(4.0)
+    assert move.plan("rack_focus", 3, 24, 36, 50)[0] == 72
+
+
+def test_shot_args_from_shotlist():
+    project = {"fps": 24, "aspect": "9:16", "_path": "/proj/shots.json"}
+    base = {"subject": None, "model": "kling", "purpose": "hero", "quality": "draft"}
+    shot = {"id": "S020", "duration_frames": 120, "camera_move": "dolly_in",
+            "description": "a red car at night", "subject_file": "car.glb"}  # fmt: skip
+    args = forge.shot_args(shot, project, base, "/out")
+    kv = dict(zip(args[::2], args[1::2], strict=True))
+    assert kv["--subject"] == "a red car at night" and kv["--seconds"] == "5"
+    assert kv["--aspect"] == "9:16" and kv["--model"] == "kling" and kv["--move"] == "dolly_in"
+    assert kv["--out"].endswith("S020") and kv["--subject-file"].replace("\\", "/").endswith(
+        "proj/car.glb"
+    )
+
+
+def test_blender_candidates_newest_first(tmp_path):
+    import blenderbin
+
+    for v in ("4.2", "5.2", "4.5"):
+        d = tmp_path / "Blender Foundation" / f"Blender {v}"
+        d.mkdir(parents=True)
+        (d / "blender.exe").write_text("")
+    found = blenderbin.candidates("win32", {"ProgramFiles": str(tmp_path)})
+    assert [pathlib.Path(p).parent.name for p in found] == [
+        "Blender 5.2",
+        "Blender 4.5",
+        "Blender 4.2",
+    ]
