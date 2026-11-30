@@ -34,10 +34,16 @@ jobs:
       - name: blender ${{ matrix.blender }} from download.blender.org
         run: |
           V=${{ matrix.blender }}; S=${V%.*}
-          BASE="https://download.blender.org/release/Blender$S"
-          C="curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -A blender-cinema-forge-ci"
-          [ -s blender.tar.xz ] || $C -o blender.tar.xz "$BASE/blender-$V-linux-x64.tar.xz"
-          [ -s blender.sha256 ] || $C -o blender.sha256 "$BASE/blender-$V.sha256"
+          # download.blender.org first, then mirrors from blender.org's own mirror list
+          fetch() {
+            for m in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+              curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 -A blender-cinema-forge-ci -o "$2" "$m/release/Blender$S/$1" && return 0
+              echo "fetch $1 from $m failed, next mirror"
+            done
+            return 1
+          }
+          [ -s blender.tar.xz ] || fetch "blender-$V-linux-x64.tar.xz" blender.tar.xz
+          [ -s blender.sha256 ] || fetch "blender-$V.sha256" blender.sha256
           # the official checksum is verified on every run, cached or not
           grep linux-x64 blender.sha256 | sed 's/ .*/  blender.tar.xz/' | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/blender" && tar -xJf blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
@@ -54,6 +60,7 @@ jobs:
         shell: bash
     env:
       V: "5.2.2"
+      BCF_NO_GPU: "1"  # no OpenGL on the runner: Workbench and Eevee crash, guide and previz use Cycles
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,9 +76,15 @@ jobs:
         run: |
           C="curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -A blender-cinema-forge-ci"
           T="$(cygpath -u "$RUNNER_TEMP")"
-          BASE="https://download.blender.org/release/Blender${V%.*}"
-          [ -s blender.zip ] || $C -o blender.zip "$BASE/blender-$V-windows-x64.zip"
-          [ -s blender.sha256 ] || $C -o blender.sha256 "$BASE/blender-$V.sha256"
+          fetch() {
+            for m in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+              curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 -A blender-cinema-forge-ci -o "$2" "$m/release/Blender${V%.*}/$1" && return 0
+              echo "fetch $1 from $m failed, next mirror"
+            done
+            return 1
+          }
+          [ -s blender.zip ] || fetch "blender-$V-windows-x64.zip" blender.zip
+          [ -s blender.sha256 ] || fetch "blender-$V.sha256" blender.sha256
           grep 'windows-x64.zip' blender.sha256 | sed 's/ .*/  blender.zip/' | sha256sum -c -
           7z x -y -o"$T" blender.zip >/dev/null
           F="https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
