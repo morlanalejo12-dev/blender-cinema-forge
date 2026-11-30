@@ -1,0 +1,13 @@
+{
+  "subject": "a sci-fi corridor with cyan light strips and an amber door",
+  "purpose": "establishing",
+  "move": "no movement",
+  "aspect": "16:9",
+  "duration_s": 5.0,
+  "keep": "geometry and light",
+  "brand": {
+    "colors": [],
+    "text": ""
+  },
+  "archetype": "landscape_layer"
+}

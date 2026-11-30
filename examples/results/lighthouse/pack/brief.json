@@ -1,0 +1,13 @@
+{
+  "subject": "a lighthouse on a sea cliff at sunset",
+  "purpose": "establishing",
+  "move": "Crane Up",
+  "aspect": "16:9",
+  "duration_s": 5.0,
+  "keep": "shape, proportions, label, lighting",
+  "brand": {
+    "colors": [],
+    "text": ""
+  },
+  "archetype": "landscape_layer"
+}

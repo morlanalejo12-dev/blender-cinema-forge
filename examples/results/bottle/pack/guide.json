@@ -1,0 +1,29 @@
+{
+  "frames": [
+    1,
+    120
+  ],
+  "fps": 24.0,
+  "seconds": 5.0,
+  "resolution": [
+    1280,
+    720
+  ],
+  "files": {
+    "guide": "guide.mp4",
+    "depth": "depth.mp4",
+    "mask_clip": "mask.mp4",
+    "camera": "camera.json"
+  },
+  "move": {
+    "move": "orbit",
+    "seconds": 5.0,
+    "fps": 24.0,
+    "frames": [
+      1,
+      120
+    ],
+    "arc_deg": 16.97
+  },
+  "blender": "5.2.2 LTS"
+}
