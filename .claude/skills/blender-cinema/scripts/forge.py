@@ -208,7 +208,7 @@ def main():
     ap.add_argument("--subject-file", help="your model: .glb .gltf .obj .fbx .stl .ply .usd*")
     ap.add_argument("--scene", help="your .blend (e.g. a copy of the live MCP scene): no build")
     ap.add_argument("--subject-prefix", default="SUBJECT", help="name prefix of the subject")
-    ap.add_argument("--aspect", default="16:9", help="16:9, 9:16, 1:1, 4:5, 21:9 ...")
+    ap.add_argument("--aspect", default="16:9", help="16:9, 9:16, 1:1, 4:5, 2.39:1 or 21:9")
     ap.add_argument("--seconds", type=float, default=5.0, help="length of the move (Seedance: 4+)")
     ap.add_argument(
         "--keep",
