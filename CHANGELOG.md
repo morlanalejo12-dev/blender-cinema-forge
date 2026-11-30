@@ -4,6 +4,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-30
+
+### Added
+
+- `forge.py --scene my.blend --subject-prefix NAME`: forge your own scene instead of a built one. The
+  move, plates and pack run on a copy. With the MCP, the skill saves a copy of the live scene
+  (`save_as_mainfile(copy=True)`, the open file is untouched) and forges that. Works with `--shots`.
+- `reference` packs write `seedance.json`, a Seedance 2.5 reference-to-video request for Higgsfield
+  (fields from docs.higgsfield.ai, read 2026-11-30): the baked Blender move is the motion reference,
+  a photoreal first frame the look reference. The README warns when the guide is shorter than 4 s.
+- CI: a Windows job runs the whole selfcheck with Blender 5.2.2 off PATH (found through `$BLENDER`).
+- CI: the Blender tarball and its official checksum are cached per version, so the intermittent 403
+  from download.blender.org no longer fails reruns; the checksum is verified on every run.
+
+### Fixed
+
+- `selfcheck.sh` runs on Windows (Git Bash): it finds Python 3.10+ as `python3`, `python` or `py`,
+  finds Blender through `blenderbin.py`, and hands native tools `C:/` paths.
+- `python3 blenderbin.py` exits 1 with the install hint when Blender is missing (it printed the hint
+  with exit 0).
+- SKILL.md: the forge example had a literal `\n` instead of a line break.
+- INSTALL.md: measured render times. The 1.6.0 Cycles settings (capped bounces, threshold 0.02) gave
+  no measurable speed-up on CPU (157–178 s per 1080×1920 plate either way); Eevee took 7 s.
+
 ## [1.6.0] - 2026-11-29
 
 ### Added

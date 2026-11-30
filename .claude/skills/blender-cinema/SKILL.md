@@ -4,7 +4,7 @@ description: Blender scenes built to be animated by video models (Higgsfield, Kl
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -35,14 +35,25 @@ When the user wants a plate or pack and gave the subject (and maybe a model file
 instead of the phases below, then report what it printed:
 
 ```bash
-python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \n    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \
+    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
 python3 scripts/forge.py --shots shotlist.json --model kling --out packs   # one pack per shot
+python3 scripts/forge.py --scene live.blend --subject-prefix Vase --subject "a vase" --out packs/S010
 ```
 
 `--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what
 moves the camera (one thing only). Which to choose, and what each pack holds:
 `references/video-models.md`. If a step fails, forge stops and prints that step's message: fix it there
 and rerun. Use the phases when the user wants control over a step or a film.
+
+**Live Blender (MCP).** When the user built or opened the scene in their running Blender, do not
+rebuild it: save a copy through the MCP and forge that copy. The user's own file stays untouched.
+
+1. `execute_blender_code`: `bpy.ops.wm.save_as_mainfile(filepath=r"<out>/live.blend", copy=True)`.
+2. Ask which objects are the subject unless their names share an obvious prefix.
+3. `forge.py --scene <out>/live.blend --subject-prefix <prefix> --subject "..." --move ... --out <out>`.
+
+The scene needs an active camera. `--scene` also works with `--shots` (same scene, one move per shot).
 
 ## Backend
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -34,6 +35,26 @@ REFERENCE_LINE = (
     "Follow the reference video exactly for the camera path, timing and the placement of "
     "every shape; it is a grey layout guide, so take materials, colour and light from the image."
 )
+
+
+SEEDANCE_ASPECTS = ("16:9", "4:3", "1:1", "3:4", "9:16", "21:9")
+
+
+def seedance_request(seconds, aspect):
+    """Seedance 2.5 reference-to-video body (docs.higgsfield.ai, read 2026-11-30).
+    The Blender clip drives the motion, the photoreal first frame drives the look."""
+    return {
+        "_endpoint": "bytedance/seedance-2.5/reference-to-video",
+        "_source": "https://docs.higgsfield.ai/docs/models/seedance-2-5/reference-to-video",
+        "_verified_at": "2026-11-30",
+        "_note": "replace the URLs with public links to guide.mp4 and to the photoreal first frame",
+        "video_urls": ["<public URL of guide.mp4>"],
+        "image_urls": ["<public URL of the photoreal start frame>"],
+        "duration": min(30, max(4, math.ceil(seconds))),
+        "aspect_ratio": aspect if aspect in SEEDANCE_ASPECTS else "16:9",
+        "resolution": "1080p",
+        "generate_audio": False,
+    }
 
 
 def resolve(move, mapping=None):
@@ -193,11 +214,22 @@ def main():
             if k in files
         ]
         model_lines += [
-            "- `camera.json`: per-frame camera (Blender and OpenCV) for camera-conditioned models"
+            "- `camera.json`: per-frame camera (Blender and OpenCV) for camera-conditioned models",
+            "",
+            'Two steps, the same route as "animate in Blender, make it real with AI":',
+            "1. Image model: a photoreal version of the start plate that keeps its framing exactly.",
+            "2. Seedance 2.5 reference-to-video (Higgsfield): `seedance.json` holds the request;"
+            " the guide clip is the motion reference, the photoreal frame the look reference.",
         ]
+        request = seedance_request(guide["seconds"], meta.get("aspect", "16:9"))
+        if guide["seconds"] < 4:
+            model_lines.append(
+                f"- WARNING: the guide is {guide['seconds']} s; Seedance 2.5 and Genjutsu need 4 s"
+                " or more. Rerun forge with --seconds 4 or longer."
+            )
 
     write = lambda name, text: open(os.path.join(a.dir, name), "w", encoding="utf-8").write(text)  # noqa: E731
-    for stale in ("preset.txt", "kling.json"):  # left by a pack for another model
+    for stale in ("preset.txt", "kling.json", "seedance.json"):  # left by a pack for another model
         if os.path.exists(os.path.join(a.dir, stale)):
             os.remove(os.path.join(a.dir, stale))
     write("prompt.txt", prompt_text(a.subject, entry, a.keep, a.speed, describe, extra))
@@ -205,7 +237,8 @@ def main():
     if a.model == "higgsfield":
         write("preset.txt", (chosen or "none") + "\n")
     if request is not None:
-        write("kling.json", json.dumps(request, indent=2) + "\n")
+        name = "seedance.json" if a.model == "reference" else "kling.json"
+        write(name, json.dumps(request, indent=2) + "\n")
     files = "\n".join(
         f"- `{f}`: " + ("subject mask, white on black" if role == "mask" else f"{role} keyframe")
         for role, f in meta["files"].items()
