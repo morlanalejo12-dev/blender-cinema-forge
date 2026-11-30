@@ -138,6 +138,18 @@ done
 grep -o '[0-9.]*% coverage' "$TMP/batch.log" | "$PY" -c "import sys; c=float(sys.stdin.read().split('%')[0]); print(f'  9:16 subject coverage {c}%'); sys.exit(0 if 3 < c < 60 else 1)" ||
   { echo "FAIL: vertical framing"; exit 1; }
 
+echo "== blockout: blockkit + camrig scene, camcheck, previz, kit"
+"$BL" -b --factory-startup --python-exit-code 1 -P "$ROOT/examples/blockouts/calving.py" --   --out "$TMP/calving.blend" >"$TMP/blockout.log" 2>&1 || { tail -20 "$TMP/blockout.log"; echo "FAIL: blockout build"; exit 1; }
+"$BL" -b "$TMP/calving.blend" --python-exit-code 1 -P "$SK/scripts/camcheck.py" -- --subject PADDLER   >"$TMP/camcheck.log" 2>&1 || { grep camcheck "$TMP/camcheck.log"; echo "FAIL: camcheck"; exit 1; }
+echo "  $(grep -o 'worst: .*' "$TMP/camcheck.log")"
+"$BL" -b "$TMP/calving.blend" --python-exit-code 1 -P "$SK/scripts/previz.py" -- --out "$TMP/kit/previz/previz.mp4"   --start 200 --end 247 --percent 10 --samples 2 >"$TMP/previz.log" 2>&1 || { tail -20 "$TMP/previz.log"; echo "FAIL: previz"; exit 1; }
+for f in previz.mp4 previz_first.png previz_contact.jpg; do
+  [ -s "$TMP/kit/previz/$f" ] || { echo "FAIL: previz missing $f"; exit 1; }
+done
+not_black "$TMP/kit/previz/previz_first.png"
+"$PY" "$SK/scripts/kit.py" "$ROOT/examples/blockouts/calving.json" --out "$TMP/kit" --zip >/dev/null || { echo "FAIL: kit"; exit 1; }
+[ -s "$TMP/kit/calving_kit.zip" ] || { echo "FAIL: no kit zip"; exit 1; }
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   "$PY" "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }

@@ -1,17 +1,55 @@
+<p align="center">
+  <img src="assets/logo-wordmark.svg" alt="cinema·forge — Blender blockout to AI video" width="640">
+</p>
+
 # Blender Cinema Forge
 
 > Video models don't fail at motion. They fail at what they can't read. This skill turns an idea, or
-> your own 3D model, into what a video model reads best: a clean start plate, a matching end frame,
-> a subject mask, a grey guide clip with depth and the exact camera path, and a prompt pack. Checked
-> before you upload. Free, local, one command.
+> your own 3D model, into what a video model reads best: a Blender blockout with the exact camera,
+> staging and timing, reference sheets and a prompt written for the model. Checked frame by frame
+> before you spend a credit. Free, local, open source.
 
 [![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20tested%204.2%2C%204.5%2C%205.2-orange)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/smoke-render.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-A Claude Code skill (and a set of plain Python scripts) for Higgsfield, Kling, any image-to-video model
-and reference-to-video models.
+A Claude Code skill (and a set of plain Python scripts) for Seedance, Higgsfield, Kling, any
+image-to-video model and reference-to-video models.
+
+## Blockout → photoreal video
+
+The method behind the "Blender + Claude previz, AI result" reels, as a pipeline with an approval
+gate at every step:
+
+1. **Script.** Camera beats per second, with scale, one clear action and a payoff.
+2. **Blockout.** Primitives and simple real colours in Blender, a grey proxy per character, one
+   camera on eased beats anchored to whatever moves (`camrig.py`), built from a kit
+   (`blockkit.py`: proxies, lattice towers, smoke, trails, cloud layers, bounded mist).
+3. **Checks.** `camcheck.py` reads the camera frame by frame: collisions, whip turns, roll, subject in
+   frame, cut by cut. `previz.py` renders the MP4, the first frame and a contact sheet every 0.5 s.
+4. **References and prompt.** `kit.py` turns one `project.json` into the script, the reference-sheet
+   prompts, the Seedance 2.5 prompt (one paragraph per job, every camera beat restated) and a
+   paste-ready brief for Claude Cowork with the Higgsfield connector.
+5. **Video.** Seedance 2.5 reference-to-video: the blockout drives camera and timing, the images drive
+   the look. Credits are quoted and approved before every generation.
+
+| CALVING · 15 s · one shot | ASCENT · 30 s · one shot | RETAKE · 30 s · seven cuts |
+| --- | --- | --- |
+| ![CALVING blockout](docs/media/calving_blockout.jpg) | ![ASCENT blockout](docs/media/ascent_blockout.jpg) | ![RETAKE blockout](docs/media/retake_blockout.jpg) |
+| A kayaker, a 70 m glacier wall, a collapsing ice tower and the wave she surfs | A launch at dawn, through the clouds to stage separation and the booster flip | A 1 vs 4 bombsite retake: sniper flick, flashbang, slow-motion wallbang, last-second defuse |
+
+Blockout contact sheets, one frame every half second. The scenes are in
+[`examples/blockouts/`](examples/blockouts/); the Seedance results go next to them as they are made.
+
+```bash
+blender -b --factory-startup -P examples/blockouts/calving.py -- --out calving.blend
+blender -b calving.blend -P .claude/skills/blender-cinema/scripts/camcheck.py -- --subject PADDLER
+blender -b calving.blend -P .claude/skills/blender-cinema/scripts/previz.py -- --out previz/previz.mp4
+python3 .claude/skills/blender-cinema/scripts/kit.py examples/blockouts/calving.json --zip
+```
+
+## Plates and packs
 
 ![One command: your model in, start plate, end plate, mask, guide clip and depth out](docs/media/forge.jpg)
 

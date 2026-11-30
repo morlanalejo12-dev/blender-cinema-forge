@@ -36,8 +36,27 @@ def parse():
     ap.add_argument("--clearance", type=float, default=0.4)
     ap.add_argument("--max-turn", type=float, default=3.0)
     ap.add_argument("--max-roll", type=float, default=3.0)
+    ap.add_argument(
+        "--allow-turn",
+        default="",
+        help="frame ranges where fast turns are intended (a flick), e.g. 96-110,300-305",
+    )
     ap.add_argument("--json")
     return ap.parse_args(argv)
+
+
+def frame_set(spec):
+    out = set()
+    for part in filter(None, spec.split(",")):
+        a, _, b = part.partition("-")
+        out.update(range(int(a), int(b or a) + 1))
+    return out
+
+
+def marker_camera(sc, f):
+    """The camera a timeline marker binds at frame f (multi-camera cuts), else the scene camera."""
+    bound = [m for m in sc.timeline_markers if m.camera and m.frame <= f]
+    return max(bound, key=lambda m: m.frame).camera if bound else sc.camera
 
 
 DIRS = [
@@ -70,10 +89,15 @@ def main():
     ]
     found = {"collision": [], "turn": [], "roll": [], "hidden": []}
     worst = {"clearance": math.inf, "turn": 0.0, "roll": 0.0}
-    prev = None
+    allowed = frame_set(a.allow_turn)
+    prev, prev_cam, cuts = None, None, 0
     for f in range(sc.frame_start, sc.frame_end + 1):
         sc.frame_set(f)
         dg = bpy.context.evaluated_depsgraph_get()
+        cam = marker_camera(sc, f)
+        if cam is not prev_cam:  # a cut: no turn is measured across it
+            prev, cuts = None, cuts + (prev_cam is not None)
+            prev_cam = cam
         m = cam.matrix_world
         pos = m.translation
         fwd = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
@@ -89,7 +113,7 @@ def main():
         if prev is not None:
             turn = math.degrees(prev.angle(fwd, 0.0))
             worst["turn"] = max(worst["turn"], turn)
-            if turn > a.max_turn:
+            if turn > a.max_turn and f not in allowed:
                 found["turn"].append(f)
         prev = fwd
         roll = abs(math.degrees(math.asin(max(-1.0, min(1.0, right.z)))))
@@ -117,7 +141,8 @@ def main():
     for k in ("collision", "turn", "roll", "hidden"):
         state = "OK" if not found[k] else ("WARN" if k == "hidden" else "FAIL")
         print(f"[camcheck] {state:4} {k}: {', '.join(report[k]) or 'none'}")
-    print(f"[camcheck] worst: {report['worst']} over {n} frames")
+    report["cuts"] = cuts
+    print(f"[camcheck] worst: {report['worst']} over {n} frames, {cuts} cut(s)")
     if a.json:
         json.dump(report, open(a.json, "w", encoding="utf-8"), indent=2)
     if found["collision"] or found["turn"] or found["roll"]:
