@@ -8,6 +8,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ### Added
 
+- Blockout → Seedance pipeline (`references/seedance-workflow.md`, SKILL.md gates W1–W4):
+  - `camrig.py`: camera beats anchored to moving subjects, eased relative to them, view direction
+    slerped between targets; `bake()` for one shot, `cuts()` for several cameras.
+  - `blockkit.py`: proxies, walking, falls, lattice towers, smoke billows, trails, cloud layers,
+    bounded mist, scatter, sky colour over time.
+  - `camcheck.py`: collisions, whip turns, roll and subject in frame, frame by frame; cuts from
+    timeline markers, `--ignore`, several subjects, `--allow-turn`.
+  - `previz.py`: Eevee blockout render, first-frame PNG, contact sheet every 0.5 s, stops on a black
+    frame; `--plan` paints a colour-ID cast (`cast.py`).
+  - `kit.py`: one `project.json` → GUION.md, PROMPTS.md (Seedance prompt in the blockout structure),
+    COWORK.md and the kit zip.
+  - `breakdown.py`: the social cut with the result, the blockout and the references.
+  - `examples/blockouts/`: CALVING (15 s, one shot), ASCENT (30 s, one shot), RETAKE (30 s, cuts).
+- Logo, wordmark and social preview in `assets/`.
+- `BCF_NO_GPU=1`: guide and previz render with Cycles on machines without OpenGL.
 - `forge.py --scene my.blend --subject-prefix NAME`: forge your own scene instead of a built one. The
   move, plates and pack run on a copy. With the MCP, the skill saves a copy of the live scene
   (`save_as_mainfile(copy=True)`, the open file is untouched) and forges that. Works with `--shots`.
@@ -15,8 +30,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
   (fields from docs.higgsfield.ai, read 2026-11-30): the baked Blender move is the motion reference,
   a photoreal first frame the look reference. The README warns when the guide is shorter than 4 s.
 - CI: a Windows job runs the whole selfcheck with Blender 5.2.2 off PATH (found through `$BLENDER`).
-- CI: the Blender tarball and its official checksum are cached per version, so the intermittent 403
-  from download.blender.org no longer fails reruns; the checksum is verified on every run.
+- CI: the Blender tarball and its official checksum are cached per version and fall back to
+  blender.org's official mirrors on a 403; the checksum is verified on every run.
 
 ### Fixed
 

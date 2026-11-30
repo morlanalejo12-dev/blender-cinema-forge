@@ -66,14 +66,19 @@ Every gate waits for the user's yes.
    a payoff at the end. Not a person standing still. 4–30 s, one continuous camera move unless the
    user wants cuts, with camera beats per second. Write it as the blockout prompt
    (PURPOSE, SCENE, CHARACTER, ACTION, CAMERA beats, RULES, LOOK). Show it; wait for approval.
-2. **Blockout (gate W2).** Build the scene with primitives: simple real colours, a grey proxy per
-   character with basic motion, one camera on eased keys with an animated look-at target, no
-   helper objects visible. Run `scripts/camcheck.py` (collisions, whip turns, roll, subject in
-   frame) and fix until it passes; then `scripts/previz.py` (MP4, first-frame PNG, contact sheet
-   every 0.5 s). Review the contact sheet yourself, fix, then show it; wait for approval.
+2. **Blockout (gate W2).** Write the scene as a script built on `scripts/blockkit.py` (proxies,
+   lattice towers, smoke, trails, cloud layers, bounded mist, scatter) with simple real colours and
+   a grey proxy per character; put the camera on `scripts/camrig.py` beats anchored to whatever
+   moves (`examples/blockouts/` has three complete scenes). Run `scripts/camcheck.py` (collisions,
+   whip turns, roll, subject in frame, per cut; `--ignore` what the camera flies through,
+   `--allow-turn` for an intended flick) and fix until it passes; then `scripts/previz.py` (MP4,
+   first-frame PNG, contact sheet every 0.5 s). Review the contact sheet yourself, fix, then show
+   it; wait for approval.
 3. **References (gate W3).** Write one prompt per reference image: a character sheet per hero
    (several views and a face close-up of ONE person on grey), plus one or two environment images.
    Quote the credits and wait for OK before each Nano Banana Pro generation; show the images.
+   Write the script, beats, references and prompt parts into one `project.json`;
+   `scripts/kit.py project.json --zip` writes GUION.md, PROMPTS.md, COWORK.md and the kit zip.
 4. **Video (gate W4).** Write the Seedance 2.5 prompt with @tags, following the template:
    follow the reference camera, staging and timing; one paragraph per tag; restate every camera
    beat; natural performance instead of the proxy's motion; physical realism; sound. Quote the
