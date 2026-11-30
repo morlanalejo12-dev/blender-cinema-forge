@@ -1,0 +1,30 @@
+{
+  "_note": "Only fields read in public documentation, with the source and date. A move without an entry is described in the prompt instead. Re-verify before trusting: APIs change.",
+  "kling": {
+    "end_frame_field": "image_tail",
+    "end_frame_note": "start + end frame needs pro mode (ai-sdk.dev/providers/ai-sdk-providers/klingai)",
+    "camera_control": {
+      "type": "simple",
+      "range": [-10, 10],
+      "rule": "simple mode: exactly one non-zero property in config",
+      "strength": 5,
+      "moves": {
+        "truck_left": {"horizontal": -1},
+        "truck_right": {"horizontal": 1},
+        "crane_up": {"vertical": 1},
+        "crane_down": {"vertical": -1}
+      },
+      "not_mapped": "pan, tilt and zoom: public docs disagree on their axes and sign, so those moves stay in the prompt",
+      "sources": [
+        "https://docs.comfy.org/built-in-nodes/KlingCameraControls",
+        "https://ai-sdk.dev/providers/ai-sdk-providers/klingai"
+      ],
+      "verified_at": "2026-11-29"
+    }
+  },
+  "reference": {
+    "_note": "Models that take a reference video next to the image (reference-to-video, 3D-to-video). The clip carries the camera, so the prompt never describes it.",
+    "min_seconds": 2,
+    "max_seconds": 15
+  }
+}

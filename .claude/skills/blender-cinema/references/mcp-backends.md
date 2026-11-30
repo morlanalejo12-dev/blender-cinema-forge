@@ -10,11 +10,11 @@ collide.
 | Blender | The add-on declares 3.0+; the skill requires 4.2+. MCP used with 5.2.2 (the 4.2/4.5/5.2 CI does not use MCP) | 5.1+ |
 | Add-on | `uvx mcp-for-blender install-addon` | Extension `mcp-1.0.3.zip` from blender.org/lab |
 | Server | `uvx mcp-for-blender` | `.mcpb` bundle or an install from source |
-| Licence | MIT (github.com/ahujasid/blender-mcp) | GPL-3.0 |
-| Extras | Assets (Poly Haven, Sketchfab, Poly Pizza), 3D generation, `look` | Bundled API and manual docs, background mode (`_for_cli`) |
+| Licence | GPL-3.0-or-later from 2.4.0 (2026-11-29); MIT up to 2.3.4 (github.com/ahujasid/mcp-for-blender) | GPL-3.0 |
+| Extras | Assets (Poly Haven, Sketchfab, Poly Pizza), 3D generation, `look`; from 2.4.0 paid `generate_image` / `generate_video` (fal or Premium) | Bundled API and manual docs, background mode (`_for_cli`) |
 | Safety | `BLENDER_MCP_SAFE_MODE=1` validates code before sending it | No guards: the official site recommends a VM |
 
-Sources, read on 2026-11-28: <https://www.blender.org/lab/mcp-server/> and the generated listing
+Sources, read on 2026-11-28 (ahujasid licence and 2.4.0 tools re-read on 2026-11-29 from its README and `LICENSE-MIT`): <https://www.blender.org/lab/mcp-server/> and the generated listing
 `readme_tools.rst` in <https://projects.blender.org/lab/blender_mcp>. The ahujasid names are the ones
 `mcp-for-blender` 2.3.x exposed while connected in the session that wrote this file.
 

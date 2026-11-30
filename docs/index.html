@@ -30,11 +30,8 @@
 <main>
   <section>
     <h1>Blender Cinema <span>Forge</span></h1>
-    <p>Video models don't fail at motion. They fail at what they can't read. Blender scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves. A start plate, a mask and a prompt pack. The GIF is a source render.</p>
-<pre><b>$</b> python3 scripts/intake.py --out brief.json --subject "a ceramic vase"
-<b>$</b> python3 scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
-<b>$</b> blender -b scene.blend -P scripts/still.py -- --out packs/S010 --shot S010 --mask
-<b>$</b> python3 scripts/pack_shot.py --dir packs/S010 --move static --subject "a ceramic vase"</pre>
+    <p>Video models don't fail at motion. They fail at what they can't read. Blender scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves. Your idea or your 3D model in; start and end plates, a mask, a guide clip with depth and camera path, and a prompt pack for Higgsfield, Kling or any video model out. One command, free, local. The GIF is a source render.</p>
+<pre><b>$</b> python3 scripts/forge.py --subject "a ceramic vase"     --subject-file vase.glb --move orbit --model kling --out packs/S010</pre>
     <div class="cta">
       <a class="btn" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">8-step tutorial</a>
       <a class="btn ghost" href="https://github.com/morlanalejo12-dev/blender-cinema-forge">Code on GitHub</a>

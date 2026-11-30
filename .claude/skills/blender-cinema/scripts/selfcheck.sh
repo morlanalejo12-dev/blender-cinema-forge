@@ -94,6 +94,27 @@ done
 python3 "$SK/scripts/pack_shot.py" --dir "$TMP/plates/product_void" --move static --subject "a ceramic vase" >/dev/null ||
   { echo "FAIL: pack_shot with mask"; exit 1; }
 
+echo "== forge: your own model, baked moves, four model packs"
+blender -b --factory-startup --python-expr \
+  "import bpy, sys; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.mesh.primitive_monkey_add(); bpy.ops.export_scene.gltf(filepath=sys.argv[-1])" \
+  -- "$TMP/model.glb" >"$TMP/model.log" 2>&1 || { tail -20 "$TMP/model.log"; echo "FAIL: export test model"; exit 1; }
+for m in higgsfield kling generic reference; do
+  python3 "$SK/scripts/forge.py" --subject "a stone head" --subject-file "$TMP/model.glb" --move orbit \
+    --seconds 2 --model "$m" --out "$TMP/forge/$m" >"$TMP/forge.log" 2>&1 ||
+    { cat "$TMP/forge.log"; echo "FAIL: forge $m"; exit 1; }
+  case "$m" in
+    higgsfield) need="start_0001.png mask_0001.png preset.txt" ;;
+    kling) need="start_0001.png end_0048.png kling.json" ;;
+    generic) need="start_0001.png end_0048.png" ;;
+    reference) need="guide.mp4 depth.mp4 mask.mp4 camera.json guide.json" ;;
+  esac
+  for f in $need prompt.txt negative.txt README.md; do
+    [ -s "$TMP/forge/$m/$f" ] || { cat "$TMP/forge.log"; echo "FAIL: forge $m missing $f"; exit 1; }
+  done
+  echo "  $m: $(grep -o 'carried by [a-z/ _]*' "$TMP/forge.log" | tail -1)"
+done
+not_black "$TMP/forge/reference/guide.mp4"
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }

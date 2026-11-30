@@ -1,10 +1,10 @@
 ---
 name: blender-cinema
-description: Blender scenes built to be animated by image-to-video models (Higgsfield and similar) — a short intake interview, minimal scenes with clean silhouettes and three depth layers, a start plate, a subject mask and an upload pack — plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, Higgsfield, HDRI or shot lists.
+description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models) — one command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI or shot lists.
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -28,6 +28,20 @@ hero frame, a turntable, a product shot, or a full film on request.
 5. **Never two moves.** A plate that carries the camera move gets a hold preset (`pack_shot.py` decides).
 6. **Licence manifest for every external asset.** No asset enters a scene without a `CREDITS.md` line.
 7. **Never fake a result.** If you did not render or measure it, say so.
+
+## Fast path: one command
+
+When the user wants a plate or pack and gave the subject (and maybe a model file), run the chain
+instead of the phases below, then report what it printed:
+
+```bash
+python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit     --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+```
+
+`--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what
+moves the camera (one thing only). Which to choose, and what each pack holds:
+`references/video-models.md`. If a step fails, forge stops and prints that step's message: fix it there
+and rerun. Use the phases when the user wants control over a step or a film.
 
 ## Backend
 
@@ -92,6 +106,8 @@ HDRI for ambient plus at least one motivated key. Never Filmic on new work.
 
 ## Phase 6 — Animation (baked moves and films)
 
+- Baked moves for plates: `python3 scripts/move.py --scene scene.blend --move dolly_in --seconds 5 --out moved.blend`
+  (every frame keyed, judder limit enforced, `references/video-models.md`).
 - Ease in AND out on camera moves; linear only for turntables and loops.
 - Speeds, holds and rigs per move: `references/camera-moves.md`. Pan/orbit ≤ HFOV/7 deg/s
   (5.66 at 50 mm); with easing the peak is 1.5× the average.
@@ -114,6 +130,14 @@ python3 scripts/plate_lint.py packs/S010/start_0001.png --profile plate|clay|pac
 
 Targets `plate` / `clay` / `control`, aspects from a closed list, `--pair` for start/end, `--mask` for
 the subject mask. Full guide: `references/higgsfield.md`.
+
+For a model that takes a reference video, render the guide clip from the moved scene:
+
+```bash
+blender -b moved.blend -P scripts/guide.py -- --out packs/S010 --depth --mask
+```
+
+`guide.mp4`, `depth.mp4`, `mask.mp4` and `camera.json` (Blender and OpenCV conventions, intrinsics).
 
 Only when the user asks for a finished film, render the sequence:
 
@@ -144,8 +168,11 @@ Blockers: black frames, frozen segments, res/fps mismatch, LUFS off by > 2. Fix 
 ## Phase 12 — Delivery pack (gate G4)
 
 ```bash
-python3 scripts/pack_shot.py --dir packs/S010 --move orbit --subject "..." --keep "shape, label, lighting"
+python3 scripts/pack_shot.py --dir packs/S010 --move orbit --subject "..." --keep "shape, label, lighting" --model higgsfield
 ```
+
+`--model kling` writes `kling.json` (documented fields only), `--model reference` needs the guide clip,
+`--model generic` puts the move in the prompt.
 
 Pack = plate(s), mask, `prompt.txt`, `preset.txt`, `negative.txt`, `README.md`, `still.json`. Preset
 names in `presets/higgsfield_map.json` were verified on higgsfield.ai/camera-controls on 2026-11-28;
@@ -177,6 +204,7 @@ build over budget (merge objects, share materials), a crushed plate (lift the fl
 Load only what the step needs, one file at a time. Paths are relative to this skill folder.
 
 - `references/intake.md` — the six questions, defaults and rules (Phase 1)
+- `references/video-models.md` — carry modes, the four packs, baked moves, guide clips, your own model
 - `references/higgsfield.md` — plates for image-to-video: targets, presets, prompt formula, failures
 - `references/camera-moves.md` — eleven moves: duration, speed, easing, rig, failure (Phase 6)
 - `references/forced-perspective.md` — exaggeration, dolly zoom, FOV, vertical sensor (Phase 4)

@@ -173,6 +173,7 @@ def main():
         "camera": cam.name if cam else None,
         "lens_mm": round(cam.data.lens, 3) if cam else None,
         "sensor_width_mm": cam.data.sensor_width if cam else None,
+        "move": json.loads(sc["bcf_move"]) if "bcf_move" in sc else None,  # from move.py
         "blend": bpy.data.filepath,
         "blender": bpy.app.version_string,
     }

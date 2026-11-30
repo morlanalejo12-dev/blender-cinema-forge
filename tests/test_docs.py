@@ -5,7 +5,13 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LINK = re.compile(r"\]\(([^)#\s]+)")
-SKIP = {".github", ".pytest_cache", ".venv", "node_modules"}  # templates and generated folders
+SKIP = {
+    "graphify-out",
+    ".github",
+    ".pytest_cache",
+    ".venv",
+    "node_modules",
+}  # templates and generated folders
 
 
 def _reachable():

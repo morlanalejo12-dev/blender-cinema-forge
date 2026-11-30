@@ -46,6 +46,20 @@ ASPECT_RES = {
     "21:9": "1920x822",
 }
 MESHY = {"MESH", "CURVE", "SURFACE", "META", "FONT"}
+# (lens mm, fill) for the archetypes framed by the solver; the others keep a fixed camera.
+FRAMING = {"product_void": (50, 0.5), "portrait_stage": (85, 0.55), "abstract_loop": (50, 0.6)}
+IMPORTERS = {  # extension -> candidate operators, the first one this Blender has wins
+    ".glb": ("import_scene.gltf",),
+    ".gltf": ("import_scene.gltf",),
+    ".obj": ("wm.obj_import", "import_scene.obj"),
+    ".fbx": ("import_scene.fbx",),
+    ".stl": ("wm.stl_import", "import_mesh.stl"),
+    ".ply": ("wm.ply_import", "import_mesh.ply"),
+    ".usd": ("wm.usd_import",),
+    ".usda": ("wm.usd_import",),
+    ".usdc": ("wm.usd_import",),
+    ".usdz": ("wm.usd_import",),
+}
 
 
 # Linear albedo per depth layer; budget.check_layers needs >= 0.25 value between neighbours.
@@ -103,8 +117,12 @@ def frame_subject(k, lens, fill, elevation_deg=8.0, azimuth_deg=0.0):
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
     hi = Vector([max(p[i] for p in pts) for i in range(3)])
     center, h = (lo + hi) / 2, hi.z - lo.z
+    w = max(hi.x - lo.x, hi.y - lo.y)  # widest footprint, so a wide subject is not cut
     r = bpy.context.scene.render
-    d = framing.distance_for_framing(h, lens, fill, 36, r.resolution_x, r.resolution_y)
+    d = max(
+        framing.distance_for_framing(h, lens, fill, 36, r.resolution_x, r.resolution_y),
+        (w / fill) * lens / 36,  # same fill across the image width (sensor fit horizontal)
+    )
     el, az = math.radians(elevation_deg), math.radians(azimuth_deg)
     loc = (
         center
@@ -137,7 +155,7 @@ def product_void(k):
     k.area("KEY", (-2.5, -2.0, 2.5), (0, 0, 0.7), 300, (1.5, 1.5), 5600)
     k.area("RIM", (2.0, 1.8, 1.8), (0, 0, 0.7), 250, (0.4, 1.6), 6500)
     k.area("FILL", (2.5, -2.5, 1.0), (0, 0, 0.7), 60, (2.0, 2.0), 6000)
-    frame_subject(k, 50, 0.5)
+    frame_subject(k, *FRAMING["product_void"])
     return L
 
 
@@ -182,7 +200,7 @@ def portrait_stage(k):
     k.area("KEY", (-1.8, -2.0, 2.4), (0, 0, 1.2), 250, (1.2, 1.2), 5200)
     k.area("FILL", (2.2, -1.5, 1.4), (0, 0, 1.2), 50, (2.0, 2.0), 6000)
     k.area("RIM", (1.2, 2.0, 2.2), (0, 0, 1.3), 300, (0.4, 1.4), 4300)
-    frame_subject(k, 85, 0.55)
+    frame_subject(k, *FRAMING["portrait_stage"])
     return L
 
 
@@ -342,7 +360,7 @@ def abstract_loop(k):
                 kp.interpolation = "LINEAR"
     k.area("KEY", (-2, -2.5, 3), (0, 0, 1), 300, (1.5, 1.5), 5600)
     k.area("RIM", (2, 2, 2), (0, 0, 1), 250, (0.5, 1.5), 4300)
-    frame_subject(k, 50, 0.6)
+    frame_subject(k, *FRAMING["abstract_loop"])
     return L
 
 
@@ -352,9 +370,79 @@ BUILDERS = {
 }
 
 
-def scene_report(archetype):
+def bounds(obs):
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    return lo, hi
+
+
+def run_importer(ext, path):
+    for name in IMPORTERS[ext]:
+        mod, op = name.split(".")
+        try:
+            getattr(getattr(bpy.ops, mod), op)(filepath=path)
+            return name
+        except (AttributeError, RuntimeError, KeyError):
+            continue
+    sys.exit(f"--subject-file: this Blender has no importer for {ext}")
+
+
+def import_subject(path):
+    """Replace the SUBJECT* placeholder with the user's model: same footprint, same floor.
+    The model is joined into one SUBJECT object and scaled uniformly so its largest
+    dimension matches the placeholder's; empties, cameras and lights in the file are dropped."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in IMPORTERS:
+        sys.exit(
+            f"--subject-file: {ext or 'no extension'} not supported; use {', '.join(IMPORTERS)}"
+        )
+    if not os.path.exists(path):
+        sys.exit(f"--subject-file: {path} not found")
+    old = [o for o in bpy.data.objects if o.name.startswith("SUBJECT")]
+    lo, hi = bounds(old)
+    size, base = max(hi - lo), Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    for o in old:
+        bpy.data.objects.remove(o, do_unlink=True)
+    before = set(bpy.data.objects)
+    run_importer(ext, path)
+    new = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in new if o.type == "MESH"]
+    if not meshes:
+        sys.exit(f"--subject-file: {os.path.basename(path)} has no mesh")
+    for o in meshes:  # keep world transforms, drop the file's hierarchy
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+    for o in new:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    sub = bpy.context.view_layer.objects.active
+    sub.name = "SUBJECT"
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    lo, hi = bounds([sub])
+    k = size / max(max(hi - lo), 1e-9)
+    sub.scale = (k, k, k)
+    lo, hi = bounds([sub])
+    sub.location += base - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    n_mat = len({s.material for s in sub.material_slots if s.material})
+    print(
+        f"[subject] {os.path.basename(path)}: {len(meshes)} mesh(es) joined, "
+        f"scale {k:.4g}, {n_mat} material(s), outside the budget (the look is yours)"
+    )
+    return sub
+
+
+def scene_report(archetype, imported=None):
     sc = bpy.context.scene
-    meshes = [o for o in sc.objects if o.type in MESHY]
+    meshes = [o for o in sc.objects if o.type in MESHY and o is not imported]
     lights = [o for o in sc.objects if o.type == "LIGHT"]
     mats = {s.material for o in meshes for s in o.material_slots if s.material}
     tex = sum(
@@ -377,11 +465,20 @@ def inside_blender():
         {
             "--archetype": {"required": True, "choices": list(BUILDERS)},
             "--detail": {"default": "simple"},
+            "--subject-file": {"default": None},
         }
     )
     k.setup(a)
     layers = BUILDERS[a.archetype](k)
-    n_obj, n_mat, n_light, tex, forbidden = scene_report(a.archetype)
+    imported = None
+    if a.subject_file:
+        imported = import_subject(a.subject_file)
+        if a.archetype in FRAMING:  # re-solve the camera for the real subject
+            for c in [o for o in bpy.data.objects if o.type == "CAMERA"]:
+                bpy.data.objects.remove(c, do_unlink=True)
+            frame_subject(k, *FRAMING[a.archetype])
+    n_obj, n_mat, n_light, tex, forbidden = scene_report(a.archetype, imported)
+    n_obj += 1 if imported else 0  # the subject still counts as one object
     cap = budget.ARCHETYPES[a.archetype]
     print(
         f"[budget] {a.archetype}: {n_obj}/{cap['objects']} objects, {n_mat}/{cap['materials']} "
@@ -412,7 +509,19 @@ def launch():
     ap.add_argument("--res")
     ap.add_argument("--samples", type=int, default=128)
     ap.add_argument("--frames", type=int, default=96)
+    ap.add_argument(
+        "--subject-file",
+        help="your model (.glb .gltf .obj .fbx .stl .ply .usd*) replaces the placeholder subject",
+    )
     a = ap.parse_args()
+    if a.subject_file and os.path.splitext(a.subject_file)[1].lower() not in IMPORTERS:
+        sys.exit(f"--subject-file: use one of {', '.join(IMPORTERS)}")
+    if a.subject_file and not os.path.exists(a.subject_file):
+        sys.exit(f"--subject-file: {a.subject_file} not found")
+    if a.subject_file and a.detail == "rich":
+        sys.exit(
+            "--subject-file works with --detail simple (the archetypes), not the rich templates"
+        )
 
     res = a.res or "1920x1080"
     if a.brief and not a.res:
@@ -434,7 +543,8 @@ def launch():
     else:
         script, extra = (
             os.path.abspath(__file__),
-            ["--archetype", a.archetype, "--detail", "simple"],
+            ["--archetype", a.archetype, "--detail", "simple"]
+            + (["--subject-file", os.path.abspath(a.subject_file)] if a.subject_file else []),
         )
     if os.path.exists(a.out):
         os.remove(a.out)  # a failed build must not leave a stale scene behind
@@ -460,7 +570,17 @@ def launch():
     p = subprocess.run(cmd, capture_output=True, text=True)
     for line in (p.stdout + p.stderr).splitlines():
         if line.startswith(
-            ("[budget]", "[layers]", "FAIL", "built", "saved", "Error", "Traceback")
+            (
+                "[budget]",
+                "[layers]",
+                "[subject]",
+                "FAIL",
+                "built",
+                "saved",
+                "Error",
+                "--subject",
+                "Traceback",
+            )
         ):
             print(line)
     if p.returncode or not os.path.exists(a.out):

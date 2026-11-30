@@ -16,3 +16,4 @@ assets/*.hdr
 *.webm
 .DS_Store
 launch.log
+graphify-out/
