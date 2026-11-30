@@ -26,6 +26,9 @@ keep the pairs the pack lost.
 
 ## What is in a folder
 
+Folders: [bottle](bottle/) ([pack](bottle/pack/)), [lighthouse](lighthouse/)
+([pack](lighthouse/pack/)), [corridor](corridor/) ([pack](corridor/pack/)).
+
 `pack/` is the whole pack as forge wrote it, with `submit.md`, the request for its model.
 `notes.md` has model, preset, date, credits and a one-line verdict. `control.png` is the plain
 image. `with-pack.mp4` and `control.mp4` stay out of Git (`*.mp4` is ignored); their contact
