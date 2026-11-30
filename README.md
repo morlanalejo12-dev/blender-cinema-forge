@@ -32,10 +32,16 @@ for a start/end pair). You get `packs/S010/` with the plates, the mask, `prompt.
 that says what to upload where. No model file? Leave out `--subject-file` and the scene uses a clean
 placeholder. In Claude Code, just ask: `/blender-cinema` "make a Kling pack of my bottle.glb orbiting".
 
+A whole short or trailer: `forge.py --shots shotlist.json --model higgsfield --out packs` writes one
+pack per shot (`packs/S010`, `packs/S020`, ...) from a [shot list](.claude/skills/blender-cinema/assets/shotlist.schema.json).
+
+Blender does not need to be on PATH: forge finds it in the usual install folders, or set `BLENDER` to
+the executable. On Windows, run the commands with `py` or `python` instead of `python3`.
+
 ## Why it helps
 
 - **The camera does exactly what you asked.** `move.py` bakes the move (dolly, truck, crane, orbit, pan,
-  turntable, crash zoom) and renders start and end frames that match it, under the judder limit.
+  turntable, crash zoom, rack focus) and renders start and end frames that match it, under the judder limit.
 - **Never two moves.** A preset and a baked move fight. The pack picks one carrier: the preset, the
   start/end pair, or the guide clip, and the prompt never describes a camera the files already carry.
 - **Your product stays your product.** Bring a `.glb`, `.obj`, `.fbx`, `.stl`, `.ply` or `.usd`: it is
@@ -79,10 +85,10 @@ Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 
 | Piece | What it does |
 | --- | --- |
-| `scripts/forge.py` | The whole chain in one command; stops at the first failing step with its message |
+| `scripts/forge.py` | The whole chain in one command, or a whole shot list with `--shots`; stops at the first failing step |
 | `scripts/intake.py` | Six-question interview with defaults; writes a validated `brief.json` |
 | `scripts/build_scene.py` | Five archetypes with hard budgets; `--subject-file` brings your model |
-| `scripts/move.py` | Twelve baked camera moves, every frame keyed, HFOV/7 judder limit |
+| `scripts/move.py` | Thirteen baked camera moves, every frame keyed, HFOV/7 judder limit |
 | `scripts/still.py` | Start plate (`plate`, `clay`, `control`), video aspects, start/end pair, `--mask` |
 | `scripts/guide.py` | Guide clip, depth clip, mask clip and per-frame `camera.json` |
 | `scripts/plate_lint.py` | Plate QC with `plate`/`clay`/`packshot` profiles: aspect, centre levels, clipping, margin |
@@ -104,7 +110,7 @@ Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 
 - It does not call any video model or upload anything: you upload the pack. No API keys, no credits.
 - No rigging, sculpting, retopology, UVs or engine export. For that, use a general pack such as `cc-blender-skill`.
-- `fpv`, `bullet_time`, `pov`, `rack_focus` and `parallax_slide` are not baked: they stay presets or prompt text.
+- `fpv`, `bullet_time`, `pov` and `parallax_slide` are not baked: they stay presets or prompt text.
 - Kling `camera_control` is mapped only for truck and crane; public docs disagree on pan, tilt and zoom.
 - Human faces from primitives come out abstract: bring a model.
 - Tested in CI with Blender 4.2.22, 4.5.3 and 5.2.2; other versions are untested.

@@ -4,7 +4,7 @@ description: Blender scenes built to be animated by video models (Higgsfield, Kl
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
 ---
 
@@ -35,7 +35,8 @@ When the user wants a plate or pack and gave the subject (and maybe a model file
 instead of the phases below, then report what it printed:
 
 ```bash
-python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit     --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \n    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --shots shotlist.json --model kling --out packs   # one pack per shot
 ```
 
 `--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what
@@ -53,8 +54,14 @@ real names in `references/mcp-backends.md`; `doctor.py` reports which backend it
 ## Phase 0 — Environment
 
 ```bash
-python3 scripts/doctor.py --strict
+python3 scripts/doctor.py
 ```
+
+Every missing tool comes with its official install command. Tell the user what is missing and what
+it is for, then offer to install it: with their yes run `python3 scripts/doctor.py --install --yes`
+(winget, Homebrew, apt/snap, astral.sh only), and rerun `doctor.py` to confirm. Never install
+without that yes. A `gpu` warning means Cycles runs on the CPU: use `forge.py --engine eevee` for
+fast plates, and say that Cycles plates take minutes.
 
 If it fails, install what is missing before continuing. Ensure `BLENDER_MCP_SAFE_MODE=1` is exported.
 

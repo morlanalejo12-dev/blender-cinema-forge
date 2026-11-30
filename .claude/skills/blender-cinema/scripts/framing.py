@@ -17,7 +17,13 @@ PAN_CROSSING_S = 7.0  # RED: no faster than one image width every 7 s at 24 fps,
 
 
 def vertical_sensor(sensor_width: float, res_x: int, res_y: int) -> float:
-    return sensor_width * res_y / res_x
+    """Sensor height in mm with Blender's AUTO fit: sensor_width spans the longer image side."""
+    return sensor_width * res_y / res_x if res_x >= res_y else sensor_width
+
+
+def horizontal_sensor(sensor_width: float, res_x: int, res_y: int) -> float:
+    """Sensor width in mm across the image width (AUTO fit; narrower than 36 in portrait)."""
+    return sensor_width if res_x >= res_y else sensor_width * res_x / res_y
 
 
 def distance_for_framing(subject_h, lens_mm, fill, sensor_width, res_x, res_y) -> float:

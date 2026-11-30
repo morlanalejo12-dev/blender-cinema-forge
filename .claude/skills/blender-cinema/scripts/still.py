@@ -35,6 +35,11 @@ def parse():
     ap.add_argument("--frame", type=int, help="single plate frame; default frame_start")
     ap.add_argument("--pair", action="store_true", help="start at frame_start, end at frame_end")
     ap.add_argument("--samples", type=int)
+    ap.add_argument(
+        "--engine",
+        choices=["cycles", "eevee"],
+        help="render engine; default the scene's. eevee: seconds per plate, no GPU needed",
+    )
     ap.add_argument("--mask", action="store_true", help="also write mask_####.png of the subject")
     ap.add_argument("--subject", default="SUBJECT", help="name prefix of the subject objects")
     return ap.parse_args(argv)
@@ -90,6 +95,26 @@ def control(sc):
     sc.render.image_settings.color_depth = "32"
 
 
+def set_engine(sc, engine):
+    """Cycles: adaptive sampling + denoiser, the cheap speed-ups. Eevee: whichever id this Blender has."""
+    if engine == "eevee":
+        for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+            try:
+                sc.render.engine = e
+                break
+            except TypeError:
+                continue
+    elif engine == "cycles":
+        sc.render.engine = "CYCLES"
+    if sc.render.engine == "CYCLES":
+        c = sc.cycles
+        c.use_adaptive_sampling, c.adaptive_threshold = True, max(c.adaptive_threshold, 0.02)
+        c.use_denoising = True
+        c.max_bounces, c.glossy_bounces = min(c.max_bounces, 8), min(c.glossy_bounces, 4)
+        c.transparent_max_bounces = min(c.transparent_max_bounces, 8)
+    print(f"[still] engine {sc.render.engine}")
+
+
 def render_mask(sc, a, frame):
     """White subject on black: every non-subject object becomes a holdout, alpha becomes the mask."""
     import numpy as np
@@ -102,6 +127,8 @@ def render_mask(sc, a, frame):
             o.is_holdout = True
     bpy.context.view_layer.material_override = None
     sc.render.film_transparent = True
+    if sc.render.engine == "CYCLES":  # only alpha matters: few samples, no bounces, no denoise
+        sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = 16, False, 0
     s = sc.render.image_settings
     set_format(s, "PNG")
     s.color_mode, s.color_depth = "RGBA", "8"
@@ -132,8 +159,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     w, h = resolution(a.aspect, a.long_edge)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
-    if a.samples and hasattr(sc, "cycles"):
+    set_engine(sc, a.engine)
+    if a.samples and sc.render.engine == "CYCLES":
         sc.cycles.samples = a.samples
+    elif a.samples and hasattr(sc, "eevee"):
+        sc.eevee.taa_render_samples = a.samples
 
     neutral(sc)
     if a.target == "clay":
