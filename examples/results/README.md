@@ -13,11 +13,11 @@ the conclusion below is written after, whichever way it goes.
 | lighthouse | Kling image-to-video, pro | TODO(human) | TODO(human) | TODO(human) | TODO(human) |
 | corridor | Higgsfield Camera Controls | TODO(human) | TODO(human) | TODO(human) | TODO(human) |
 
-The packs cover product, landscape and interior. Start plates:
+The packs cover product, landscape and interior. Start plates (640 px previews of `pack/start_0001.png`):
 
 | bottle | lighthouse | corridor |
 | --- | --- | --- |
-| ![bottle start plate](bottle/pack/start_0001.png) | ![lighthouse start plate](lighthouse/pack/start_0001.png) | ![corridor start plate](corridor/pack/start_0001.png) |
+| ![bottle start plate](bottle/plate.jpg) | ![lighthouse start plate](lighthouse/plate.jpg) | ![corridor start plate](corridor/plate.jpg) |
 
 ## Conclusion
 
