@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blender Cinema Forge</title>
 <meta name="description" content="Blender scenes built to be animated by image-to-video models: a start plate, a mask and a prompt pack.">
-<meta property="og:image" content="media/social.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/docs/media/social.png">
 <style>
   :root { --bg: #0b0b0d; --fg: #ece7dd; --mute: #8f8a80; --gold: #c9a24a; --line: #23232a; }
   * { box-sizing: border-box; }
@@ -23,6 +23,9 @@
   a.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   footer { grid-column: 1 / -1; color: var(--mute); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
   footer a { color: var(--mute); }
+  .show { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .show img { height: auto; }
+  .show .cap { grid-column: 1 / -1; margin: 0; font-size: 13px; text-align: center; }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; min-height: 0; } }
 </style>
 </head>
@@ -30,15 +33,19 @@
 <main>
   <section>
     <h1>Blender Cinema <span>Forge</span></h1>
-    <p>Video models don't fail at motion. They fail at what they can't read. Blender scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves. Your idea or your 3D model in; start and end plates, a mask, a guide clip with depth and camera path, and a prompt pack for Higgsfield, Kling or any video model out. One command, free, local. The GIF is a source render.</p>
+    <p>Video models don't fail at motion. They fail at what they can't read. Blender scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves. Your idea or your 3D model in; start and end plates, a mask, a guide clip with depth and camera path, and a prompt pack for Higgsfield, Kling or any video model out. One command, free, local.</p>
 <pre><b>$</b> python3 scripts/forge.py --subject "a ceramic vase"     --subject-file vase.glb --move orbit --model kling --out packs/S010</pre>
     <div class="cta">
       <a class="btn" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">8-step tutorial</a>
       <a class="btn ghost" href="https://github.com/morlanalejo12-dev/blender-cinema-forge">Code on GitHub</a>
     </div>
   </section>
-  <section>
-    <img src="media/demo.gif" width="640" height="360" alt="Source render: a glass bottle with amber liquid turning on a black plinth, Cycles">
+  <section class="show">
+    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/calving/preview.gif" width="360" height="640" alt="CALVING: final video above, Blender previz below"></a>
+    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/floodline/preview.gif" width="360" height="640" alt="FLOODLINE: final video above, Blender previz below"></a>
+    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/ascent/preview.gif" width="360" height="640" alt="ASCENT: final video above, Blender previz below"></a>
+    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/retake/preview.gif" width="360" height="640" alt="RETAKE: final video above, Blender previz below"></a>
+    <p class="cap">Made with the skill: the Blender previz below, the video it drove above.</p>
   </section>
   <footer>MIT · Procedural or CC0 assets · Third-party MCP add-on, not affiliated with the Blender Foundation.</footer>
 </main>
