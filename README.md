@@ -21,9 +21,9 @@ been run yet, so the verdict column is empty on purpose.
 
 | subject | model | with pack | control | verdict |
 | --- | --- | --- | --- | --- |
-| ![bottle start plate](examples/results/bottle/pack/start_0001.png) | Seedance 2.5 reference-to-video | TODO(human) | TODO(human) | TODO(human) |
-| ![lighthouse start plate](examples/results/lighthouse/pack/start_0001.png) | Kling image-to-video, pro | TODO(human) | TODO(human) | TODO(human) |
-| ![corridor start plate](examples/results/corridor/pack/start_0001.png) | Higgsfield Camera Controls | TODO(human) | TODO(human) | TODO(human) |
+| ![bottle start plate](examples/results/bottle/plate.jpg) | Seedance 2.5 reference-to-video | TODO(human) | TODO(human) | TODO(human) |
+| ![lighthouse start plate](examples/results/lighthouse/plate.jpg) | Kling image-to-video, pro | TODO(human) | TODO(human) | TODO(human) |
+| ![corridor start plate](examples/results/corridor/plate.jpg) | Higgsfield Camera Controls | TODO(human) | TODO(human) | TODO(human) |
 
 ## Quickstart
 
