@@ -17,3 +17,6 @@ assets/*.hdr
 .DS_Store
 launch.log
 graphify-out/
+
+# showcase videos are part of the repo
+!showcase/**/*.mp4
