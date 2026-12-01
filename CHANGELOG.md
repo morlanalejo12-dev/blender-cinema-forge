@@ -17,6 +17,12 @@ The CLI is the documented path (`docs/CLI.md`, `forge.py --help`), and the skill
 ways to run it. `references/faces.md` says how to get a face that holds; a metaball head was
 tried for `portrait_stage` and dropped because it read as a caricature.
 
+`camrig.bake()` now keys every frame. With the old default of every second frame, the frames in
+between were Bezier guesses, and a camera riding a helicopter at 50 m/s drifted into its cabin.
+`camrig.path()` and `blockkit.drive()` key the subject and anchor the camera from the same
+function, so both agree on every frame. FLOODLINE, a 30 s, ten-shot 21:9 trailer built with them,
+joins the examples.
+
 ## 1.7.0, 2026-11-30
 
 This release adds a second route for shots with characters: a Blender blockout carries camera,

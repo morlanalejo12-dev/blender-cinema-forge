@@ -98,9 +98,11 @@ For longer shots with characters, Blender carries the camera, staging and timing
 the blockout and `kit.py` writes the reference-sheet prompts and the Seedance prompt from one
 `project.json`. The method: [`seedance-workflow.md`](.claude/skills/blender-cinema/references/seedance-workflow.md).
 
-| CALVING · 15 s · one shot | ASCENT · 30 s · one shot | RETAKE · 30 s · seven cuts |
-| --- | --- | --- |
-| ![CALVING blockout](docs/media/calving_blockout.jpg) | ![ASCENT blockout](docs/media/ascent_blockout.jpg) | ![RETAKE blockout](docs/media/retake_blockout.jpg) |
+| CALVING · 15 s · one shot | ASCENT · 30 s · one shot |
+| --- | --- |
+| ![CALVING blockout](docs/media/calving_blockout.jpg) | ![ASCENT blockout](docs/media/ascent_blockout.jpg) |
+| **RETAKE · 30 s · seven shots** | **FLOODLINE · 30 s · ten shots, 21:9** |
+| ![RETAKE blockout](docs/media/retake_blockout.jpg) | ![FLOODLINE blockout](docs/media/floodline_blockout.jpg) |
 
 Contact sheets, one frame every half second. Scenes in [`examples/blockouts/`](examples/blockouts/).
 
