@@ -4,6 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+### Added
+
+- `showcase/`: four before/after videos made with the skill (CALVING, ASCENT, RETAKE, FLOODLINE), each
+  with the final video above its Blender previz, a GIF preview, a poster and the Higgsfield credits
+  of the generations used.
+- README "Made with the skill" grid and Showcase table; new social card from a before/after frame.
+
+### Removed
+
+- `gallery/` and the old renders in `docs/media/` (`demo.gif`, `forge.jpg`, `hero.png`), replaced by
+  the showcase.
+
 ## [1.6.0] - 2026-11-29
 
 ### Added

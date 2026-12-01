@@ -13,10 +13,26 @@
 A Claude Code skill (and a set of plain Python scripts) for Higgsfield, Kling, any image-to-video model
 and reference-to-video models.
 
-![One command: your model in, start plate, end plate, mask, guide clip and depth out](docs/media/forge.jpg)
+## Made with the skill
 
-Top: start plate, end plate of the baked orbit, subject mask. Bottom: a frame of the guide clip and of
-the depth clip. Subject: Blender's Suzanne exported to `.glb` and passed with `--subject-file`.
+<table>
+  <tr>
+    <td align="center" width="25%"><a href="showcase/calving/before-after.mp4"><img src="showcase/calving/preview.gif" alt="CALVING: final video above, Blender previz below" width="100%"></a></td>
+    <td align="center" width="25%"><a href="showcase/ascent/before-after.mp4"><img src="showcase/ascent/preview.gif" alt="ASCENT: final video above, Blender previz below" width="100%"></a></td>
+    <td align="center" width="25%"><a href="showcase/retake/before-after.mp4"><img src="showcase/retake/preview.gif" alt="RETAKE: final video above, Blender previz below" width="100%"></a></td>
+    <td align="center" width="25%"><a href="showcase/floodline/before-after.mp4"><img src="showcase/floodline/preview.gif" alt="FLOODLINE: final video above, Blender previz below" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>CALVING</b><br><sub>15 s · one shot</sub></td>
+    <td align="center"><b>ASCENT</b><br><sub>33 s · one shot</sub></td>
+    <td align="center"><b>RETAKE</b><br><sub>30 s · 7 shots</sub></td>
+    <td align="center"><b>FLOODLINE</b><br><sub>30 s · 10 shots · 21:9</sub></td>
+  </tr>
+</table>
+
+Bottom half: the Blender previz the skill built. Top half: the video Seedance 2.5 made from it. Click a
+preview for the full video with sound. Credits, references and how each one was made:
+[`showcase/`](showcase/README.md).
 
 ## One command
 
@@ -119,22 +135,17 @@ Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 Per-version and per-backend detail in [`COMPAT.md`](COMPAT.md). Missing something?
 [Open an issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
 
-## Gallery
+## Showcase
 
-| Clay plate → neutral plate → graded result | |
-| --- | --- |
-| ![Clay plate of the bottle](gallery/plate_clay.jpg) | ![Neutral plate of the bottle](gallery/plate_neutral.jpg) |
-| ![Graded result of the bottle](gallery/product.jpg) | Three stages of the same frame: shape, the plate you upload, the final look |
+| Project | Length | Previz | References | Higgsfield credits |
+| --- | --- | --- | --- | --- |
+| [CALVING](showcase/README.md#calving) | 15 s, one shot | camera, kayak route, collapse timing | 3 | 111 |
+| [ASCENT](showcase/README.md#ascent) | 33 s, one shot | launch to 21 s, then a video extension | 4 | 239 |
+| [RETAKE](showcase/README.md#retake) | 30 s, 7 shots | cuts, POV changes, slow motion | 6 | 222 |
+| [FLOODLINE](showcase/README.md#floodline) | 30 s, 10 shots, 21:9 | trailer edit, colour-ID cast | 6 | 222 |
 
-| Establishing shot at sunset | Sci-fi corridor |
-| --- | --- |
-| ![Lighthouse on a cliff at sunset, low sun over the sea](gallery/landscape.jpg) | ![Octagonal corridor with cyan strips and an amber door](gallery/corridor.jpg) |
-
-The GIF is a source render, not a model's output:
-
-![Source render: a glass bottle turning on a black plinth, Cycles](docs/media/demo.gif)
-
-Preset, samples and minutes for every render in [`gallery/`](gallery/README.md).
+Credits are Higgsfield list prices for the generations in the final video (720p, December 2026).
+New projects go in [`showcase/`](showcase/README.md).
 
 ## Docs
 
@@ -150,13 +161,15 @@ Preset, samples and minutes for every render in [`gallery/`](gallery/README.md).
 ## Credits
 
 Scenes and materials are procedural. External assets only CC0 (Poly Haven, ambientCG, Poly Pizza,
-Kenney) or CC-BY with automatic attribution in `CREDITS.md`. The social image title is rendered with
-Blender's built-in font. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender`
+Kenney) or CC-BY with automatic attribution in `CREDITS.md`. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender`
 (GPL-3.0-or-later from 2.4.0, MIT up to 2.3.4), the official Blender Lab MCP (GPL-3.0). Pan-speed rule
 from RED Digital Cinema, cited in `camera-moves.md`. Kling field names from the ComfyUI and AI SDK
 docs, cited in `presets/models.json`. See
 [`assets-and-licensing.md`](.claude/skills/blender-cinema/references/assets-and-licensing.md).
 
 ## License
+
+Blender, Claude and Higgsfield names and logos in the showcase videos are trademarks of their owners,
+used only to say which tools each video was made with.
 
 MIT. The MCP add-on (`mcp-for-blender`) is third-party and not affiliated with the Blender Foundation.

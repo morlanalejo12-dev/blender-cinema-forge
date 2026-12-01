@@ -1,6 +1,6 @@
 # Launch kit
 
-Repo: <https://github.com/morlanalejo12-dev/blender-cinema-forge> · Demo GIF: `docs/media/demo.gif`
+Repo: <https://github.com/morlanalejo12-dev/blender-cinema-forge> · Showcase: `showcase/` (before/after videos)
 
 Launch goes out 24 h after the first push. `scripts/schedule_launch.sh` opens every page below,
 prefilled; each post is submitted by hand. Order: HN, then Reddit, then X.
