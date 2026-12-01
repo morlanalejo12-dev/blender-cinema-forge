@@ -83,6 +83,24 @@ def point(spec, t):
     return add(tuple(base), tuple(offset))
 
 
+def path(points):
+    """An anchor from waypoints [(second, (x, y, z)), ...], eased inside each segment.
+
+    Use the same function to key the subject (blockkit.drive) and to anchor the camera, so both
+    are exactly where the other expects them on every frame."""
+    pts = sorted(points)
+
+    def at(t):
+        if t <= pts[0][0]:
+            return tuple(pts[0][1])
+        for (t0, p0), (t1, p1) in zip(pts, pts[1:], strict=False):
+            if t <= t1:
+                return lerp(tuple(p0), tuple(p1), ease((t - t0) / (t1 - t0)))
+        return tuple(pts[-1][1])
+
+    return at
+
+
 def solve(beats, t):
     """Camera position, unit view direction and lens at time t (seconds)."""
     beats = sorted(beats, key=lambda b: b.second)
@@ -109,8 +127,11 @@ def turn_rate(beats, fps, start, end):
     return worst
 
 
-def bake(cam, beats, fps=24, end=None, start=1, step=2, aim_name=None):
-    """Key the camera object and a look-at empty from the beats (Track To constraint)."""
+def bake(cam, beats, fps=24, end=None, start=1, step=1, aim_name=None):
+    """Key the camera object and a look-at empty from the beats (Track To constraint).
+
+    Every frame by default: with step=2 the in-between frames are Bezier guesses, and a camera
+    riding a fast subject keyed every frame drifts into it (a helicopter cabin, 50 m/s)."""
     import bpy
 
     sc = bpy.context.scene
