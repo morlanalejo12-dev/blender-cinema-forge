@@ -12,7 +12,7 @@ What cannot be done today, or costs too much. A concrete shot or case.
 
 What you would change: script, preset, `SKILL.md` phase or reference.
 
-## How we would know it works
+## How to tell it works
 
 The command or the frame that proves it (`selfcheck.sh`, `plate_lint.py`, a before/after render).
 

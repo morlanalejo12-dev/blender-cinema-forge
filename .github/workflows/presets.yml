@@ -1,0 +1,18 @@
+name: presets
+
+# The Higgsfield preset names are copied by hand from a public page that can change.
+# Once a week, check that every verified name is still there.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .claude/skills/blender-cinema/scripts/verify_presets.py

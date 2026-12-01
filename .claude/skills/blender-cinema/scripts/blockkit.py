@@ -105,6 +105,14 @@ def key(ob, s, loc=None, rot=None, scale=None):
             ob.keyframe_insert(attr, frame=f)
 
 
+def drive(ob, at, start=0.0, end=None, step=1):
+    """Key the location from an anchor function of time (camrig.path), every `step` frames."""
+    end = bpy.context.scene.frame_end if end is None else sec(end)
+    for f in range(sec(start), end + 1, step):
+        ob.location = at((f - 1) / FPS)
+        ob.keyframe_insert("location", frame=f)
+
+
 def visible(ob, ranges):
     """Render-visible only inside the (start, end) second ranges."""
     edges = [(1, True)]

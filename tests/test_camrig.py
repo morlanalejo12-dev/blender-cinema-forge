@@ -49,3 +49,16 @@ def test_ease_and_slerp_bounds():
     assert camrig.ease(-1) == 0 and camrig.ease(2) == 1 and camrig.ease(0.5) == 0.5
     v = camrig.slerp((1, 0, 0), (0, 1, 0), 0.5)
     assert abs(math.hypot(*v) - 1) < 1e-9 and abs(v[0] - v[1]) < 1e-9
+
+
+def test_path_hits_waypoints_and_holds_ends():
+    at = camrig.path([(0, (0, 0, 0)), (2, (10, 0, 0)), (4, (10, 10, 0))])
+    assert at(-1) == (0, 0, 0) and at(5) == (10, 10, 0)
+    assert at(2) == (10.0, 0.0, 0.0) and at(3) == (10.0, 5.0, 0.0)
+    assert at(0.5)[0] < 2.5  # eased: slow out of the first waypoint
+
+
+def test_bake_keys_every_frame_by_default():
+    import inspect
+
+    assert inspect.signature(camrig.bake).parameters["step"].default == 1

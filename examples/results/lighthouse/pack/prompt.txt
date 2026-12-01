@@ -1,0 +1,5 @@
+a lighthouse on a sea cliff at sunset.
+The camera move is already in the keyframes; add no camera motion.
+Keep identical: shape, proportions, label, lighting.
+Speed: slow and steady.
+No change of scale of the subject.
