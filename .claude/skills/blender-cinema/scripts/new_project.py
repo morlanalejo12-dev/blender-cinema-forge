@@ -10,12 +10,16 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import timing  # noqa: E402
+
 SKILL = os.path.dirname(HERE)
 DIRS = ["shots", "renders", "qc", "audio", "assets", "versions", "dist"]
 
 
 def validate(shotlist: dict) -> list[str]:
     errs = []
+    fps = (shotlist.get("project") or {}).get("fps", 24)
     for key in ("project", "shots"):
         if key not in shotlist:
             errs.append(f"missing '{key}'")
@@ -23,8 +27,12 @@ def validate(shotlist: dict) -> list[str]:
         for key in ("id", "duration_frames", "lens", "camera_move", "engine"):
             if key not in s:
                 errs.append(f"shot {s.get('id', '?')}: missing '{key}'")
-        if s.get("duration_frames", 0) > 240:
-            errs.append(f"shot {s.get('id')}: over 10s, split it")
+        try:
+            n = timing.whole(s.get("duration_frames"), f"shot {s.get('id')}: duration_frames")
+            if timing.seconds(n, fps) > timing.EDIT_SHOT_MAX_S:
+                errs.append(f"shot {s.get('id')}: over {timing.EDIT_SHOT_MAX_S}s, split it")
+        except SystemExit as e:
+            errs.append(str(e))
     return errs
 
 

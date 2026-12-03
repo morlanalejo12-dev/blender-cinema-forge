@@ -1,0 +1,13 @@
+{
+  "subject": "a sci-fi corridor with cyan light strips and an amber door",
+  "purpose": "packshot",
+  "move": "Dolly In",
+  "aspect": "16:9",
+  "duration_s": 5.0,
+  "keep": "shape, proportions, label, lighting",
+  "brand": {
+    "colors": [],
+    "text": ""
+  },
+  "archetype": "product_void"
+}

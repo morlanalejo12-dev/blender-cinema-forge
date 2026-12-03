@@ -5,7 +5,8 @@ blender -b moved.blend -P guide.py -- --out packs/S010 [--depth] [--mask] [--lon
 
 guide.mp4    flat-shaded playblast of the camera animation (Workbench, material colours):
              the motion, timing and layout reference for a model that takes a video input
-depth.mp4    (--depth) near = white, far = black, normalised to the subject's depth range
+depth.mp4    (--depth) near = white, far = black, normalised to the subject's depth range;
+             values are sRGB-encoded (guide.json: depth_range_m, depth_encoding)
 mask.mp4     (--mask) the subject (SUBJECT*) white on black, every frame
 camera.json  per frame: Blender camera-to-world, OpenCV world-to-camera, fx fy cx cy, lens
 Frames are rendered to a temporary folder and encoded with ffmpeg (H.264, yuv420p).
@@ -27,8 +28,10 @@ try:
 except ImportError:  # pure helpers below stay importable for tests
     bpy = None
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import timing  # noqa: E402
+
 ASPECTS = {"16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1.0, "4:5": 4 / 5, "2.39:1": 2.39, "21:9": 21 / 9}
-MIN_S, MAX_S = 2.0, 15.0  # common bounds of reference-video inputs; check your model's limit
 BLENDER_TO_CV = ((1, 0, 0, 0), (0, -1, 0, 0), (0, 0, -1, 0), (0, 0, 0, 1))
 
 
@@ -69,15 +72,38 @@ def resolution(aspect, long_edge):
 
 
 def duration_notes(frames, fps):
-    s = frames / fps
-    notes = []
-    if s < MIN_S:
-        notes.append(
-            f"{s:.2f} s is short: some reference-video inputs reject clips under {MIN_S:g} s"
-        )
-    if s > MAX_S:
-        notes.append(f"{s:.2f} s is long: many reference-video inputs stop at {MAX_S:g} s")
-    return notes
+    note = timing.provider_note("reference", frames, fps)
+    return [note] if note else []
+
+
+def project(w2c, k, p):
+    """(x, y, depth) in pixels, origin top left, of a world point; None behind the camera."""
+    v = [sum(w2c[i][n] * q for n, q in enumerate((*p, 1.0))) for i in range(3)]
+    if v[2] <= 1e-6:
+        return None
+    return k["fx"] * v[0] / v[2] + k["cx"], k["fy"] * v[1] / v[2] + k["cy"], v[2]
+
+
+def track_point(w2c, k, corners, w, h, frame):
+    """Subject box on screen: centre and size as fractions of the frame, or None."""
+    lo = [min(c[i] for c in corners) for i in range(3)]
+    hi = [max(c[i] for c in corners) for i in range(3)]
+    centre = project(w2c, k, [(a + b) / 2 for a, b in zip(lo, hi, strict=True)])
+    px = [project(w2c, k, c) for c in corners]
+    if centre is None or None in px:
+        return None
+    x0, x1 = min(p[0] for p in px) / w, max(p[0] for p in px) / w
+    y0, y1 = min(p[1] for p in px) / h, max(p[1] for p in px) / h
+    x, y = centre[0] / w, centre[1] / h
+    return {
+        "frame": frame,
+        "x": round(x, 5),
+        "y": round(y, 5),
+        "w": round(x1 - x0, 5),
+        "h": round(y1 - y0, 5),
+        "inside": 0 <= x <= 1 and 0 <= y <= 1,
+        "cropped": x0 < 0 or y0 < 0 or x1 > 1 or y1 > 1,
+    }
 
 
 # ---------------------------------------------------------------- inside Blender
@@ -113,12 +139,28 @@ def render_frames(sc, folder):
 def encode(folder, fps, out, alpha=False):
     vf = "alphaextract,format=yuv420p" if alpha else "format=yuv420p"
     first = min(int(f[2:6]) for f in os.listdir(folder) if f.startswith("f_"))
-    cmd = ["ffmpeg", "-v", "error", "-y", "-framerate", f"{fps:g}", "-start_number", str(first)]
+    cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-y",
+        "-framerate",
+        timing.fps_str(fps),
+        "-start_number",
+        str(first),
+    ]
     cmd += ["-i", os.path.join(folder, "f_%04d.png"), "-vf", vf, "-c:v", "libx264", "-crf", "16"]
-    subprocess.run(cmd + ["-movflags", "+faststart", out], check=True)
+    part = out + ".part.mp4"
+    subprocess.run(cmd + ["-movflags", "+faststart", part], check=True)
+    os.replace(part, out)
 
 
 def flat(sc):
+    if os.environ.get("BCF_NO_GPU"):  # Workbench needs OpenGL; a GPU-less machine crashes in it
+        sc.render.engine = "CYCLES"
+        sc.cycles.samples, sc.cycles.use_denoising = 4, False
+        sc.view_settings.view_transform = "Standard"
+        return
     sc.render.engine = "BLENDER_WORKBENCH"
     sh = sc.display.shading
     sh.light, sh.color_type = "STUDIO", "MATERIAL"
@@ -206,6 +248,26 @@ def mask(sc, a):
     png(sc, rgba=True)
 
 
+def subject_track(sc, cam, prefix, w, h, frames):
+    """Where the subject is on screen; frame numbers are zero-based from frame_start."""
+    from mathutils import Vector
+
+    out = []
+    for f in frames:
+        sc.frame_set(f)
+        obs = [o for o in sc.objects if o.name.startswith(prefix) and o.type == "MESH"]
+        if not obs:
+            return []
+        corners = [tuple(o.matrix_world @ Vector(c)) for o in obs for c in o.bound_box]
+        d = cam.data
+        k = intrinsics(d.lens, d.sensor_width, d.sensor_height, d.sensor_fit, w, h)
+        w2c = w2c_opencv([list(r) for r in cam.matrix_world])
+        p = track_point(w2c, k, corners, w, h, f - sc.frame_start)
+        if p:
+            out.append(p)
+    return out
+
+
 def camera_track(sc, cam, w, h):
     track = []
     for f in range(sc.frame_start, sc.frame_end + 1):
@@ -238,22 +300,28 @@ def main():
     w, h = resolution(a.aspect, a.long_edge)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
     sc.render.use_compositing = sc.render.use_sequencer = False
-    fps = sc.render.fps / sc.render.fps_base
+    fps = timing.from_blender(sc.render.fps, sc.render.fps_base)
     n = sc.frame_end - sc.frame_start + 1
     files = {}
 
     flat(sc)
     png(sc)
     tmp = os.path.join(a.out, "_frames")
+    shutil.rmtree(tmp, ignore_errors=True)  # frames of an earlier, longer run would mix in
     render_frames(sc, os.path.join(tmp, "guide"))
     encode(os.path.join(tmp, "guide"), fps, os.path.join(a.out, "guide.mp4"))
     files["guide"] = "guide.mp4"
     print(f"guide {n} frames -> {os.path.join(a.out, 'guide.mp4')}")
 
+    depth_meta = {}
     if a.depth:
         near, far = depth(sc, cam, a)
         render_frames(sc, os.path.join(tmp, "depth"))
         encode(os.path.join(tmp, "depth"), fps, os.path.join(a.out, "depth.mp4"))
+        depth_meta = {
+            "depth_range_m": [round(near, 4), round(far, 4)],
+            "depth_encoding": "near white, far black, linear in view depth, then sRGB transfer",
+        }
         files["depth"] = "depth.mp4"
         print(f"depth {near:.2f}-{far:.2f} m -> {os.path.join(a.out, 'depth.mp4')}")
     if a.mask:
@@ -271,7 +339,8 @@ def main():
             {
                 "convention": "c2w_blender: camera looks -Z, +Y up. w2c_opencv: +Z forward, +Y down.",
                 "resolution": [w, h],
-                "fps": fps,
+                "fps": float(fps),
+                "fps_ratio": timing.fps_str(fps),
                 "frames": track,
             },
             fh,
@@ -280,10 +349,13 @@ def main():
     files["camera"] = "camera.json"
     meta = {
         "frames": [sc.frame_start, sc.frame_end],
-        "fps": fps,
-        "seconds": round(n / fps, 3),
+        "fps": float(fps),
+        "fps_ratio": timing.fps_str(fps),
+        "frame_count": n,
+        "seconds": round(timing.seconds(n, fps), 3),
         "resolution": [w, h],
         "files": files,
+        **depth_meta,
         "move": json.loads(sc["bcf_move"]) if "bcf_move" in sc else None,
         "blender": bpy.app.version_string,
     }
@@ -297,7 +369,6 @@ def main():
 
 
 if __name__ == "__main__" and bpy is not None:
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import clierr
 
     clierr.run(main, __file__)

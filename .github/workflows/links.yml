@@ -17,5 +17,5 @@ jobs:
       # blender.org and projects.blender.org answer 403 to bots; links checked by hand 2026-11-28
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --exclude-path prompts --exclude "news.ycombinator.com|reddit.com|x.com|blender.org" "**/*.md" "docs/*.html"
+          args: --no-progress --exclude-path docs/BUILD-LOG.md --exclude "news.ycombinator.com|reddit.com|x.com|blender.org" "**/*.md" "docs/*.html"
           fail: true

@@ -1,0 +1,36 @@
+{
+  "title": "CALVING",
+  "slug": "calving",
+  "logline": "Una kayakista sola rema entre témpanos hacia una pared de hielo de 70 metros. Una torre de hielo se parte, cae al lago y la ola que levanta la lleva por delante. Ella no huye: la surfea.",
+  "seconds": 15,
+  "aspect": "16:9",
+  "cuts": false,
+  "audio": true,
+  "language": "es",
+  "subject": "a lone sea kayaker beneath a towering glacier",
+  "video_tag": "calving",
+  "blockout": "previz/previz.mp4",
+  "beats": [
+    {"from": 0, "to": 3, "camera": "Arranca alta detrás del kayak y baja en picada hasta casi tocar el agua", "action": "El kayak rojo, chiquito, rema hacia la pared", "camera_en": "opening aerial descent to just above the water"},
+    {"from": 3, "to": 6, "camera": "Se inclina y entra en travelling lateral junto a ella", "action": "Remadas fuertes", "camera_en": "bank into side tracking beside her"},
+    {"from": 6, "to": 9, "camera": "Gira por detrás, baja, y sube el ángulo hacia la pared", "action": "Escala: ella contra 70 m de hielo", "camera_en": "low swing behind her with an upward angle to the towering wall"},
+    {"from": 9, "to": 12, "camera": "Sube y se abre de costado", "action": "La torre se parte, cae a la izquierda y revienta en el lago", "camera_en": "rising sideways pull-back that frames the collapse and the kayak together"},
+    {"from": 12, "to": 13, "camera": "Baja al nivel del agua junto a ella", "action": "La ola levanta el kayak", "camera_en": "drop to water level beside her as the wave lifts her"},
+    {"from": 13, "to": 15, "camera": "Sube y se aleja a un aéreo amplio", "action": "Ella surfea la ola", "camera_en": "final rising pull-back into a wide aerial of the glacier"}
+  ],
+  "refs": [
+    {"tag": "Kayaker", "file": "refs/kayaker.png", "aspect": "3:2", "kind": "character", "who": "kayaker",
+     "prompt": "Character reference sheet of ONE woman sea kayaker, about 30, athletic build, focused expression, dark hair tucked under a black helmet, red dry suit, yellow life vest, black neoprene gloves. Show her standing in three full-body views (front, side, back) and one face close-up, with her long slim red sea kayak with black deck lines and a black carbon double-blade paddle beside her. Plain neutral grey studio background, soft even light, photoreal, sharp, no text, no labels, no logos.",
+     "defines": "the woman and the kayak replacing the grey figure and the red hull: her face, black helmet, red dry suit, yellow life vest, black gloves, the long slim red sea kayak with black deck lines and the black carbon paddle"},
+    {"tag": "GlacierFace", "file": "refs/glacier_face.png", "aspect": "16:9", "kind": "place",
+     "prompt": "Photoreal photo taken from a small boat at water level: a 70-metre wall of deep blue glacier ice rising straight out of a still grey-green lake in Patagonia. Vertical white crevasses, jagged ice columns, dark sediment bands, translucent blue where the ice is freshly broken. Scattered white and pale blue ice floes on the water. Overcast sky, soft cold daylight, light mist at the base of the wall. No people, no boats, no text.",
+     "defines": "the 70-metre wall of deep blue glacier ice with white crevasses and dark sediment bands, the grey-green lake, the floating ice and the soft overcast light"},
+    {"tag": "GlacierAerial", "file": "refs/glacier_aerial.png", "aspect": "16:9", "kind": "place",
+     "prompt": "Photoreal drone photo of the same glacier from above and in front: the long jagged front of blue ice meeting a grey-green lake, the glacier flowing back between snowy mountains, ice floes scattered on the water, overcast soft light, light mist. No people, no boats, no text.",
+     "defines": "the same location from above, including the shape of the glacier front, the lake and the mountains behind it"}
+  ],
+  "action": "The kayaker paddles toward the glacier along the grey figure's route. At nine seconds a tower of ice breaks away from the wall, topples to the left and crashes into the lake exactly where and when the reference shows it. The impact throws up spray and a rolling wave that crosses the lake, lifts the kayak, turns it sideways and carries it while she surfs the swell, paddle in hand.",
+  "performance": "Use the proxy to guide overall travel and timing while creating a natural paddling performance: alternating strokes with torso rotation, blades catching the water, drips falling from the blades, the bow cutting a small wake, and her balance shifting as the wave lifts the hull.",
+  "realism": "Make the result look filmed for a high-end nature documentary with a moving camera rig and a drone: the true scale of the ice, translucent blue ice, realistic water, foam and spray, soft overcast daylight, natural motion blur, light mist for depth and a few water droplets on the lens in the final seconds.",
+  "sound": "paddle strokes and drips, wind over the lake, a deep crack and groan of ice, the thunderous collapse and splash, the roar of the wave, then quiet lapping water. No dialogue, music or captions."
+}

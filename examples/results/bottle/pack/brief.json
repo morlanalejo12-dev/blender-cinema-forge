@@ -1,0 +1,13 @@
+{
+  "subject": "a glass perfume bottle",
+  "purpose": "packshot",
+  "move": "360 Orbit",
+  "aspect": "16:9",
+  "duration_s": 5.0,
+  "keep": "shape, proportions, label, lighting",
+  "brand": {
+    "colors": [],
+    "text": ""
+  },
+  "archetype": "product_void"
+}

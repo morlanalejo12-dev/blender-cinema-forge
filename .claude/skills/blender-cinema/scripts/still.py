@@ -20,6 +20,10 @@ import sys
 
 import bpy
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import guide  # noqa: E402
+import timing  # noqa: E402
+
 ASPECTS = {"16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1.0, "4:5": 4 / 5, "2.39:1": 2.39, "21:9": 21 / 9}
 CLAY_GREY = 0.18  # linear mid-grey reflectance
 
@@ -39,6 +43,18 @@ def parse():
         "--engine",
         choices=["cycles", "eevee"],
         help="render engine; default the scene's. eevee: seconds per plate, no GPU needed",
+    )
+    ap.add_argument(
+        "--denoise",
+        choices=["on", "off"],
+        default="on",
+        help="off: Cycles without OpenImageDenoise, noisier (recorded in still.json)",
+    )
+    ap.add_argument(
+        "--track",
+        choices=["none", "first", "all"],
+        default="none",
+        help="record where the subject is on screen: first frame, or every frame of a baked move",
     )
     ap.add_argument("--mask", action="store_true", help="also write mask_####.png of the subject")
     ap.add_argument("--subject", default="SUBJECT", help="name prefix of the subject objects")
@@ -95,7 +111,7 @@ def control(sc):
     sc.render.image_settings.color_depth = "32"
 
 
-def set_engine(sc, engine):
+def set_engine(sc, engine, denoise=True):
     """Cycles: adaptive sampling + denoiser, the cheap speed-ups. Eevee: whichever id this Blender has."""
     if engine == "eevee":
         for e in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
@@ -109,7 +125,9 @@ def set_engine(sc, engine):
     if sc.render.engine == "CYCLES":
         c = sc.cycles
         c.use_adaptive_sampling, c.adaptive_threshold = True, max(c.adaptive_threshold, 0.02)
-        c.use_denoising = True
+        c.use_denoising = denoise
+        if not denoise:
+            print("[still] WARN denoiser off: the plate is noisier")
         c.max_bounces, c.glossy_bounces = min(c.max_bounces, 8), min(c.glossy_bounces, 4)
         c.transparent_max_bounces = min(c.transparent_max_bounces, 8)
     print(f"[still] engine {sc.render.engine}")
@@ -159,12 +177,14 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     w, h = resolution(a.aspect, a.long_edge)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
-    set_engine(sc, a.engine)
+    set_engine(sc, a.engine, a.denoise == "on")
+    cycles = sc.render.engine == "CYCLES"
     if a.samples and sc.render.engine == "CYCLES":
         sc.cycles.samples = a.samples
     elif a.samples and hasattr(sc, "eevee"):
         sc.eevee.taa_render_samples = a.samples
 
+    sc.render.use_stamp_filename = False  # no local path in the PNG metadata
     neutral(sc)
     if a.target == "clay":
         clay(sc)
@@ -177,6 +197,8 @@ def main():
         sc.render.image_settings.color_mode = "RGB"
         ext = "png"
 
+    samples = sc.cycles.samples if cycles else sc.eevee.taa_render_samples
+    used_engine = sc.render.engine
     frames = {"start": a.frame if a.frame is not None else sc.frame_start}
     if a.pair:
         frames = {"start": sc.frame_start, "end": sc.frame_end}
@@ -188,6 +210,12 @@ def main():
         bpy.ops.render.render(write_still=True)
         files[role] = os.path.basename(path)
         print(f"plate {role} frame {f} -> {path}")
+
+    track = []
+    if a.track != "none" and sc.camera:
+        span = [frames["start"]] if a.track == "first" else range(sc.frame_start, sc.frame_end + 1)
+        track = guide.subject_track(sc, sc.camera, a.subject, w, h, span)
+        sc.frame_set(frames["start"])
 
     if a.mask:
         files["mask"] = render_mask(sc, a, frames["start"])
@@ -203,8 +231,14 @@ def main():
         "camera": cam.name if cam else None,
         "lens_mm": round(cam.data.lens, 3) if cam else None,
         "sensor_width_mm": cam.data.sensor_width if cam else None,
+        "frame_range": [sc.frame_start, sc.frame_end],
+        "fps": timing.fps_str(timing.from_blender(sc.render.fps, sc.render.fps_base)),
+        "engine": used_engine,
+        "samples": samples,
+        "denoise": a.denoise == "on" if cycles else None,
+        "subject_track": track,
         "move": json.loads(sc["bcf_move"]) if "bcf_move" in sc else None,  # from move.py
-        "blend": bpy.data.filepath,
+        "blend": os.path.basename(bpy.data.filepath),
         "blender": bpy.app.version_string,
     }
     with open(os.path.join(a.out, "still.json"), "w", encoding="utf-8") as fh:
@@ -212,7 +246,6 @@ def main():
     print("wrote still.json")
 
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clierr  # noqa: E402
 
 clierr.run(main, __file__)

@@ -1,9 +1,0 @@
-cff-version: 1.2.0
-title: Blender Cinema Forge
-message: If you use it in teaching or research, cite it like this.
-type: software
-authors:
-  - name: blender-cinema-forge contributors
-license: MIT
-version: 1.6.0
-date-released: 2026-11-29

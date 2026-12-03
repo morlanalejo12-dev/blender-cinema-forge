@@ -23,6 +23,11 @@ python3 .claude/skills/blender-cinema/scripts/doctor.py --install   # Windows: p
 No GPU Cycles can use (integrated Intel UHD, for example)? Cycles renders on the CPU, minutes per
 plate. `forge.py --engine eevee` renders a plate in seconds on any GPU, integrated included.
 
+Measured on 2026-11-30 (i7-12650H, Intel UHD, Blender 5.2.2; one 1080×1920 night-street plate,
+alternating runs): Cycles 64 samples 157–178 s, Eevee 16 samples 7 s. Capping bounces and raising the
+adaptive threshold made no measurable difference: Blender's defaults already use adaptive sampling
+and the denoiser. On a machine without a GPU for Cycles, Eevee is the speed-up.
+
 Check by hand:
 
 ```bash
@@ -39,8 +44,8 @@ Both listen on port 9876: keep **one** add-on active. Details and the capability
 ### ahujasid (default)
 
 ```bash
-uvx mcp-for-blender install-addon
-claude mcp add blender uvx mcp-for-blender
+uvx mcp-for-blender==2.3.4 install-addon
+claude mcp add blender uvx mcp-for-blender==2.3.4
 export BLENDER_MCP_SAFE_MODE=1
 ```
 

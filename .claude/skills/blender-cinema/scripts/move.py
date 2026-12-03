@@ -4,9 +4,12 @@
 python3 move.py --scene scene.blend --move dolly_in --seconds 5 --out moved.blend [--amount 0.25]
 
 Moves (names from presets/higgsfield_map.json): static, dolly_in, dolly_out, truck_left,
-truck_right, crane_up, crane_down, orbit, turntable, pan_left, pan_right, crash_zoom_in,
-rack_focus (camera holds; focus pulls from the background to the subject).
-Every frame is keyed (no handle surprises). Ease in and out by default; turntable is linear.
+truck_right, crane_up, crane_down, orbit, pan_left, pan_right, crash_zoom_in,
+rack_focus (camera holds; focus pulls from the background to the subject),
+camera_turntable (the camera goes 360 deg round a still subject) and subject_turntable (the
+subject turns 360 deg on its vertical axis, the camera is locked). The old name turntable still
+bakes what it always baked, the camera one, with a warning.
+Every frame is keyed (no handle surprises). Ease in and out by default; turntables are linear.
 Pan and orbit obey the judder rule in framing.py: eased peak speed (1.5x the average)
 <= HFOV/7 deg/s. With no --arc the arc is 90% of that limit; a larger --arc fails unless
 --allow-fast. The move is written to the scene as the custom property bcf_move, which
@@ -26,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import framing  # noqa: E402
+import timing  # noqa: E402
 
 try:
     import bpy
@@ -42,12 +46,16 @@ BAKEABLE = {
     "crane_up",
     "crane_down",
     "orbit",
-    "turntable",
+    "camera_turntable",
+    "subject_turntable",
     "pan_left",
     "pan_right",
     "crash_zoom_in",
     "rack_focus",
 }
+LEGACY = {"turntable": "camera_turntable"}  # what the old name always baked
+FULL_TURN = {"camera_turntable", "subject_turntable"}  # start and end frames are the same image
+SUBJECT_MOVES = {"subject_turntable"}
 ANGULAR = {"orbit", "pan_left", "pan_right"}  # judder rule applies
 DEFAULT_AMOUNT = {"dolly": 0.25, "truck": 0.2, "crane": 0.3, "zoom": 1.6, "rack": 3.0}
 RACK_FSTOP = 2.0  # shallow enough that the pull reads on a plate
@@ -96,11 +104,12 @@ def max_arc(seconds: float, sensor_w: float, lens: float, eased: bool = True) ->
 def pose(move, t, cam, target, lens, amount=None, arc=None):
     """Camera at normalised time t. Returns (location, aim point or None, lens).
     aim None keeps the start rotation (dolly, truck: the frame translates, it does not turn)."""
-    lin = move == "turntable"
+    move = LEGACY.get(move, move)
+    lin = move in FULL_TURN
     e = ease(t, "linear" if lin else "ease_in_out")
     d = math.dist(cam, target)
     fwd = _norm(_sub(target, cam))
-    if move in ("static", "rack_focus"):
+    if move in ("static", "rack_focus", "subject_turntable"):
         return cam, None, lens
     if move in ("dolly_in", "dolly_out"):
         k = (amount or DEFAULT_AMOUNT["dolly"]) * d * e * (1 if move == "dolly_in" else -1)
@@ -112,8 +121,8 @@ def pose(move, t, cam, target, lens, amount=None, arc=None):
     if move in ("crane_up", "crane_down"):
         k = (amount or DEFAULT_AMOUNT["crane"]) * d * e * (1 if move == "crane_up" else -1)
         return _add(cam, (0.0, 0.0, k)), target, lens
-    if move in ("orbit", "turntable"):
-        deg = 360.0 if move == "turntable" else arc
+    if move in ("orbit", "camera_turntable"):
+        deg = 360.0 if move == "camera_turntable" else arc
         return _add(target, _rot_z(_sub(cam, target), deg * e)), target, lens
     if move in ("pan_left", "pan_right"):
         deg = arc * e * (1 if move == "pan_left" else -1)
@@ -129,6 +138,11 @@ def focus(t, d, amount=None):
     return d * (k + (1 - k) * ease(t))
 
 
+def subject_turn(t):
+    """Degrees the subject has turned at t (subject_turntable)."""
+    return 360.0 * min(max(t, 0.0), 1.0)
+
+
 def plan(move, seconds, fps, sensor_w, lens, arc=None, allow_fast=False):
     """Validate a move. Returns (frames, arc, notes); raises SystemExit with a fix."""
     if move not in BAKEABLE:
@@ -138,7 +152,7 @@ def plan(move, seconds, fps, sensor_w, lens, arc=None, allow_fast=False):
         )
     if seconds <= 0:
         raise SystemExit("--seconds must be > 0")
-    frames = max(2, round(seconds * fps))
+    frames = max(2, timing.frames(seconds, fps))
     notes = []
     if move in ANGULAR:
         limit = max_arc(seconds, sensor_w, lens)
@@ -166,14 +180,39 @@ def subject_center(name):
     return tuple((min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in range(3))
 
 
+def turn_pivot(prefix, center):
+    """Empty on the vertical axis of the subject that carries every SUBJECT* root object."""
+    obs = [o for o in bpy.data.objects if o.name.startswith(prefix)]
+    if not obs:
+        sys.exit(f"subject_turntable needs an object named {prefix}*")
+    pivot = bpy.data.objects.new("TURN_PIVOT", None)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.location = center
+    bpy.context.view_layer.update()
+    for o in obs:
+        if o.parent in obs:
+            continue
+        world = o.matrix_world.copy()
+        o.parent = pivot
+        o.matrix_parent_inverse = pivot.matrix_world.inverted()
+        if not o.animation_data:
+            o.matrix_world = world
+    return pivot
+
+
 def inside_blender():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     a = parser().parse_args(argv)
+    if a.move in LEGACY:
+        print(f"[move] {a.move} is ambiguous: baking {LEGACY[a.move]}, as it always did")
+        a.move = LEGACY[a.move]
     sc = bpy.context.scene
     cam = sc.camera
     if cam is None:
         sys.exit("the scene has no active camera: add one or run build_scene.py first")
-    fps = sc.render.fps / sc.render.fps_base
+    fps = timing.from_blender(sc.render.fps, sc.render.fps_base)
+    if a.frames:
+        a.seconds = timing.seconds(timing.whole(a.frames, "--frames"), fps)
     lens0 = cam.data.lens
     r = sc.render
     hsensor = framing.horizontal_sensor(cam.data.sensor_width, r.resolution_x, r.resolution_y)
@@ -199,9 +238,13 @@ def inside_blender():
         d_subject = math.dist(c0, target)
     cam.rotation_mode = "QUATERNION"
     sc.frame_start, sc.frame_end = 1, frames
+    pivot = turn_pivot(a.subject, target) if a.move in SUBJECT_MOVES else None
     for f in range(1, frames + 1):
         t = (f - 1) / (frames - 1)
         loc, aim, lens = pose(a.move, t, c0, target, lens0, a.amount, arc)
+        if pivot is not None:
+            pivot.rotation_euler.z = math.radians(subject_turn(t))
+            pivot.keyframe_insert("rotation_euler", index=2, frame=f)
         cam.location = loc
         if aim is None:
             cam.rotation_quaternion = rot0
@@ -214,13 +257,22 @@ def inside_blender():
         if rack:
             cam.data.dof.focus_distance = focus(t, d_subject, a.amount)
             cam.data.dof.keyframe_insert("focus_distance", frame=f)
-    meta = {"move": a.move, "seconds": a.seconds, "fps": fps, "frames": [1, frames], "arc_deg": arc}
+    meta = {
+        "move": a.move,
+        "seconds": timing.seconds(frames, fps),
+        "fps": timing.fps_str(fps),
+        "frames": [1, frames],
+        "arc_deg": arc,
+        "moves_subject": a.move in SUBJECT_MOVES,
+    }
     sc["bcf_move"] = json.dumps(meta)
     for n in notes:
         print(f"[move] {n}")
     out = os.path.abspath(a.out)
-    bpy.ops.wm.save_as_mainfile(filepath=out)
-    print(f"baked {a.move}: frames 1-{frames} at {fps:g} fps -> {out}")
+    tmp = out + ".part.blend"  # the earlier file survives a failed save
+    bpy.ops.wm.save_as_mainfile(filepath=tmp)
+    os.replace(tmp, out)
+    print(f"baked {a.move}: frames 1-{frames} at {timing.fps_str(fps)} fps -> {out}")
 
 
 # ---------------------------------------------------------------- launcher
@@ -231,6 +283,7 @@ def parser():
     ap.add_argument("--scene", help="required outside Blender")
     ap.add_argument("--move", required=True)
     ap.add_argument("--seconds", type=float, default=5.0)
+    ap.add_argument("--frames", type=int, help="exact length; wins over --seconds")
     ap.add_argument("--out", required=True, help="new .blend; the source is never overwritten")
     ap.add_argument(
         "--amount",
@@ -252,9 +305,13 @@ def launch():
     import blenderbin
 
     exe = blenderbin.require()
-    argv = [x for x in sys.argv[1:]]
-    i = argv.index("--scene")
-    del argv[i : i + 2]
+    argv = ["--move", a.move, "--seconds", repr(a.seconds), "--out", os.path.abspath(a.out)]
+    for flag in ("amount", "arc", "subject", "frames"):
+        if getattr(a, flag) is not None:
+            argv.append(f"--{flag}={getattr(a, flag)}")
+    if a.allow_fast:
+        argv.append("--allow-fast")
+    before = os.stat(a.out).st_mtime_ns if os.path.exists(a.out) else None
     cmd = [exe, "-b", a.scene, "--python-exit-code", "1", "-P", __file__, "--", *argv]
     p = subprocess.run(cmd, capture_output=True, text=True)
     for line in p.stdout.splitlines():
@@ -263,7 +320,7 @@ def launch():
     for line in p.stderr.splitlines():  # sys.exit messages and clierr hints
         if line.strip():
             print(line)
-    if p.returncode or not os.path.exists(a.out):
+    if p.returncode or not os.path.exists(a.out) or os.stat(a.out).st_mtime_ns == before:
         sys.exit(f"move failed for {a.move}; see the lines above")
 
 

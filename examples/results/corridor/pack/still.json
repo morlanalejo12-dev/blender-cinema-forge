@@ -1,0 +1,22 @@
+{
+  "shot": "pack",
+  "target": "plate",
+  "aspect": "16:9",
+  "resolution": [
+    1280,
+    720
+  ],
+  "frames": {
+    "start": 1
+  },
+  "files": {
+    "start": "start_0001.png",
+    "mask": "mask_0001.png"
+  },
+  "camera": "CAM_hero",
+  "lens_mm": 24.0,
+  "sensor_width_mm": 36.0,
+  "move": null,
+  "blend": "scene.blend",
+  "blender": "5.2.2 LTS"
+}

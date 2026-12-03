@@ -15,7 +15,6 @@ assets/*.hdr
 *.mp4
 *.webm
 .DS_Store
-launch.log
 graphify-out/
 
 # showcase videos are part of the repo

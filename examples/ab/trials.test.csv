@@ -1,0 +1,7 @@
+brief,arm,attempt,model,version,seconds,resolution,status,approved,cost_usd,prep_min,review_min,clip,data
+bottle,native,1,demo-model,1,5,1080p,ok,no,1.00,5,3,,test
+bottle,native,2,demo-model,1,5,1080p,failed,,1.00,0,1,,test
+bottle,native,3,demo-model,1,5,1080p,ok,yes,1.00,2,3,,test
+bottle,forge,1,demo-model,1,5,1080p,ok,yes,1.00,15,2,,test
+corridor,native,1,demo-model,1,5,1080p,ok,no,1.00,5,3,,test
+corridor,forge,1,demo-model,1,5,1080p,ok,no,1.00,15,2,,test

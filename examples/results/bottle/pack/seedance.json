@@ -1,0 +1,16 @@
+{
+  "_endpoint": "bytedance/seedance-2.5/reference-to-video",
+  "_source": "https://docs.higgsfield.ai/docs/models/seedance-2-5/reference-to-video",
+  "_verified_at": "2026-11-30",
+  "_note": "replace the URLs with public links to guide.mp4 and to the photoreal first frame",
+  "video_urls": [
+    "<public URL of guide.mp4>"
+  ],
+  "image_urls": [
+    "<public URL of the photoreal start frame>"
+  ],
+  "duration": 5,
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "generate_audio": false
+}

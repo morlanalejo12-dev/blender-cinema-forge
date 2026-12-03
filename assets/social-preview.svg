@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="path" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFB020"/>
+      <stop offset="0.55" stop-color="#FF6A1A"/>
+      <stop offset="1" stop-color="#E8336B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD27A" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FF6A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg" cx="0.75" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#1D1418"/>
+      <stop offset="1" stop-color="#0B0C10"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <!-- a long camera path across the card, keyframes on it -->
+  <path d="M-20 560 C 260 560, 380 360, 640 380 S 1000 230, 1180 150" fill="none" stroke="url(#path)"
+        stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+  <g transform="translate(110 170) scale(1.15)">
+    <rect width="256" height="256" rx="56" fill="#101218" stroke="#23262F" stroke-width="2"/>
+    <rect x="34" y="50" width="188" height="156" rx="18" fill="none" stroke="#2A2F3A" stroke-width="6"/>
+    <g fill="#2A2F3A">
+      <rect x="52" y="60" width="16" height="10" rx="3"/><rect x="84" y="60" width="16" height="10" rx="3"/>
+      <rect x="116" y="60" width="16" height="10" rx="3"/><rect x="148" y="60" width="16" height="10" rx="3"/>
+      <rect x="180" y="60" width="16" height="10" rx="3"/>
+      <rect x="52" y="186" width="16" height="10" rx="3"/><rect x="84" y="186" width="16" height="10" rx="3"/>
+      <rect x="116" y="186" width="16" height="10" rx="3"/><rect x="148" y="186" width="16" height="10" rx="3"/>
+      <rect x="180" y="186" width="16" height="10" rx="3"/>
+    </g>
+    <path d="M58 166 C 92 166, 96 112, 130 116 S 168 92, 182 84" fill="none" stroke="url(#path)"
+          stroke-width="9" stroke-linecap="round"/>
+    <g fill="#101218" stroke-width="5">
+      <circle cx="58" cy="166" r="8" stroke="#FFB020"/>
+      <circle cx="130" cy="116" r="8" stroke="#FF6A1A"/>
+    </g>
+    <circle cx="184" cy="82" r="30" fill="url(#glow)"/>
+    <path d="M184 60 L190 76 L206 82 L190 88 L184 104 L178 88 L162 82 L178 76 Z" fill="#FFF1D6"/>
+  </g>
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="470" y="290" font-size="96" font-weight="800">
+      <tspan fill="#FF6A1A">cinema</tspan><tspan fill="#8A93A6" font-weight="300">·</tspan><tspan fill="#FFB020">forge</tspan>
+    </text>
+    <text x="474" y="350" font-size="32" font-weight="500" fill="#C9CFDB">Blender blockout → photoreal AI video</text>
+    <text x="474" y="400" font-size="24" font-weight="400" fill="#8A93A6">A Claude Code skill · camera, staging and timing in Blender,</text>
+    <text x="474" y="432" font-size="24" font-weight="400" fill="#8A93A6">the look from Seedance · checked before you spend a credit</text>
+  </g>
+</svg>

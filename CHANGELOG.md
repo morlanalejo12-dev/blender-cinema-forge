@@ -1,8 +1,27 @@
 # Changelog
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
+Release notes, newest first. Versions follow semver.
 
-## [Unreleased]
+## Unreleased
+
+A pack used to stop at the upload, and nothing showed that it beat a plain image. `submit.py`
+now turns a pack into the exact request for its model; the Seedance 2.5 call on the Higgsfield
+API is the only documented one, so it is the only one that can be sent with `--api`.
+`collect.py` brings the clip back and builds a row of `examples/results/`, where three A/B
+packs (product, landscape, interior) wait for their generations.
+
+The Higgsfield preset names are copied by hand from a public page. `verify_presets.py` checks
+them against that page; CI runs it weekly, and forge warns when the map is over 60 days old.
+
+The CLI is the documented path (`docs/CLI.md`, `forge.py --help`), and the skill is one of two
+ways to run it. `references/faces.md` says how to get a face that holds; a metaball head was
+tried for `portrait_stage` and dropped because it read as a caricature.
+
+`camrig.bake()` now keys every frame. With the old default of every second frame, the frames in
+between were Bezier guesses, and a camera riding a helicopter at 50 m/s drifted into its cabin.
+`camrig.path()` and `blockkit.drive()` key the subject and anchor the camera from the same
+function, so both agree on every frame. FLOODLINE, a 30 s, ten-shot 21:9 trailer built with them,
+joins the examples.
 
 ### Added
 
@@ -11,122 +30,99 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
   of the generations used.
 - README "Made with the skill" grid and Showcase table; new social card from a before/after frame.
 
+- `compare.py`: compares a final video with the approved shot (rate, length, aspect, cuts, subject
+  position) and says pass, deviates or indeterminate; `demo_compare.py` is a local demo.
+- `shot.json` and `sequence.json` (`manifest.py`), `guide_check.py`, and `ab.py` with its protocol.
+- `forge.py`: `--frames`, `--fps`, `--lens`, `--samples`, `--subject-motion`, `--denoise`, `--override`.
+- `subject_turntable` and `camera_turntable`.
+- `tests/test_blender_control.py`, run with `BCF_BLENDER_TESTS=1`.
+
+### Changed
+
+- `turntable` is refused by `forge.py` and `pack_shot.py` as ambiguous; `move.py` still bakes it.
+- An unsupported `--carry` fails before rendering.
+- Pinned versions: blender MCP server, ruff and pytest in CI.
+
+### Fixed
+
+- Per-shot options of a shot list (carry, keep, target, lens, samples, engine, fps) reach the files.
+- Reruns in the same folder no longer mix files of two profiles or lose files the operator edited.
+- Fractional frame rates survive scene, guide, encode and QC.
+- `--denoise off` renders Cycles plates on a Blender built without OpenImageDenoise.
+- `fetch_asset.py` checks size and md5 and only talks to the official hosts.
+
 ### Removed
 
 - `gallery/` and the old renders in `docs/media/` (`demo.gif`, `forge.jpg`, `hero.png`), replaced by
   the showcase.
 
-## [1.6.0] - 2026-11-29
+## 1.7.0, 2026-11-30
 
-### Added
+This release adds a second route for shots with characters: a Blender blockout carries camera,
+staging and timing, and Seedance 2.5 paints the look. `camrig.py` keys the camera on beats
+anchored to moving subjects, easing relative to them so it never lags. `camcheck.py` reads the
+camera frame by frame for collisions, whip turns, roll and framing, cut by cut. `previz.py`
+renders the blockout with a contact sheet and stops on a black frame. `kit.py` writes the
+script, the reference-sheet prompts and the Seedance prompt from one `project.json`. Three
+example blockouts ship in `examples/blockouts/`.
 
-- `forge.py --shots shotlist.json`: one pack per shot (`--out/<id>`), each shot's move, length, aspect,
-  subject, model and file from the shot list; a failed shot is reported and the rest still run.
-- Blender is found without PATH: `$BLENDER`, PATH, then the usual install folders, newest first
-  (`scripts/blenderbin.py`); every launcher and `doctor.py` use it.
-- `move.py rack_focus`: the camera holds, the focus pulls from 3x the subject distance to the subject.
-- `preview.jpg` adds the middle frame of the guide and depth clips.
-- `doctor.py` prints the official install command for every missing tool and `--install` offers to
-  install each one (winget, Homebrew, apt/snap, astral.sh); it also probes the GPUs Cycles can use.
-  `uv` is now a warning, not a blocker: only the live MCP backend needs it.
-- `--engine eevee` on `still.py` and `forge.py`: a plate in seconds on any GPU, integrated included.
-  Cycles plates use adaptive sampling, the denoiser and capped bounces; masks render with 16 samples
-  and no bounces (only alpha matters).
+`forge.py --scene` forges your own `.blend`, or a copy of the scene open in Blender through the
+MCP. Reference packs write `seedance.json` with fields read on docs.higgsfield.ai.
 
-### Fixed
+The selfcheck now runs on Windows, and CI has a Windows job. Workbench and Eevee need OpenGL,
+which Windows runners lack, so `BCF_NO_GPU=1` switches those renders to Cycles. Blender
+downloads in CI are cached and fall back to official mirrors on a 403, with the checksum checked
+every run.
 
-- Vertical frames (9:16, 4:5): the framing solver and the judder limit assumed a 36 mm wide sensor;
-  with Blender's AUTO fit the 36 mm spans the height, so the camera ended up inside the subject.
+Measured render times went into INSTALL.md. The Cycles settings from 1.6.0 gave no measurable
+speed-up on a laptop CPU (157 to 178 s per 1080×1920 plate either way); Eevee took 7 s.
 
-## [1.5.0] - 2026-11-29
+## 1.6.0, 2026-11-29
 
-### Added
+`forge.py --shots` writes one pack per shot from a shot list, and a failed shot no longer stops
+the rest. Blender no longer has to be on PATH: `blenderbin.py` looks in `$BLENDER` and the usual
+install folders. `rack_focus` joins the baked moves, `--engine eevee` renders a plate in seconds
+on any GPU, and `doctor.py --install` offers the official install command for each missing tool.
 
-- `scripts/forge.py`: one command from an idea or a model file to a checked pack (intake, scene, move,
-  plates, guide, pack); stops at the first failing step with its message.
-- `build_scene.py --subject-file`: your model (`.glb .gltf .obj .fbx .stl .ply .usd*`) replaces the
-  placeholder subject, joined, scaled, placed and framed; the framing solver now also fits the width.
-- `scripts/move.py`: twelve baked camera moves, every frame keyed, eased, with the HFOV/7 judder limit;
-  the move travels to `still.json` and `pack_shot.py`.
-- `scripts/guide.py`: grey guide clip, depth clip, mask clip and per-frame `camera.json` (Blender and
-  OpenCV conventions, pixel intrinsics) for reference-to-video and camera-conditioned models.
-- `pack_shot.py --model higgsfield|kling|generic|reference`; `presets/models.json` with documented Kling
-  fields only, each with its source and date. `--move` defaults to the baked move.
-- `references/video-models.md`; tests for the move math, camera conventions, packs and routing;
-  selfcheck runs forge for all four packs with an imported model.
+Vertical frames were wrong: the framing solver assumed a 36 mm wide sensor, but with Blender's
+AUTO fit the 36 mm spans the height, which put the camera inside the subject.
 
-### Fixed
+## 1.5.0, 2026-11-29
 
-- `mcp-for-blender` is GPL-3.0-or-later from 2.4.0 (MIT up to 2.3.4); README and `mcp-backends.md` said MIT.
+One command, `forge.py`, goes from an idea or a model file to a checked pack, and stops at the
+first failing step. Your own model replaces the placeholder subject. Twelve camera moves are
+baked on every frame under the HFOV/7 judder limit, and `guide.py` renders a grey guide clip
+with depth, mask and per-frame camera data for reference-to-video models. Packs exist for
+Higgsfield, Kling, generic image-to-video and reference models, with Kling fields taken only
+from public docs.
 
-## [1.4.0] - 2026-11-29
+The licence of `mcp-for-blender` was listed as MIT; it is GPL-3.0-or-later from 2.4.0.
 
-### Added
+## 1.4.0, 2026-11-29
 
-- `scripts/intake.py` and `references/intake.md`: a six-question interview with defaults that writes
-  `brief.json`, validated against `assets/brief.schema.json`; `--from-flags` for automation.
-- `scripts/build_scene.py` and `scripts/budget.py`: five archetypes (`product_void`, `portrait_stage`,
-  `interior_corridor`, `landscape_layer`, `abstract_loop`), simple by default, with hard object,
-  material and light budgets, flat albedo and ≥ 0.25 value contrast between depth layers.
-- `still.py --mask`: the subject (`SUBJECT*`) white on black; `pack_shot.py` ships it.
-- Tests for intake, budgets and palettes; selfcheck builds all five archetypes, renders a plate and a
-  mask for each and lints them.
+An intake interview writes `brief.json`, and five scene archetypes build minimal sets with hard
+budgets and at least 0.25 of value contrast between depth layers, so a model can separate them.
+`still.py --mask` ships the subject mask. The repository moved to English.
 
-### Changed
+## 1.2.1, 2026-11-28
 
-- The repository is in en-US. File names, commands and format terms are unchanged.
-- README rewritten around readability for video models.
-- `SKILL.md`: Phase 1 is the intake, Phase 3 the simple scene, Phase 12 the pack with a mask.
+`plate_lint.py` measured levels on the whole frame, so an intentional black background failed.
+It now measures levels on the central 70% and clipping on the whole frame, with profiles for
+plates, clay and packshots. The Higgsfield preset map holds 16 names verified on the public
+page, with source and date.
 
-## [1.2.1] - 2026-11-28
+## 1.2.0, 2026-11-28
 
-### Fixed
+The default deliverable became a plate for image-to-video instead of a finished film:
+`still.py` renders keyframe plates, `plate_lint.py` checks them and `pack_shot.py` writes the
+upload pack.
 
-- `plate_lint.py` measures levels on the central 70% × 70% and clipping on the whole frame; profiles
-  `plate`, `clay` and `packshot`. An intentional black background no longer gives a false negative.
-- `product_turntable`: floor, plinth and back light raised so the plate passes `packshot`.
+## 1.1.0, 2026-11-28
 
-### Changed
+Camera craft and a framing solver with exact tests, and support for the official Blender Lab
+MCP next to ahujasid's.
 
-- `presets/higgsfield_map.json`: 16 names verified on higgsfield.ai/camera-controls with source,
-  library and date; `POV` becomes `Object POV`; `parallax_slide` is `prompt_only`; never-two-moves rule.
-- `pack_shot.py --profile`. Gallery with clay plate, neutral plate and graded result.
+## 1.0.2, 2026-11-27
 
-## [1.2.0] - 2026-11-28
-
-### Added
-
-- `scripts/still.py`: keyframe plates `plate`, `clay` and `control`, video aspects, start/end pair, `still.json`.
-- `scripts/plate_lint.py`: plate QC with ffmpeg (aspect, long edge, levels, contrast, margin).
-- `scripts/pack_shot.py`: image-to-video pack with prompt, preset, negative and README.
-- `presets/higgsfield_map.json` and `references/higgsfield.md`.
-- Selfcheck: a clay 16:9 plate, plate_lint and pack_shot.
-
-### Changed
-
-- The default deliverable is a plate, not a film.
-
-## [1.1.0] - 2026-11-28
-
-### Added
-
-- `references/camera-moves.md` and `references/forced-perspective.md` with craft rules and the math.
-- `scripts/framing.py`: framing solver, FOV and dolly zoom, with exact tests.
-- Documented support for the official Blender Lab MCP next to ahujasid's.
-- `apply_preset.py --subject/--fill` uses the solver; `doctor.py` reports `BLENDER_MCP_BACKEND`.
-
-### Changed
-
-- README: an honest limits section and a link to COMPAT.
-
-## [1.0.2] - 2026-11-27
-
-### Fixed
-
-- Correct EXR layer (`ViewLayer.Combined`) and a colour chain with declared input.
-- Contact sheet `pix_fmt`; `validate_scene.py` rewritten.
-
-### Added
-
-- DPX 10-bit master with AgX baked.
-- `plan.py`, presets, templates, cookbook, tutorial, selfcheck of every colour path.
+The EXR layer name and the colour chain were wrong; both were fixed, and a DPX 10-bit master
+with AgX baked was added.
