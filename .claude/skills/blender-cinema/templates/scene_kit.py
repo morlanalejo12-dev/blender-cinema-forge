@@ -8,10 +8,16 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import sys
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts")
+)
+import timing  # noqa: E402
 
 
 def args(extra=None):
@@ -21,6 +27,7 @@ def args(extra=None):
     ap.add_argument("--res", default="1920x1080")
     ap.add_argument("--samples", type=int, default=128)
     ap.add_argument("--frames", type=int, default=96)
+    ap.add_argument("--fps", default="24")
     for flag, kw in (extra or {}).items():
         ap.add_argument(flag, **kw)
     return ap.parse_args(argv)
@@ -44,7 +51,7 @@ def setup(a):
     w, h = (int(v) for v in a.res.lower().split("x"))
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = 100
-    sc.render.fps = 24
+    sc.render.fps, sc.render.fps_base = timing.blender_rate(a.fps)
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
     sc.render.use_persistent_data = True
