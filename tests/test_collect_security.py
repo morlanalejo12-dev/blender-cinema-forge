@@ -11,6 +11,7 @@ sys.path.insert(
     0, str(pathlib.Path(__file__).resolve().parents[1] / ".claude/skills/blender-cinema/scripts")
 )
 import collect  # noqa: E402
+import submit  # noqa: E402
 
 STATUS = "/requests/r1/status"
 
@@ -24,6 +25,8 @@ class Server:
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
+                # an unread body makes Windows reset the connection
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 outer.seen.append((self.path, self.headers.get("Authorization")))
                 code, headers, body = outer.routes.get(self.path, (404, {}, b""))
                 self.send_response(code)
@@ -34,6 +37,8 @@ class Server:
                     self.wfile.write(body)
                 except ConnectionError:
                     pass  # the client gave up on purpose
+
+            do_POST = do_GET
 
             def log_message(self, *args):
                 pass
@@ -181,3 +186,38 @@ def test_job_json_does_not_keep_the_answer(api, job):
     fetch(job)
     saved = json.loads(job.read_text())
     assert saved == {"request_id": "r1", "status_url": api.url + STATUS, "status": "completed"}
+
+
+BODY = {"prompt": "p", "video_urls": ["https://x/v"], "image_urls": ["https://x/i"]}
+
+
+def test_submit_saves_only_the_fields_collect_needs(api, tmp_path, monkeypatch):
+    monkeypatch.setattr(submit, "API", api.url + "/model")
+    answer = {"request_id": "r1", "status_url": "https://evil/x", "token": "private"}
+    api.routes["/model"] = (200, {}, json.dumps(answer).encode())
+    submit.send(str(tmp_path), BODY)
+    saved = json.loads((tmp_path / "job.json").read_text())
+    assert saved.pop("idempotency_key")
+    assert saved == {"request_id": "r1", "endpoint": api.url + "/model"}
+    assert api.seen == [("/model", "Key id:secret")]
+
+
+@pytest.mark.parametrize("code", [301, 302, 303])
+@pytest.mark.parametrize("same_host", [True, False])
+def test_submit_follows_no_redirect(api, other, tmp_path, monkeypatch, code, same_host):
+    monkeypatch.setattr(submit, "API", api.url + "/model")
+    target = (api if same_host else other).url + "/steal"
+    api.routes["/model"] = (code, {"Location": target}, b"")
+    with pytest.raises(SystemExit, match="redirect"):
+        submit.send(str(tmp_path), BODY)
+    assert other.seen == [] and len(api.seen) == 1
+    assert os.listdir(tmp_path) == []
+
+
+@pytest.mark.parametrize("answer", [{}, {"request_id": "../x"}, []])
+def test_submit_reports_an_answer_without_a_valid_request_id(api, tmp_path, monkeypatch, answer):
+    monkeypatch.setattr(submit, "API", api.url + "/model")
+    api.routes["/model"] = (200, {}, json.dumps(answer).encode())
+    with pytest.raises(SystemExit, match="request_id.*idempotency"):
+        submit.send(str(tmp_path), BODY)
+    assert os.listdir(tmp_path) == []

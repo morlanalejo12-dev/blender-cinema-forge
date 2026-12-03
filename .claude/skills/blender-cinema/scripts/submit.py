@@ -9,8 +9,8 @@ Only requests that are publicly documented are written as calls:
   reference   Seedance 2.5 reference-to-video on the Higgsfield API (docs.higgsfield.ai,
               read 2026-11-30). --api needs HF_API_KEY_ID and HF_API_KEY_SECRET in the
               environment and public URLs for guide.mp4 and the photoreal first frame: the
-              docs show no upload endpoint, so host the files yourself. The response
-              (request_id, status_url) goes to job.json; collect.py fetches the video.
+              docs show no upload endpoint, so host the files yourself. The
+              request_id goes to job.json; collect.py fetches the video.
   higgsfield  Camera Controls presets are picked in the web app: steps, no call.
   kling       the fields of kling.json; no official endpoint was verified, so no curl.
   generic     upload steps.
@@ -19,14 +19,15 @@ Only requests that are publicly documented are written as calls:
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import sys
-import urllib.request
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import collect  # noqa: E402
 import pack_shot  # noqa: E402
 
 API = "https://api.higgsfield.ai/bytedance/seedance-2.5/reference-to-video"
@@ -148,22 +149,27 @@ def send(pack, body):
     if any(u.startswith("<") for u in body["video_urls"] + body["image_urls"]):
         sys.exit("--api needs --video-url and --image-url: public URLs of guide.mp4 and the frame")
     idem = str(uuid.uuid4())
-    req = urllib.request.Request(
+    answer = io.BytesIO()
+    collect.get(
         API,
-        data=json.dumps(body).encode(),
-        method="POST",
-        headers={
+        answer,
+        collect.MAX_STATUS,
+        {
             "Authorization": f"Key {key_id}:{secret}",
             "Content-Type": "application/json",
             "Idempotency-Key": idem,
         },
+        json.dumps(body).encode(),
     )
-    with urllib.request.urlopen(req, timeout=60) as r:
-        job = json.load(r)
-    job["idempotency_key"] = idem
-    job["endpoint"] = API
-    with open(os.path.join(pack, "job.json"), "w", encoding="utf-8") as f:
-        json.dump(job, f, indent=2)
+    try:
+        request_id = json.loads(answer.getvalue())["request_id"]
+    except (ValueError, KeyError, TypeError):
+        request_id = None
+    if not collect.valid_id(request_id):
+        sys.exit(f"the answer has no valid request_id; it may be queued: idempotency key {idem}")
+    job = {"request_id": request_id, "idempotency_key": idem, "endpoint": API}
+    with collect.atomic(os.path.join(pack, "job.json")) as f:
+        f.write(json.dumps(job, indent=2).encode())
     return job
 
 
