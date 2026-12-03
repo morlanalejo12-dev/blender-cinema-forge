@@ -45,7 +45,7 @@ model. `--profile plate|clay|packshot` picks the lint profile, `--force` writes 
 
 For reference packs only: `--print-curl` prints the Seedance 2.5 call, and `--api` sends it with
 `HF_API_KEY_ID` and `HF_API_KEY_SECRET` from the environment. Both need `--video-url` and
-`--image-url`, public URLs of `guide.mp4` and the photoreal first frame. The response goes to
+`--image-url`, public URLs of `guide.mp4` and the photoreal first frame. The request id goes to
 `PACK/job.json`.
 
 `collect.py FOLDER` works on a results folder (`pack/`, `notes.md`, clips). `--job pack/job.json

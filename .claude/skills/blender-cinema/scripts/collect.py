@@ -77,18 +77,25 @@ def origin(url):
 
 
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
-    """urllib forwards Authorization on redirects, so leaving the host is refused."""
+    """urllib forwards Authorization on redirects, so leaving the host is refused.
+
+    A POST follows none: urllib would turn it into a GET.
+    """
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.data is not None:
+            sys.exit("refused a redirect of the request: nothing saved")
         if origin(newurl) != origin(req.full_url):
             sys.exit(f"refused a redirect to another host: {origin(newurl)[1]}")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def get(url, out, limit, headers=None):
-    """Copy the body of url to the file object out, up to limit bytes."""
+def get(url, out, limit, headers=None, data=None):
+    """Copy the body of url to the file object out, up to limit bytes. data makes it a POST."""
     opener = urllib.request.build_opener(SameHostRedirect)
-    with opener.open(urllib.request.Request(url, headers=headers or {}), timeout=60) as r:
+    with opener.open(
+        urllib.request.Request(url, headers=headers or {}, data=data), timeout=60
+    ) as r:
         size, declared = 0, r.headers.get("Content-Length")
         while chunk := r.read(64 * 1024):
             size += len(chunk)
@@ -112,6 +119,10 @@ def atomic(path):
             os.remove(tmp)
 
 
+def valid_id(request_id):
+    return isinstance(request_id, str) and re.fullmatch(r"[A-Za-z0-9_-]+", request_id)
+
+
 def fetch_job(job_path, dest, wait):
     with open(job_path, encoding="utf-8") as f:
         job = json.load(f)
@@ -119,7 +130,7 @@ def fetch_job(job_path, dest, wait):
     if origin(job.get("endpoint", API)) != origin(API):
         sys.exit(f"{job_path} is from another provider: only {API} is supported")
     request_id = job.get("request_id")
-    if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", request_id):
+    if not valid_id(request_id):
         sys.exit(f"{job_path} has no valid request_id")
     key_id, secret = os.environ.get("HF_API_KEY_ID"), os.environ.get("HF_API_KEY_SECRET")
     if not (key_id and secret):
