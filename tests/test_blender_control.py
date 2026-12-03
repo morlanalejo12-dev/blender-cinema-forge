@@ -113,6 +113,8 @@ def make_guide(tmp, blend, aspect, long_edge=480):
             "--track", "all")  # fmt: skip
     blender(blend, "--python-exit-code", "1", "-P", SCRIPTS / "guide.py", "--", "--out", out,
             "--aspect", aspect, "--long-edge", long_edge, "--depth", "--mask")  # fmt: skip
+    for png in out.glob("*.png"):  # Blender stamps the .blend path, user name included
+        assert b"tEXtFile" not in png.read_bytes(), png.name
     still = json.loads((out / "still.json").read_text())
     n = still["frame_range"][1] - still["frame_range"][0] + 1
     manifest.write_json(

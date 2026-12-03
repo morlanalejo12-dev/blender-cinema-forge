@@ -17,6 +17,6 @@
   "lens_mm": 24.0,
   "sensor_width_mm": 36.0,
   "move": null,
-  "blend": "C:\\Users\\Alejo Trabajo\\Desktop\\RECURSOS TRAILER-20261119T214830Z-1-001\\blender-cinema-forge\\examples\\results\\corridor\\pack\\scene.blend",
+  "blend": "scene.blend",
   "blender": "5.2.2 LTS"
 }
