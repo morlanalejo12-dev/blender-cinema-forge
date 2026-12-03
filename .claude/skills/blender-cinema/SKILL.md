@@ -44,7 +44,10 @@ python3 scripts/forge.py --scene live.blend --subject-prefix Vase --subject "a v
 `--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what
 moves the camera (one thing only). Which to choose, and what each pack holds:
 `references/video-models.md`. If a step fails, forge stops and prints that step's message: fix it there
-and rerun. Use the phases when the user wants control over a step or a film.
+and rerun. A shot's own values win over the project's, then the command
+line, then defaults; `--override name` makes the command line win. When the user brings back a final video,
+run `compare.py` and report its verdict as printed, indeterminate included.
+Use the phases when the user wants control over a step or a film.
 
 **Live Blender (MCP).** When the user built or opened the scene in their running Blender, do not
 rebuild it: save a copy through the MCP and forge that copy. The user's own file stays untouched.

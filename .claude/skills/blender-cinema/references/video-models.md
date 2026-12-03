@@ -32,6 +32,32 @@ back to `preset`; a `reference` pack refuses them, because there is no clip with
   the start plate as the image and `guide.mp4` as the reference video. The prompt never describes the
   camera; it says to follow the clip and to take look from the image.
 
+A carry a model does not take (`--model kling --carry guide`) fails before anything is rendered.
+`higgsfield`, `kling` and `generic` take `preset` or `pair`; `reference` takes `guide`.
+
+`turntable` alone is ambiguous, so `forge.py` and `pack_shot.py` ask for `camera_turntable` or
+`subject_turntable`. `move.py` still bakes the old camera path for it, with a warning, and old packs read
+as `camera_turntable`.
+
+## Precedence, time and reruns
+
+- Shot, then project, then command line, then default. `--override NAME` puts the command line first.
+- `fps` is exact (`24000/1001`); `duration_frames` is the length. Limits: 1-30 s per shot, 10 s per
+  edited shot, 600 s per sequence.
+- A pack is built in a temporary folder and published when complete, so a failure keeps the previous
+  pack. Files you edited are kept as `*.operator.*`. Two runs on one folder: the second is refused.
+
+## Approved shot and final video
+
+`shot.json` (`bcf.shot/1`) is the approved shot: timing, files with hashes, framing track. A batch adds
+`sequence.json` with the cut frames. `manifest.py PACK --verify` checks the files.
+`guide_check.py PACK` checks the guide, depth and mask clips against the camera data.
+
+`compare.py --plan PACK --video final.mp4 --out report` measures rate, length, aspect, cuts and the
+subject's place in the frame. Exit 0 match, 3 deviates, 4 indeterminate. If the final looks unlike the grey
+guide, the subject cannot be found by itself: pass `--annotations` with a person's marks. Screen
+displacement does not prove which 3D path the camera took.
+
 ### Blender motion, AI look (the "animate in Blender, make it real" route)
 
 The baked move is the motion; the video model only adds the look. Two steps:
@@ -53,7 +79,7 @@ docs.higgsfield.ai "Seedance 2.5 — Reference to video" and "Genjutsu — Resty
 
 ## Baked moves (`move.py`)
 
-Every frame is keyed. Ease in and out (smoothstep, peak speed 1.5× the average); turntable is linear.
+Every frame is keyed. Ease in and out (smoothstep, peak speed 1.5× the average); the two turntables are linear.
 
 | Move | Default | Keeps |
 | --- | --- | --- |
@@ -61,7 +87,8 @@ Every frame is keyed. Ease in and out (smoothstep, peak speed 1.5× the average)
 | `truck_left` / `truck_right` | 20% of the distance, sideways | rotation |
 | `crane_up` / `crane_down` | 30% of the distance, vertical | aim at the subject |
 | `orbit` | 90% of the judder limit | distance, aim |
-| `turntable` | 360°, linear | distance, aim |
+| `camera_turntable` | camera goes round 360°, linear | subject still, distance, aim |
+| `subject_turntable` | subject turns 360° on its vertical axis, linear | camera locked, background still |
 | `pan_left` / `pan_right` | 90% of the judder limit | position |
 | `crash_zoom_in` | focal length × 1.6 | position, rotation |
 | `rack_focus` | focus from 3× the subject distance to the subject, f/2 or wider | position, rotation, lens |

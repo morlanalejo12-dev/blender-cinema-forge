@@ -123,6 +123,13 @@ for m in higgsfield kling generic reference; do
   echo "  $m: $(grep -o 'carried by [a-z/ _]*' "$TMP/forge.log" | tail -1)"
 done
 not_black "$TMP/forge/reference/guide.mp4"
+python3 "$SK/scripts/guide_check.py" "$TMP/forge/reference" || { echo "FAIL: guide_check"; exit 1; }
+python3 "$SK/scripts/manifest.py" "$TMP/forge/reference" --verify || { echo "FAIL: manifest"; exit 1; }
+
+echo "== compare: demo"
+python3 "$SK/scripts/demo_compare.py" --out "$TMP/demo" >"$TMP/demo.log" ||
+  { cat "$TMP/demo.log"; echo "FAIL: demo_compare"; exit 1; }
+tail -1 "$TMP/demo.log"
 
 echo "== forge --shots: vertical shot list, rack focus"
 cat >"$TMP/shots.json" <<'EOF'

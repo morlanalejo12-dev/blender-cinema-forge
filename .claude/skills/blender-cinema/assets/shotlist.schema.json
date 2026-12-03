@@ -2,19 +2,136 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Shotlist",
   "type": "object",
-  "required": ["project", "shots"],
+  "required": [
+    "project",
+    "shots"
+  ],
   "properties": {
     "project": {
       "type": "object",
-      "required": ["title", "duration_s", "aspect", "fps", "engine"],
+      "required": [
+        "title",
+        "duration_s",
+        "aspect",
+        "fps",
+        "engine"
+      ],
       "properties": {
-        "title": { "type": "string" },
-        "duration_s": { "type": "number", "minimum": 1, "maximum": 600 },
-        "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "2.39:1", "21:9"] },
-        "fps": { "enum": [23, 24, 25, 30, 48, 50, 60] },
-        "engine": { "enum": ["CYCLES", "BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"] },
-        "budget_gpu_minutes": { "type": "number" },
-        "references": { "type": "array", "items": { "type": "string" } }
+        "title": {
+          "type": "string"
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "aspect": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:5",
+            "2.39:1",
+            "21:9"
+          ]
+        },
+        "fps": {
+          "anyOf": [
+            {
+              "enum": [
+                23,
+                24,
+                25,
+                30,
+                48,
+                50,
+                60
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+/[0-9]+$",
+              "description": "exact ratio, e.g. 24000/1001"
+            }
+          ]
+        },
+        "engine": {
+          "enum": [
+            "CYCLES",
+            "BLENDER_EEVEE_NEXT",
+            "BLENDER_EEVEE"
+          ]
+        },
+        "budget_gpu_minutes": {
+          "type": "number"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "carry": {
+          "enum": [
+            "preset",
+            "pair",
+            "guide"
+          ]
+        },
+        "keep": {
+          "type": "string",
+          "minLength": 2
+        },
+        "target": {
+          "enum": [
+            "plate",
+            "clay"
+          ]
+        },
+        "quality": {
+          "enum": [
+            "draft",
+            "final"
+          ]
+        },
+        "subject_motion": {
+          "type": "string",
+          "description": "what the subject does, never the camera"
+        },
+        "purpose": {
+          "enum": [
+            "packshot",
+            "hero",
+            "establishing",
+            "character",
+            "abstract"
+          ]
+        },
+        "model": {
+          "enum": [
+            "higgsfield",
+            "kling",
+            "generic",
+            "reference"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        },
+        "subject_file": {
+          "type": "string",
+          "description": "forge.py: model file, relative to the shot list"
+        },
+        "lens": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 300
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4096
+        }
       }
     },
     "shots": {
@@ -22,23 +139,125 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "duration_frames", "lens", "camera_move", "engine", "samples", "description"],
+        "required": [
+          "id",
+          "duration_frames",
+          "lens",
+          "camera_move",
+          "engine",
+          "samples",
+          "description"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^S[0-9]{3}$" },
-          "duration_frames": { "type": "integer", "minimum": 24, "maximum": 240 },
-          "lens": { "type": "number", "minimum": 8, "maximum": 300 },
-          "camera_move": { "type": "string" },
-          "engine": { "enum": ["CYCLES", "BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"] },
-          "samples": { "type": "integer", "minimum": 16, "maximum": 4096 },
-          "description": { "type": "string" },
-          "dialogue": { "type": "string" },
-          "assets": { "type": "array", "items": { "type": "string" } },
-          "estimated_gpu_minutes": { "type": "number" },
-          "notes": { "type": "string" },
-          "subject": { "type": "string", "description": "forge.py: what is in the shot (default: description)" },
-          "subject_file": { "type": "string", "description": "forge.py: model file, relative to the shot list" },
-          "purpose": { "enum": ["packshot", "hero", "establishing", "character", "abstract"] },
-          "model": { "enum": ["higgsfield", "kling", "generic", "reference"] }
+          "id": {
+            "type": "string",
+            "pattern": "^S[0-9]{3}$"
+          },
+          "duration_frames": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1 to 30 s at the project fps (timing.py); plan.py asks for 10 s or less inside an edit"
+          },
+          "lens": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 300
+          },
+          "camera_move": {
+            "type": "string"
+          },
+          "engine": {
+            "enum": [
+              "CYCLES",
+              "BLENDER_EEVEE_NEXT",
+              "BLENDER_EEVEE"
+            ]
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 4096
+          },
+          "description": {
+            "type": "string"
+          },
+          "dialogue": {
+            "type": "string"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estimated_gpu_minutes": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string",
+            "description": "forge.py: what is in the shot (default: description)"
+          },
+          "subject_file": {
+            "type": "string",
+            "description": "forge.py: model file, relative to the shot list"
+          },
+          "purpose": {
+            "enum": [
+              "packshot",
+              "hero",
+              "establishing",
+              "character",
+              "abstract"
+            ]
+          },
+          "model": {
+            "enum": [
+              "higgsfield",
+              "kling",
+              "generic",
+              "reference"
+            ]
+          },
+          "carry": {
+            "enum": [
+              "preset",
+              "pair",
+              "guide"
+            ]
+          },
+          "keep": {
+            "type": "string",
+            "minLength": 2
+          },
+          "target": {
+            "enum": [
+              "plate",
+              "clay"
+            ]
+          },
+          "quality": {
+            "enum": [
+              "draft",
+              "final"
+            ]
+          },
+          "aspect": {
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:5",
+              "2.39:1",
+              "21:9"
+            ]
+          },
+          "subject_motion": {
+            "type": "string",
+            "description": "what the subject does, never the camera"
+          }
         }
       }
     }

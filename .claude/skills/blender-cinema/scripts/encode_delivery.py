@@ -20,6 +20,9 @@ import struct
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import timing  # noqa: E402
+
 PATTERNS = ("*.exr", "*.dpx", "*.png", "*.tif")
 PRORES_PROFILE = "3"  # 422 HQ
 LINEAR_EXT = (".exr",)
@@ -141,7 +144,7 @@ def main():
     ap.add_argument("--frames", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
-    ap.add_argument("--fps", type=int, default=24)
+    ap.add_argument("--fps", type=timing.parse_fps, default="24", help="24 or 24000/1001")
     ap.add_argument("--audio")
     ap.add_argument("--animatic", action="store_true")
     a = ap.parse_args()
@@ -169,6 +172,14 @@ def main():
             ("webm", f"{a.name}.webm"),
         ]
 
+    import doctor
+
+    wanted = [k for k, _ in jobs] + (["exr"] if fmt == "exr" else [])
+    if a.audio:
+        wanted += ["audio"] + (["audio_webm"] if not a.animatic else [])
+    lacking = doctor.ffmpeg_missing(wanted)
+    if lacking:
+        sys.exit(f"this ffmpeg lacks {', '.join(lacking)}: install a full build (doctor.py)")
     for kind, fname in jobs:
         target = os.path.join(a.out, fname)
         cmd = build_cmd(a.frames, target, a.fps, a.audio, kind, pattern, fmt, layer, start)
