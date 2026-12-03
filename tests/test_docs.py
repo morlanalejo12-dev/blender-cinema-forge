@@ -49,3 +49,16 @@ def test_errors_are_one_line_not_tracebacks():
     )
     assert p.returncode == 1
     assert "Traceback" not in p.stderr and "hint:" in p.stderr
+
+
+def test_skill_front_matter_loads_and_its_files_exist():
+    skill = ROOT / ".claude/skills/blender-cinema"
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
+    line = next(ln for ln in text.splitlines() if ln.startswith("description: "))
+    value = line.removeprefix("description: ")
+    assert ": " not in value  # an unquoted ": " is invalid YAML, so the skill would not load
+    assert len(value) <= 1024
+    for name in ("SKILL.md", "references/plates.md", "references/film.md"):
+        body = (skill / name).read_text(encoding="utf-8")
+        for path in re.findall(r"(?:references|scripts)/[a-z_-]+\.(?:md|py)", body):
+            assert (skill / path).exists(), f"{name}: {path}"
