@@ -18,7 +18,7 @@ def test_shipped_map_is_well_formed():
 def test_missing_preset_is_reported():
     html = " ".join(e["preset"] for e in MAP["moves"].values() if e.get("preset"))
     assert vp.missing(MAP, html) == []
-    assert vp.missing(MAP, html.replace("Lazy Susan", "")) == ["turntable: Lazy Susan"]
+    assert vp.missing(MAP, html.replace("Lazy Susan", "")) == ["subject_turntable: Lazy Susan"]
 
 
 def test_broken_alias_and_date():

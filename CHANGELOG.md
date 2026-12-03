@@ -23,6 +23,39 @@ between were Bezier guesses, and a camera riding a helicopter at 50 m/s drifted 
 function, so both agree on every frame. FLOODLINE, a 30 s, ten-shot 21:9 trailer built with them,
 joins the examples.
 
+### Added
+
+- `showcase/`: four before/after videos made with the skill (CALVING, ASCENT, RETAKE, FLOODLINE), each
+  with the final video above its Blender previz, a GIF preview, a poster and the Higgsfield credits
+  of the generations used.
+- README "Made with the skill" grid and Showcase table; new social card from a before/after frame.
+
+- `compare.py`: compares a final video with the approved shot (rate, length, aspect, cuts, subject
+  position) and says pass, deviates or indeterminate; `demo_compare.py` is a local demo.
+- `shot.json` and `sequence.json` (`manifest.py`), `guide_check.py`, and `ab.py` with its protocol.
+- `forge.py`: `--frames`, `--fps`, `--lens`, `--samples`, `--subject-motion`, `--denoise`, `--override`.
+- `subject_turntable` and `camera_turntable`.
+- `tests/test_blender_control.py`, run with `BCF_BLENDER_TESTS=1`.
+
+### Changed
+
+- `turntable` is refused by `forge.py` and `pack_shot.py` as ambiguous; `move.py` still bakes it.
+- An unsupported `--carry` fails before rendering.
+- Pinned versions: blender MCP server, ruff and pytest in CI.
+
+### Fixed
+
+- Per-shot options of a shot list (carry, keep, target, lens, samples, engine, fps) reach the files.
+- Reruns in the same folder no longer mix files of two profiles or lose files the operator edited.
+- Fractional frame rates survive scene, guide, encode and QC.
+- `--denoise off` renders Cycles plates on a Blender built without OpenImageDenoise.
+- `fetch_asset.py` checks size and md5 and only talks to the official hosts.
+
+### Removed
+
+- `gallery/` and the old renders in `docs/media/` (`demo.gif`, `forge.jpg`, `hero.png`), replaced by
+  the showcase.
+
 ## 1.7.0, 2026-11-30
 
 This release adds a second route for shots with characters: a Blender blockout carries camera,

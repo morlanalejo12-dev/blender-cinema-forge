@@ -65,10 +65,10 @@ portrait_stage, interior_corridor, landscape_layer or abstract_loop. Also `--out
 `--detail simple|rich`, `--res`, `--samples`, `--frames` and `--subject-file`.
 
 `move.py` (Python) bakes a camera move into a new `.blend` (`--out`, never over the source).
-`--scene`, `--move`, `--seconds`, `--subject`; `--amount` is the fraction of distance, the zoom
+`--scene`, `--move`, `--seconds` or `--frames`, `--subject`; `--amount` is the fraction of distance, the zoom
 factor or the rack start; `--arc` is degrees for orbit and pan; `--allow-fast` skips the
-HFOV/7 judder limit. 13 moves bake: static, dolly_in, dolly_out, truck_left, truck_right,
-crane_up, crane_down, pan_left, pan_right, orbit, turntable, crash_zoom_in, rack_focus.
+HFOV/7 judder limit. 14 moves bake: static, dolly_in, dolly_out, truck_left, truck_right,
+crane_up, crane_down, pan_left, pan_right, orbit, camera_turntable, subject_turntable, crash_zoom_in, rack_focus.
 
 `still.py` (Blender) renders plates. `--out`, `--shot`, `--target plate|clay|control`,
 `--aspect`, `--long-edge` (2048), `--frame`, `--pair` for start and end, `--samples`,

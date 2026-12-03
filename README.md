@@ -12,18 +12,26 @@ Python scripts that build a Blender scene for one shot, bake the camera move, re
 and write an upload pack for an image-to-video or reference-to-video model: Seedance, Higgsfield,
 Kling or any other. The pack is linted before you spend a credit.
 
-## Results
+## Made with the skill
 
-Three subjects, each to be generated twice with the same model, prompt and length: once from
-the pack, once from a plain image of the same subject. The packs and the exact requests are in
-[`examples/results/`](examples/results/README.md). The generations need credits and have not
-been run yet, so the verdict column is empty on purpose.
+<table>
+  <tr>
+    <td align="center" width="25%"><a href="showcase/calving/before-after.mp4"><img src="showcase/calving/preview.gif" alt="CALVING: final video above, Blender previz below" width="100%"></a></td>
+    <td align="center" width="25%"><a href="showcase/ascent/before-after.mp4"><img src="showcase/ascent/preview.gif" alt="ASCENT: final video above, Blender previz below" width="100%"></a></td>
+    <td align="center" width="25%"><a href="showcase/retake/before-after.mp4"><img src="showcase/retake/preview.gif" alt="RETAKE: final video above, Blender previz below" width="100%"></a></td>
+    <td align="center" width="25%"><a href="showcase/floodline/before-after.mp4"><img src="showcase/floodline/preview.gif" alt="FLOODLINE: final video above, Blender previz below" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>CALVING</b><br><sub>15 s · one shot</sub></td>
+    <td align="center"><b>ASCENT</b><br><sub>33 s · one shot</sub></td>
+    <td align="center"><b>RETAKE</b><br><sub>30 s · 7 shots</sub></td>
+    <td align="center"><b>FLOODLINE</b><br><sub>30 s · 10 shots · 21:9</sub></td>
+  </tr>
+</table>
 
-| subject | model | with pack | control | verdict |
-| --- | --- | --- | --- | --- |
-| ![bottle start plate](examples/results/bottle/plate.jpg) | Seedance 2.5 reference-to-video | TODO(human) | TODO(human) | TODO(human) |
-| ![lighthouse start plate](examples/results/lighthouse/plate.jpg) | Kling image-to-video, pro | TODO(human) | TODO(human) | TODO(human) |
-| ![corridor start plate](examples/results/corridor/plate.jpg) | Higgsfield Camera Controls | TODO(human) | TODO(human) | TODO(human) |
+Bottom half: the Blender previz the skill built. Top half: the video Seedance 2.5 made from it. Click a
+preview for the full video with sound. Credits, references and how each one was made:
+[`showcase/`](showcase/README.md).
 
 ## Quickstart
 
@@ -45,13 +53,26 @@ python3 $S/submit.py packs/S010
 Every flag is in `forge.py --help` and [`docs/CLI.md`](docs/CLI.md). Render times on a laptop
 CPU are measured in [`INSTALL.md`](INSTALL.md).
 
+Check a final video against the approved shot, or try it without Blender, an account or credits:
+
+```bash
+python3 $S/demo_compare.py --out demo
+python3 $S/compare.py --plan packs/S010 --video final.mp4 --out report
+```
+
+The report says where the cut or the subject moved, and says "indeterminate" when the image does not
+let it measure. [Example report](examples/compare/report.json) and [A/B protocol](examples/ab/PROTOCOL.md). It does not recover the 3D camera path.
+
+A whole short or trailer: `forge.py --shots shotlist.json --model higgsfield --out packs` writes one
+pack per shot (`packs/S010`, `packs/S020`, ...) from a [shot list](.claude/skills/blender-cinema/assets/shotlist.schema.json).
+
 ## What forge does
 
 `forge.py` runs six scripts in order and stops at the first one that fails: `intake.py`,
 `build_scene.py`, `move.py`, `still.py`, `guide.py` and `pack_shot.py`. Each one also runs alone
 ([`docs/CLI.md`](docs/CLI.md)).
 
-- The camera move is baked on every frame (`move.py`, 13 moves, tested in `tests/test_forge.py`).
+- The camera move is baked on every frame (`move.py`, 14 moves, tested in `tests/test_forge.py`).
   Start and end plates match it.
 - **Never two moves.** The pack picks one carrier for the camera: a preset, the start/end pair
   or a guide clip. The prompt does not describe a move the files already carry
@@ -113,6 +134,19 @@ blender -b calving.blend -P $S/previz.py -- --out previz/previz.mp4
 python3 $S/kit.py examples/blockouts/calving.json --zip
 ```
 
+## Measured comparison (pending)
+
+Three subjects, each to be generated twice with the same model, prompt and length: once from
+the pack, once from a plain image of the same subject. The packs and the exact requests are in
+[`examples/results/`](examples/results/README.md). The generations need credits and have not
+been run yet, so the verdict column is empty on purpose.
+
+| subject | model | with pack | control | verdict |
+| --- | --- | --- | --- | --- |
+| ![bottle start plate](examples/results/bottle/plate.jpg) | Seedance 2.5 reference-to-video | TODO(human) | TODO(human) | TODO(human) |
+| ![lighthouse start plate](examples/results/lighthouse/plate.jpg) | Kling image-to-video, pro | TODO(human) | TODO(human) | TODO(human) |
+| ![corridor start plate](examples/results/corridor/plate.jpg) | Higgsfield Camera Controls | TODO(human) | TODO(human) | TODO(human) |
+
 ## Limits
 
 - It does not upload anything unless you run `submit.py --api` with your own key.
@@ -124,14 +158,17 @@ python3 $S/kit.py examples/blockouts/calving.json --zip
 
 Per-version detail in [`COMPAT.md`](COMPAT.md).
 
-## Gallery
+## Showcase
 
-Source renders from Blender, not model output. Preset, samples and minutes for each are in
-[`gallery/`](gallery/README.md).
+| Project | Length | Previz | References | Higgsfield credits |
+| --- | --- | --- | --- | --- |
+| [CALVING](showcase/README.md#calving) | 15 s, one shot | camera, kayak route, collapse timing | 3 | 111 |
+| [ASCENT](showcase/README.md#ascent) | 33 s, one shot | launch to 21 s, then a video extension | 4 | 239 |
+| [RETAKE](showcase/README.md#retake) | 30 s, 7 shots | cuts, POV changes, slow motion | 6 | 222 |
+| [FLOODLINE](showcase/README.md#floodline) | 30 s, 10 shots, 21:9 | trailer edit, colour-ID cast | 6 | 222 |
 
-| Clay plate | Neutral plate | Graded |
-| --- | --- | --- |
-| ![Clay plate of the bottle](gallery/plate_clay.jpg) | ![Neutral plate of the bottle](gallery/plate_neutral.jpg) | ![Graded result of the bottle](gallery/product.jpg) |
+Credits are Higgsfield list prices for the generations in the final video (720p, December 2026).
+New projects go in [`showcase/`](showcase/README.md).
 
 ## Docs
 
@@ -153,3 +190,6 @@ official Blender Lab MCP (GPL-3.0). The pan-speed rule is from RED Digital Cinem
 ## License
 
 MIT. `mcp-for-blender` is third-party and not affiliated with the Blender Foundation.
+
+Blender, Claude and Higgsfield names and logos in the showcase videos are trademarks of their owners,
+used only to say which tools each video was made with.
