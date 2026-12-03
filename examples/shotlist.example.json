@@ -12,7 +12,7 @@
       "id": "S010",
       "duration_frames": 96,
       "lens": 35,
-      "camera_move": "orbital_15deg",
+      "camera_move": "orbit",
       "engine": "CYCLES",
       "samples": 256,
       "description": "Dron orbital sobre un faro, niebla, atardecer",
