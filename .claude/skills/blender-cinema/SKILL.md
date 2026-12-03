@@ -35,14 +35,18 @@ When the user wants a plate or pack and gave the subject (and maybe a model file
 instead of the phases below, then report what it printed:
 
 ```bash
-python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \n    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
+python3 scripts/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit \
+    --model higgsfield --out packs/S010 [--subject-file bottle.glb] [--quality final]
 python3 scripts/forge.py --shots shotlist.json --model kling --out packs   # one pack per shot
 ```
 
 `--model higgsfield|kling|generic|reference` picks the pack; `--carry preset|pair|guide` picks what
 moves the camera (one thing only). Which to choose, and what each pack holds:
 `references/video-models.md`. If a step fails, forge stops and prints that step's message: fix it there
-and rerun. Use the phases when the user wants control over a step or a film.
+and rerun. A shot's own values win over the project's, then the command
+line, then defaults; `--override name` makes the command line win. When the user brings back a final video,
+run `compare.py` and report its verdict as printed, indeterminate included.
+Use the phases when the user wants control over a step or a film.
 
 ## Backend
 
