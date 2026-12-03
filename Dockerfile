@@ -23,7 +23,15 @@ RUN curl -fsSLo /tmp/blender.tar.xz \
     && rm /tmp/blender.tar.xz \
     && blender --version
 
-RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh && uv --version
+# uv from its GitHub release, checked against the sha256 published next to it.
+ARG UV_VERSION=0.12.19
+ARG UV_SHA256=23bf5552d220e0842b65c862097b2ebaeba0064b74eda5e565e77fd25969d8c8
+RUN curl -fsSLo /tmp/uv.tar.gz \
+        "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz" \
+    && echo "${UV_SHA256}  /tmp/uv.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/uv.tar.gz -C /usr/local/bin --strip-components=1 \
+    && rm /tmp/uv.tar.gz \
+    && uv --version
 
 WORKDIR /work
 COPY . /work
