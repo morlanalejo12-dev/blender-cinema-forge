@@ -184,6 +184,7 @@ def main():
     elif a.samples and hasattr(sc, "eevee"):
         sc.eevee.taa_render_samples = a.samples
 
+    sc.render.use_stamp_filename = False  # no local path in the PNG metadata
     neutral(sc)
     if a.target == "clay":
         clay(sc)
