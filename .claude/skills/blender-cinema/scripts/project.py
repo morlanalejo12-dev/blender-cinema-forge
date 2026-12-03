@@ -8,9 +8,11 @@ Stages, in order (each one is a gate the person passes by choosing):
   blockout   composition and lens, in grey (3-4 candidates)
   looks      lighting, palette and atmosphere on the chosen composition (4 candidates)
   build      the chosen look with the real subject, compared with the reference
+  animate    optional: physical motion (car, drone, object) in 2-3 variants, with sound
   deliver    plates and packs (forge) or a film
 
 A stage holds candidates (id, image, blend, scores), a contact sheet, the pick and why.
+An optional stage left untouched is passed over; once it has candidates it gates like the rest.
 Nothing advances without a pick; every pick, skip and pivot lands in history with its reason.
 director.py writes this file; people and Claude read it.
 """
@@ -22,7 +24,8 @@ import datetime as dt
 import json
 import os
 
-STAGES = ["reference", "blockout", "looks", "build", "deliver"]
+STAGES = ["reference", "blockout", "looks", "build", "animate", "deliver"]
+OPTIONAL = {"animate"}
 VERSION = 1
 FILE = "project.json"
 
@@ -85,9 +88,12 @@ def index(stage: str) -> int:
 
 
 def require(p: dict, stage: str) -> None:
-    """A stage may run once every earlier stage is picked or skipped."""
+    """A stage may run once every earlier stage is picked or skipped (an optional stage that was
+    never run counts as passed)."""
     for s in STAGES[: index(stage)]:
         st = p["stages"].get(s, {})
+        if s in OPTIONAL and not st.get("candidates"):
+            continue
         if not (st.get("picked") or st.get("skipped")):
             raise GateError(f"{stage} needs {s} first: pick or skip it (director.py pick/skip)")
 
@@ -168,6 +174,8 @@ NEXT = {
     "blockout": "director.py blockout --dir {d}",
     "looks": "director.py looks --dir {d} [--looks a,b,c,d]",
     "build": "director.py build --dir {d} [--subject-file model.glb]",
+    "animate": "director.py deliver --dir {d} --move orbit --model higgsfield  "
+    "(or first, to make it move: director.py animate --dir {d} --rig vehicle --path pass_by)",
     "deliver": "director.py deliver --dir {d} --move orbit --model higgsfield",
 }
 
@@ -175,6 +183,11 @@ NEXT = {
 def next_step(p: dict, d: str) -> str:
     stage = p["stage"]
     st = p["stages"].get(stage, {})
+    if stage == "deliver" and not st.get("done") and picked(p, "animate"):
+        return (
+            f"director.py deliver --dir {d}  (baked motion -> reference pack: guide clip + depth "
+            f"+ mask + camera), or: director.py deliver --dir {d} --film  (render it, with sound)"
+        )
     if st.get("candidates") and not st.get("picked"):
         ids = "|".join(c["id"] for c in st["candidates"])
         return f"look at {st.get('sheet') or 'the candidates'}, then: director.py pick --dir {d} --stage {stage} --choice {ids} --why '...'"
@@ -196,6 +209,8 @@ def status_lines(p: dict, d: str) -> list[str]:
             state = f"{len(st['candidates'])} candidates, waiting for a pick"
         elif st.get("done"):
             state = "done"
+        elif s in OPTIONAL:
+            state = "- (optional)"
         else:
             state = "-"
         out.append(f" {mark} {s:<9} {state}")

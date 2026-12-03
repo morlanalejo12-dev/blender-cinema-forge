@@ -69,6 +69,22 @@ python3 $S/scripts/director.py build --dir projects/docks --subject-file crane.g
 python3 $S/scripts/director.py deliver --dir projects/docks --move orbit --model kling
 ```
 
+When the subject moves by itself, an optional `animate` stage goes between build and deliver: a car
+passing the lens or a drone flying over it, with speed, braking and cornering limits, wheels that
+roll and steer, a drone that tilts into its thrust, a camera that keeps, tracks or chases, a
+handheld shake, and sound designed from the same motion (engine pitch, Doppler, distance, pan, a
+whoosh at the closest approach, mastered to −14 LUFS). Three variants, each with a grey preview
+clip and its sound, to choose the timing before anything is rendered:
+
+```bash
+python3 $S/scripts/director.py animate --dir projects/docks --rig vehicle --path pass_by
+python3 $S/scripts/director.py pick --dir projects/docks --stage animate --choice normal --why "real pass"
+python3 $S/scripts/director.py deliver --dir projects/docks          # reference pack of the baked motion
+python3 $S/scripts/director.py deliver --dir projects/docks --film   # or render it, with the sound
+```
+
+Rigs, paths and the sound: [`references/motion.md`](.claude/skills/blender-cinema/references/motion.md).
+
 Every stage renders a contact sheet and scores each option with a critic that measures what makes
 an image generic (flat values, mid-grey mass, no separation, flat modelling, no colour idea,
 default framing) and how close it is to your reference, with one concrete fix per problem. Looks
@@ -136,6 +152,7 @@ Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 | `scripts/director.py` | Director mode: reference, blockout, looks, build and deliver stages with picks, reasons and `project.json` |
 | `scripts/critic.py` · `imgstats.py` | Generic score with concrete fixes, reference match; ffmpeg only, no numpy |
 | `scripts/blockout.py` · `lookdev.py` | Four grey compositions; eight camera-relative looks (`presets/lookdev/`) |
+| `scripts/motion.py` · `animate.py` · `sound.py` | Physical motion for vehicles, drones and objects, camera keep/track/chase with shake, sound from the motion; `forge.py --move baked` |
 | `scripts/reference.py` · `contact_sheet.py` · `asset_swap.py` | Reference palette, lettered sheets, proxy to real model with framing kept and `CREDITS.md` |
 | `SKILL.md` + `references/` | Twelve phases, four gates; intake, camera moves, perspective, video models, MCP backends |
 | `scripts/selfcheck.sh` | Every path above end to end, plus the film colour paths; runs in CI on Blender 4.2, 4.5 and 5.2 |

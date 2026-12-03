@@ -20,11 +20,13 @@ a measurement (`critic.py`) next to every option so the choice is informed, and 
 | blockout | `director.py blockout --dir P` | 4 compositions in grey clay, `blockout/sheet.jpg` | framing and lens |
 | looks | `director.py looks --dir P [--looks a,b,c,d]` | 4 looks on the chosen framing, `looks/sheet.jpg` | light, palette, atmosphere |
 | build | `director.py build --dir P [--subject-file m.glb --credit "..."]` | the real subject in the chosen look, `build/compare.jpg` | does it match the reference |
-| deliver | `director.py deliver --dir P --move orbit --model kling` | a pack (forge) in `deliver/` | (upload) |
+| animate (optional) | `director.py animate --dir P --rig vehicle --path pass_by` | calm / normal / aggressive motion, grey preview with sound, `animate/sheet.jpg` | timing and energy |
+| deliver | `director.py deliver --dir P --move orbit --model kling` (after animate: `deliver --dir P` or `--film`) | a pack (forge) in `deliver/`, or the rendered film with sound | (upload) |
 
 After each stage: `director.py pick --dir P --stage <stage> --choice <id> --why "<reason>"`.
 `skip --why` passes a stage on purpose; `pivot --what --why` records a change of plan.
-`status` prints where the project is and the next command. Re-running a stage replaces its
+`status` prints where the project is and the next command. `animate` is optional: left untouched
+it is passed over; once it has candidates it gates like the others (`references/motion.md`). Re-running a stage replaces its
 candidates and clears every later choice (a new composition invalidates the look chosen on the old one).
 
 ## How Claude runs it
@@ -99,8 +101,11 @@ P/versions/base.blend     the archetype scene with the proxy subject
 P/blockout/<A-D>.blend    one per composition; <id>/start_0001.png, mask_0001.png; sheet.jpg
 P/looks/<look>.blend      one per look, on the chosen composition; sheet.jpg
 P/build/scene.blend       the chosen look with the real subject; plate/, compare.jpg, CREDITS.md
-P/deliver/<move>_<model>/ the forge pack
+P/animate/<variant>/      scene.blend, scene.motion.json, guide.mp4, sound.wav, preview.mp4; sheet.jpg
+P/deliver/<move>_<model>/ the forge pack (baked_reference after animate)
+P/deliver/film/           <id>_<variant>.mp4 (deliver --film), frames/
 ```
 
 Time on a laptop CPU (Cycles, measured in this repo's sandbox): blockout about 25 s, four looks about
-40 s, build about 35 s, a Kling pair pack about 45 s.
+40 s, build about 35 s, a Kling pair pack about 45 s; animate with three variants and sound about 40 s; a draft film
+(50%, 16 samples, 4 s) about 5 minutes.

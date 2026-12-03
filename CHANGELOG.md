@@ -4,6 +4,35 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-03
+
+### Added
+
+- **Physical motion** (`motion.py`, `animate.py`, `references/motion.md`): vehicle, drone and
+  object rigs with top speed, acceleration, braking and lateral limits (speed in a curve
+  ≤ √(a_lat/κ)), scaled to the subject's size. Five paths laid out from the camera and the subject's
+  mark (pass_by, approach, depart, s_curve, flyover) or your waypoints. Wheels roll by distance and
+  the front ones steer; the body pitches and rolls; a drone tilts along its thrust and its props
+  spin with the throttle. Camera keep, track or chase on a critically damped spring, with a seeded
+  shake (tripod, handheld, shoulder, vehicle). Every frame keyed.
+- **Sound from the motion** (`sound.py`): engine, props or air pitched by throttle and speed,
+  Doppler from the radial speed, level and air absorption from the distance, equal-power pan, a
+  whoosh at the closest approach, an ambience bed; your CC0 loops with `--engine`/`--ambience`;
+  two-pass loudnorm to −14 LUFS, true peak ≤ −1 dBTP; `--mux` puts it on a clip. A model car is
+  heard at real scale.
+- Director **`animate` stage** (optional, between build and deliver): calm, normal and aggressive
+  variants, each with a grey preview clip and its sound and a frame at the closest approach on the
+  sheet. After the pick `deliver` defaults to a reference pack of the baked motion; `deliver --film`
+  renders the animation and encodes it with the sound.
+- `forge.py --move baked --scene`: packs a scene that is already keyed (no move added, the pair or
+  guide comes from its frames, the prompt keeps the timing); warns when the subject is out of the
+  start plate.
+
+### Changed
+
+- Importing a model keeps the parts named `*wheel*` and `*prop*` apart (as `SUBJECT_*`) so they can
+  be animated; the rest is still joined into `SUBJECT`.
+
 ## [1.7.0] - 2026-12-03
 
 ### Added

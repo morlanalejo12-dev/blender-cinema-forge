@@ -45,6 +45,7 @@ ASPECT_RES = {
     "21:9": "1920x822",
 }
 MESHY = {"MESH", "CURVE", "SURFACE", "META", "FONT"}
+MOVING_PARTS = ("wheel", "prop")  # kept apart on import: animate.py spins them
 # (lens mm, fill) for the archetypes framed by the solver; the others keep a fixed camera.
 FRAMING = {"product_void": (50, 0.5), "portrait_stage": (85, 0.55), "abstract_loop": (50, 0.6)}
 IMPORTERS = {  # extension -> candidate operators, the first one this Blender has wins
@@ -417,23 +418,34 @@ def import_subject(path):
     for o in new:
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
+    # moving parts stay separate so animate.py can spin them; the rest is joined into SUBJECT
+    moving = [o for o in meshes if any(w in o.name.lower() for w in MOVING_PARTS)]
+    body = [o for o in meshes if o not in moving] or moving[:1]
+    moving = [o for o in moving if o not in body]
     bpy.ops.object.select_all(action="DESELECT")
-    for o in meshes:
+    for o in body:
         o.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    if len(meshes) > 1:
+    bpy.context.view_layer.objects.active = body[0]
+    if len(body) > 1:
         bpy.ops.object.join()
     sub = bpy.context.view_layer.objects.active
     sub.name = "SUBJECT"
+    for o in moving:
+        o.name = f"SUBJECT_{o.name}"
+    group = [sub, *moving]
+    for o in group:
+        o.select_set(True)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    lo, hi = bounds([sub])
+    lo, hi = bounds(group)
     k = size / max(max(hi - lo), 1e-9)
-    sub.scale = (k, k, k)
-    lo, hi = bounds([sub])
-    sub.location += base - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    anchor = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    for o in group:  # one uniform scale about the group's base, then onto the old base
+        o.location = base + (o.location - anchor) * k
+        o.scale = (k, k, k)
     n_mat = len({s.material for s in sub.material_slots if s.material})
+    kept = f", {len(moving)} moving part(s) kept apart" if moving else ""
     print(
-        f"[subject] {os.path.basename(path)}: {len(meshes)} mesh(es) joined, "
+        f"[subject] {os.path.basename(path)}: {len(meshes)} mesh(es) joined{kept}, "
         f"scale {k:.4g}, {n_mat} material(s), outside the budget (the look is yours)"
     )
     return sub
@@ -441,7 +453,13 @@ def import_subject(path):
 
 def scene_report(archetype, imported=None):
     sc = bpy.context.scene
-    meshes = [o for o in sc.objects if o.type in MESHY and o is not imported]
+    meshes = [
+        o
+        for o in sc.objects
+        if o.type in MESHY
+        and o is not imported
+        and not (imported and o.name.startswith("SUBJECT_"))  # its moving parts
+    ]
     lights = [o for o in sc.objects if o.type == "LIGHT"]
     mats = {s.material for o in meshes for s in o.material_slots if s.material}
     tex = sum(

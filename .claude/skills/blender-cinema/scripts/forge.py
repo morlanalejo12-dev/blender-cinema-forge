@@ -12,6 +12,8 @@ stops at the first failure with that step's message. How the camera move reaches
   guide   the move is baked and rendered as a grey reference clip + depth + mask + camera.json
           (reference default)
 Moves that cannot be baked (fpv, bullet_time, ...) fall back to preset.
+--move baked --scene anim.blend: the scene is already keyed (animate.py: a car passing, a drone
+landing); no camera move is added, the pair or the guide clip comes from its own frames.
 
 A whole shot list (assets/shotlist.schema.json) in one go, one pack per shot in --out/<id>:
 python3 forge.py --shots shotlist.json --model kling --out packs [--subject "default subject"]
@@ -74,6 +76,10 @@ def step(name, cmd, quiet=True):
 
 def resolve_carry(model, carry, key):
     """preset, pair or guide for this model and move; never two moves at once."""
+    if key == "baked":  # animate.py keyed the scene: the plates and clip come from its frames
+        if carry == "preset":
+            sys.exit("--move baked is already in the keyframes: --carry pair or guide, not preset")
+        return "guide" if model == "reference" else (carry or "pair")
     carry = carry or DEFAULT_CARRY[model]
     bakeable = key in move_mod.BAKEABLE
     if model == "reference":
@@ -88,6 +94,24 @@ def resolve_carry(model, carry, key):
     if carry == "pair" and key == "static":
         return "preset"  # nothing to pair: one plate
     return carry
+
+
+def warn_offscreen(out):
+    """A pass or a fly-through can start with the subject out of frame: a start/end pair then
+    shows an empty set and the model never learns what crosses it. Say so; the guide clip carries it."""
+    import imgstats
+
+    meta = json.load(open(os.path.join(out, "still.json"), encoding="utf-8"))
+    mask = meta["files"].get("mask")
+    if not mask:
+        return
+    bits = imgstats.mask_bits(imgstats.load(os.path.join(out, mask)))
+    if sum(bits) / max(len(bits), 1) < 0.002:
+        print(
+            "   [forge] the subject is out of frame on the start plate (it enters later): "
+            "a start/end pair cannot show what crosses; use --model reference (guide clip) "
+            "or a path that starts in frame (depart, s_curve)"
+        )
 
 
 def shot_args(shot, project, base, out, here=None):
@@ -266,7 +290,9 @@ def main():
     else:
         scene, archetype = build_new(a, out, preset, samples, py, script)
 
-    if carry in ("pair", "guide"):
+    if key == "baked" and not a.scene:
+        sys.exit("--move baked needs --scene: a .blend keyed by animate.py")
+    if carry in ("pair", "guide") and key != "baked":
         moved = os.path.join(out, "scene_move.blend")
         step(
             "move",
@@ -310,10 +336,12 @@ def main():
         "--engine",
         a.engine,
     ]
-    if carry == "pair" and key != "static":
+    if key == "baked" or (carry == "pair" and key != "static"):
         cmd.append("--pair")
     step("plates", cmd)
 
+    if key == "baked" and carry == "pair":
+        warn_offscreen(out)
     if carry == "guide":
         step(
             "guide",
