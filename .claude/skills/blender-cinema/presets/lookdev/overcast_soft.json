@@ -1,0 +1,48 @@
+{
+  "name": "overcast_soft",
+  "tags": [
+    "soft",
+    "overcast",
+    "natural",
+    "documentary",
+    "nordic",
+    "day",
+    "quiet"
+  ],
+  "use_when": "honest, documentary, quiet; texture and form without hard shadows",
+  "avoid_when": "the subject needs sparkle or separation from a busy background",
+  "world": {
+    "color": [
+      0.42,
+      0.44,
+      0.47
+    ],
+    "strength": 1.0
+  },
+  "lights": {
+    "key": {
+      "type": "AREA",
+      "kelvin": 6800,
+      "intensity": 0.6,
+      "azimuth_deg": -20,
+      "elevation_deg": 70,
+      "softness": 2.0
+    },
+    "fill": {
+      "type": "AREA",
+      "kelvin": 6800,
+      "intensity": 0.3,
+      "azimuth_deg": 60,
+      "elevation_deg": 20,
+      "softness": 2.0
+    },
+    "rim": {
+      "type": "AREA",
+      "kelvin": 7000,
+      "intensity": 0.25,
+      "azimuth_deg": 170,
+      "elevation_deg": 40,
+      "softness": 1.5
+    }
+  }
+}

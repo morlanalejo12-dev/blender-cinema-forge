@@ -115,6 +115,18 @@ def set_engine(sc, engine):
     print(f"[still] engine {sc.render.engine}")
 
 
+def volume_only(o):
+    """Objects whose materials have a volume and no surface: fog boxes, not occluders."""
+    mats = [s.material for s in o.material_slots if s.material and s.material.node_tree]
+    if not mats:
+        return False
+    for m in mats:
+        out = next((n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if out is None or out.inputs["Surface"].is_linked or not out.inputs["Volume"].is_linked:
+            return False
+    return True
+
+
 def render_mask(sc, a, frame):
     """White subject on black: every non-subject object becomes a holdout, alpha becomes the mask."""
     import numpy as np
@@ -124,7 +136,10 @@ def render_mask(sc, a, frame):
         sys.exit(f"--mask: no object named {a.subject}*; name the subject or pass --subject PREFIX")
     for o in sc.objects:
         if o.type in {"MESH", "CURVE", "SURFACE", "META", "FONT"} and o not in subject:
-            o.is_holdout = True
+            if volume_only(o):  # fog adds alpha, a holdout volume still does: drop it
+                o.hide_render = True
+            else:
+                o.is_holdout = True
     bpy.context.view_layer.material_override = None
     sc.render.film_transparent = True
     if sc.render.engine == "CYCLES":  # only alpha matters: few samples, no bounces, no denoise
