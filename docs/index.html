@@ -1,53 +1,78 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blender Cinema Forge</title>
-<meta name="description" content="Blender scenes built to be animated by image-to-video models: a start plate, a mask and a prompt pack.">
-<meta property="og:image" content="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/docs/media/social.png">
-<style>
-  :root { --bg: #0b0b0d; --fg: #ece7dd; --mute: #8f8a80; --gold: #c9a24a; --line: #23232a; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px; display: grid; gap: 32px; grid-template-columns: 1.15fr 1fr; align-items: center; min-height: 100vh; }
-  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; margin: 0 0 12px; letter-spacing: -0.02em; }
-  h1 span { color: var(--gold); }
-  p { margin: 0 0 20px; color: var(--mute); }
-  img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
-  pre { background: #121216; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 20px; font: 13px/1.6 ui-monospace, "Cascadia Code", Menlo, monospace; }
-  pre b { color: var(--gold); font-weight: 400; }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  a.btn { color: var(--bg); background: var(--gold); padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-  a.ghost { color: var(--fg); background: transparent; border: 1px solid var(--line); }
-  a.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-  footer { grid-column: 1 / -1; color: var(--mute); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
-  footer a { color: var(--mute); }
-  .show { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .show img { height: auto; }
-  .show .cap { grid-column: 1 / -1; margin: 0; font-size: 13px; text-align: center; }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; min-height: 0; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b22">
+  <title>Blender Cinema Forge · Camera planning for AI video</title>
+  <meta name="description" content="Plan camera moves in Blender, export guides for AI video and compare the preview with four finished short films.">
+  <link rel="canonical" href="https://morlanalejo12-dev.github.io/blender-cinema-forge/">
+  <meta property="og:title" content="Blender Cinema Forge">
+  <meta property="og:description" content="Camera planning for AI video. Explore a Blender preview alongside its finished shot.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://morlanalejo12-dev.github.io/blender-cinema-forge/">
+  <meta property="og:image" content="https://morlanalejo12-dev.github.io/blender-cinema-forge/media/social.png">
+  <meta property="og:image:alt" content="Blender Cinema Forge. The same moment in CALVING, shown in Blender and in the generated film.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="media/forge-mark.svg">
+  <link rel="preload" href="media/barlow-condensed-semibold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <section>
-    <h1>Blender Cinema <span>Forge</span></h1>
-    <p>Video models don't fail at motion. They fail at what they can't read. Blender scenes built to be animated: clean silhouettes, three depth layers, margin where the camera moves. Your idea or your 3D model in; start and end plates, a mask, a guide clip with depth and camera path, and a prompt pack for Higgsfield, Kling or any video model out. One command, free, local.</p>
-<pre><b>$</b> python3 scripts/forge.py --subject "a ceramic vase"     --subject-file vase.glb --move orbit --model kling --out packs/S010</pre>
-    <div class="cta">
-      <a class="btn" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">8-step tutorial</a>
-      <a class="btn ghost" href="https://github.com/morlanalejo12-dev/blender-cinema-forge">Code on GitHub</a>
-    </div>
-  </section>
-  <section class="show">
-    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/calving/preview.gif" width="360" height="640" alt="CALVING: final video above, Blender previz below"></a>
-    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/floodline/preview.gif" width="360" height="640" alt="FLOODLINE: final video above, Blender previz below"></a>
-    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/ascent/preview.gif" width="360" height="640" alt="ASCENT: final video above, Blender previz below"></a>
-    <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase"><img src="https://raw.githubusercontent.com/morlanalejo12-dev/blender-cinema-forge/main/showcase/retake/preview.gif" width="360" height="640" alt="RETAKE: final video above, Blender previz below"></a>
-    <p class="cap">Made with the skill: the Blender previz below, the video it drove above.</p>
-  </section>
-  <footer>MIT · Procedural or CC0 assets · Third-party MCP add-on, not affiliated with the Blender Foundation.</footer>
-</main>
+  <a href="#content" class="skip">Skip to content</a>
+  <header class="shell mast">
+    <a class="identity" href="./"><img width="38" height="38" src="media/forge-mark.svg" alt="">Blender Cinema Forge</a>
+    <nav aria-label="Primary"><a href="#films">Films</a><a href="https://github.com/morlanalejo12-dev/blender-cinema-forge">GitHub <span class="out" aria-hidden="true"></span></a></nav>
+  </header>
+  <main id="content" class="shell">
+    <section class="hero" aria-labelledby="intro">
+      <div class="hero-copy">
+        <h1 id="intro">Plan the shot<br>in <em>Blender.</em></h1>
+        <p>Set the framing, camera move and timing in 3D. Export reference frames, masks and motion guides for AI video.</p>
+        <a class="primary" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/TUTORIAL.md">Make your first shot <span class="out" aria-hidden="true"></span></a>
+      </div>
+      <figure class="feature">
+        <div class="compare" id="comparison">
+          <img src="media/calving-final.webp" width="640" height="360" alt="Generated frame of a kayaker paddling alongside a glacier.">
+          <img class="preview" src="media/calving-preview.webp" width="640" height="360" alt="Blender preview of the kayak and glacier at the same time.">
+          <div class="rail" aria-hidden="true"><span>‹ ›</span></div>
+          <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Portion of the Blender preview shown over the generated frame" aria-describedby="comparison-help" hidden>
+        </div>
+        <div class="legend" aria-hidden="true"><span>Blender preview</span><span>Generated frame</span></div>
+        <figcaption><span><strong>CALVING</strong><small>15 s · One continuous shot</small></span><a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/showcase/calving/before-after.mp4">Watch film <span class="out" aria-hidden="true"></span></a></figcaption>
+        <p id="comparison-help" class="sr">Drag the divider or use the arrow keys to reveal each view. Both frames show four seconds into the film.</p>
+      </figure>
+    </section>
+    <section class="films" id="films" aria-labelledby="films-title">
+      <div class="section-head"><h2 id="films-title">More films</h2><a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/tree/main/showcase">Production notes <span class="out" aria-hidden="true"></span></a></div>
+      <div class="film-grid">
+        <a class="film" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/showcase/ascent/before-after.mp4">
+          <img src="media/ascent-final.webp" width="640" height="360" loading="lazy" alt="A rocket climbs against a bank of pink clouds.">
+          <div><h3>Ascent</h3><span>33 s</span></div><p>A continuous launch shot. The Blender guide covers the first 21 seconds.</p></a>
+        <a class="film" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/showcase/retake/before-after.mp4">
+          <img src="media/retake-final.webp" width="640" height="360" loading="lazy" alt="A frame from the desert-town game cinematic.">
+          <div><h3>Retake</h3><span>30 s</span></div><p>Seven shots switch between first-person, third-person and free-camera views.</p></a>
+        <a class="film wide" href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/showcase/floodline/before-after.mp4">
+          <img src="media/floodline-final.webp" width="640" height="274" loading="lazy" alt="A frame from the storm sequence at a hydroelectric dam.">
+          <div><h3>Floodline</h3><span>30 s</span></div><p>Ten shots cut into a widescreen storm sequence, framed at 21:9.</p></a>
+      </div>
+    </section>
+    <section class="start" aria-labelledby="start"><div><h2 id="start">Make a camera pack</h2><p>With Blender, Python and FFmpeg installed, run this from the repository root. The example uses a built-in subject.</p></div>
+      <div><pre tabindex="0" aria-label="Command to make a camera pack"><code>python .claude/skills/blender-cinema/scripts/forge.py --subject "a ceramic vase" --move orbit --model kling --engine eevee --out packs/S010</code></pre>
+      <a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/INSTALL.md">Installation guide <span class="out" aria-hidden="true"></span></a></div>
+    </section>
+  </main>
+  <footer class="shell"><span>Blender Cinema Forge</span><a href="https://github.com/morlanalejo12-dev/blender-cinema-forge/blob/main/LICENSE">MIT license</a></footer>
+  <script>
+    const range = document.getElementById("wipe");
+    const comparison = document.getElementById("comparison");
+    range.hidden = false;
+    function updateComparison() {
+      comparison.style.setProperty("--split", range.value + "%");
+      range.setAttribute("aria-valuetext", range.value + "% Blender preview");
+    }
+    range.addEventListener("input", updateComparison);
+    updateComparison();
+  </script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Blender Cinema Forge</title>
+  <rect width="96" height="96" rx="16" fill="#18232b"/>
+  <path d="M18 20h60L65 33H31v30h31l13 13H18z" fill="#f3eee3"/>
+  <path d="M40 41h39L69 51H50v11H40z" fill="#f3eee3"/>
+  <path d="m73 55 10 10-10 10-10-10z" fill="#ff784e"/>
+</svg>
