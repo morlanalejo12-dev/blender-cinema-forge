@@ -1,73 +1,31 @@
-# Blender Cinema Forge
+# <img src="docs/media/forge-mark.svg" width="36" height="36" alt=""> Blender Cinema Forge
 
-> Video models don't fail at motion. They fail at what they can't read. This skill turns an idea, or
-> your own 3D model, into what a video model reads best: a clean start plate, a matching end frame,
-> a subject mask, a grey guide clip with depth and the exact camera path, and a prompt pack. Checked
-> before you upload. Free, local, one command.
+Plan a shot in Blender and give a video model a visual reference for the framing, camera move and timing. Forge exports reference frames, masks and motion guides. Run the scripts locally or use them from Claude Code.
 
-[![CI](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Blender](https://img.shields.io/badge/blender-4.2%2B%20%C2%B7%20tested%204.2%2C%204.5%2C%205.2-orange)](https://github.com/morlanalejo12-dev/blender-cinema-forge/actions/workflows/smoke-render.yml)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+[Install Forge](INSTALL.md) · [Make your first shot](TUTORIAL.md) · [Explore the films](https://morlanalejo12-dev.github.io/blender-cinema-forge/)
 
-A Claude Code skill (and a set of plain Python scripts) for Higgsfield, Kling, any image-to-video model
-and reference-to-video models.
+[![CALVING at four seconds. A geometric Blender preview and the generated film show a kayaker beside a glacier. Select the image to watch the 15-second comparison.](docs/media/social.png)](showcase/calving/before-after.mp4)
 
-## Made with the skill
-
-<table>
-  <tr>
-    <td align="center" width="25%"><a href="showcase/calving/before-after.mp4"><img src="showcase/calving/preview.gif" alt="CALVING: final video above, Blender previz below" width="100%"></a></td>
-    <td align="center" width="25%"><a href="showcase/ascent/before-after.mp4"><img src="showcase/ascent/preview.gif" alt="ASCENT: final video above, Blender previz below" width="100%"></a></td>
-    <td align="center" width="25%"><a href="showcase/retake/before-after.mp4"><img src="showcase/retake/preview.gif" alt="RETAKE: final video above, Blender previz below" width="100%"></a></td>
-    <td align="center" width="25%"><a href="showcase/floodline/before-after.mp4"><img src="showcase/floodline/preview.gif" alt="FLOODLINE: final video above, Blender previz below" width="100%"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><b>CALVING</b><br><sub>15 s · one shot</sub></td>
-    <td align="center"><b>ASCENT</b><br><sub>33 s · one shot</sub></td>
-    <td align="center"><b>RETAKE</b><br><sub>30 s · 7 shots</sub></td>
-    <td align="center"><b>FLOODLINE</b><br><sub>30 s · 10 shots · 21:9</sub></td>
-  </tr>
-</table>
-
-Bottom half: the Blender previz the skill built. Top half: the video Seedance 2.5 made from it. Click a
-preview for the full video with sound. Credits, references and how each one was made:
-[`showcase/`](showcase/README.md).
+**CALVING** follows a kayak along a glacier in one continuous shot. The full video plays the Blender preview and the Seedance result together. The [production notes](showcase/README.md#calving) describe the camera, timing and three image references.
 
 ## One command
 
-```bash
-S=.claude/skills/blender-cinema
-python3 $S/scripts/forge.py --subject "a glass perfume bottle" --subject-file bottle.glb \
-    --move orbit --model kling --out packs/S010
+After [installing Blender, Python and FFmpeg](INSTALL.md), run this from the repository root. The example uses the built-in placeholder.
+
+```shell
+python .claude/skills/blender-cinema/scripts/forge.py --subject "a ceramic vase" --move orbit --model kling --engine eevee --out packs/S010
 ```
 
-Under a minute on a laptop CPU at draft quality (measured on an i7-12650H: 24 s for one plate, 54 s
-for a start/end pair). You get `packs/S010/` with the plates, the mask, `prompt.txt`,
-`negative.txt`, the model-specific file (`preset.txt`, `kling.json` or the guide clip) and a `README.md`
-that says what to upload where. No model file? Leave out `--subject-file` and the scene uses a clean
-placeholder. In Claude Code, just ask: `/blender-cinema` "make a Kling pack of my bottle.glb orbiting".
+Open `packs/S010/README.md` for the upload instructions. The folder contains the rendered plates, a mask, prompts and the settings for the model you selected. To frame your own asset, add `--subject-file` followed by the path to your model. On systems where Python is called `python3` or `py`, use that command.
 
-A whole short or trailer: `forge.py --shots shotlist.json --model higgsfield --out packs` writes one
-pack per shot (`packs/S010`, `packs/S020`, ...) from a [shot list](.claude/skills/blender-cinema/assets/shotlist.schema.json).
+For a sequence, pass `--shots shotlist.json` and `--out packs`. Forge writes a separate folder for each entry in the [shot list](.claude/skills/blender-cinema/assets/shotlist.schema.json). In Claude Code, invoke `/blender-cinema` and describe the shot.
 
-Blender does not need to be on PATH: forge finds it in the usual install folders, or set `BLENDER` to
-the executable. On Windows, run the commands with `py` or `python` instead of `python3`.
+## What you can direct
 
-## Why it helps
-
-- **The camera does exactly what you asked.** `move.py` bakes the move (dolly, truck, crane, orbit, pan,
-  turntable, crash zoom, rack focus) and renders start and end frames that match it, under the judder limit.
-- **Never two moves.** A preset and a baked move fight. The pack picks one carrier: the preset, the
-  start/end pair, or the guide clip, and the prompt never describes a camera the files already carry.
-- **Your product stays your product.** Bring a `.glb`, `.obj`, `.fbx`, `.stl`, `.ply` or `.usd`: it is
-  scaled, placed on the set and framed by a solver, with a mask for the video model.
-- **Nothing bad gets uploaded.** `plate_lint.py` rejects plates with crushed blacks, clipping, the
-  wrong aspect or no margin for the move.
-- **Readable scenes.** Minimal sets with hard budgets and three depth layers at least 0.25 apart in
-  value; over budget, the build fails.
-- **Real data for camera-conditioned models.** `camera.json` per frame, in Blender and OpenCV
-  conventions, with pixel intrinsics.
+- **Framing.** Import a 3D asset or use a placeholder. The framing solver positions the subject, and the mask marks it for the video model.
+- **Movement.** Choose a move such as an orbit, dolly or crane. Each pack uses a preset, a start/end pair or a guide clip to communicate the move.
+- **Depth and camera data.** A reference pack can include a grayscale guide, a depth pass, a mask and per-frame camera data in Blender and OpenCV coordinates.
+- **Plate checks.** Before packing, Forge checks levels, clipping, aspect and composition margins. You can inspect the renders locally before uploading them to a video service.
 
 ## Packs
 
@@ -84,11 +42,12 @@ Model-specific fields come only from public docs, with the source and date in
 
 ## Step by step
 
-Every step of `forge.py` is a script you can run alone:
+These shell commands run the stages separately with the built-in subject.
 
 ```bash
+S=.claude/skills/blender-cinema
 python3 $S/scripts/intake.py --out brief.json --subject "a ceramic vase" --purpose packshot
-python3 $S/scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend [--subject-file vase.glb]
+python3 $S/scripts/build_scene.py --archetype product_void --brief brief.json --out scene.blend
 python3 $S/scripts/move.py --scene scene.blend --move dolly_in --seconds 5 --out moved.blend
 blender -b moved.blend -P $S/scripts/still.py -- --out packs/S010 --shot S010 --pair --mask
 blender -b moved.blend -P $S/scripts/guide.py -- --out packs/S010 --depth --mask
@@ -114,23 +73,11 @@ Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 | `scripts/selfcheck.sh` | Every path above end to end, plus the film colour paths; runs in CI on Blender 4.2, 4.5 and 5.2 |
 | `scripts/render_sequence.py` · `encode_delivery.py` | Optional, for a finished film only: DPX master, ProRes, H.264 |
 
-## Why plates and not finished renders
+## Working with a video model
 
-1. The video model makes the motion; your files should say where the camera goes, once.
-2. Grain, bloom and vignette get amplified or boil; they belong after the model, not before.
-3. A model separates layers by value: three clear layers beat a detailed, busy scene.
-4. A plate costs seconds on a laptop CPU; a 96-frame film costs an hour and a half.
-5. A plate can be linted before upload; a bad generation can only be regenerated.
+Use the clean plates as visual references. Add grain, bloom or a vignette to the finished footage. In this release, you upload the files to the service you choose. The renderer runs locally.
 
-## What it does not do (yet)
-
-- It does not call any video model or upload anything: you upload the pack. No API keys, no credits.
-- No rigging, sculpting, retopology, UVs or engine export. For that, use a general pack such as `cc-blender-skill`.
-- `fpv`, `bullet_time`, `pov` and `parallax_slide` are not baked: they stay presets or prompt text.
-- Kling `camera_control` is mapped only for truck and crane; public docs disagree on pan, tilt and zoom.
-- Human faces from primitives come out abstract: bring a model.
-- Tested in CI with Blender 4.2.22, 4.5.3 and 5.2.2; other versions are untested.
-- Preset names and API fields were verified on one date; catalogs change.
+The Blender preview records the intended move. The generated result can diverge from it. Some moves, including `fpv`, `bullet_time`, `pov` and `parallax_slide`, are supplied through a preset or prompt. The Kling mapping uses `camera_control` for truck and crane. For a recognizable face or product, bring its model or an image reference.
 
 Per-version and per-backend detail in [`COMPAT.md`](COMPAT.md). Missing something?
 [Open an issue](https://github.com/morlanalejo12-dev/blender-cinema-forge/issues/new/choose).
@@ -159,6 +106,8 @@ New projects go in [`showcase/`](showcase/README.md).
 [`LAUNCH`](LAUNCH.md)
 
 ## Credits
+
+The project page uses Barlow Condensed, distributed under the [SIL Open Font License](docs/media/barlow-license.txt).
 
 Scenes and materials are procedural. External assets only CC0 (Poly Haven, ambientCG, Poly Pizza,
 Kenney) or CC-BY with automatic attribution in `CREDITS.md`. Third-party tools: Blender (GPL), ffmpeg (LGPL/GPL), `mcp-for-blender`
