@@ -85,7 +85,7 @@ label change, flicker. Each one has a fix in the render, not in the prompt.
 ## A finished film instead
 
 Write a shotlist, lint it with `plan.py`, render with `render_sequence.py --format dpx`, encode with
-`encode_delivery.py` and check with `qc_report.py`. Details in `$S/SKILL.md`, phases 2 and 8–12.
+`encode_delivery.py` and check with `qc_report.py`. Details in `$S/references/film.md`.
 
 ## What to look at when something goes wrong
 

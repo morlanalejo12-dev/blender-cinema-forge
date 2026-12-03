@@ -39,6 +39,8 @@ joins the examples.
 
 ### Changed
 
+- `SKILL.md` leads with the blockout to Seedance route and adds a review gate (W5). Plates and packs moved
+  to `references/plates.md`, finished films to `references/film.md`.
 - `turntable` is refused by `forge.py` and `pack_shot.py` as ambiguous; `move.py` still bakes it.
 - An unsupported `--carry` fails before rendering.
 - Pinned versions: blender MCP server, ruff and pytest in CI.
