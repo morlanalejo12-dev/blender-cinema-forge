@@ -89,16 +89,31 @@
       "applies_when": "static_plate",
       "margin": "low"
     },
-    "turntable": {
-      "preset": "Lazy Susan",
+    "camera_turntable": {
+      "preset": "360 Orbit",
       "library": "camera-controls",
       "mode": "preset",
-      "direction": "the subject rotates on its vertical axis, the camera stays still",
+      "direction": "the camera travels a full circle around the still subject at a constant distance",
       "verified": true,
       "source": "https://higgsfield.ai/camera-controls",
       "verified_at": "2026-11-28",
       "applies_when": "baked_move",
-      "margin": "low"
+      "margin": "low",
+      "moves": "camera"
+    },
+    "subject_turntable": {
+      "preset": "Lazy Susan",
+      "library": "camera-controls",
+      "mode": "preset",
+      "direction": "the camera stays still",
+      "verified": true,
+      "source": "https://higgsfield.ai/camera-controls",
+      "verified_at": "2026-11-28",
+      "applies_when": "baked_move",
+      "margin": "low",
+      "subject_direction": "the subject rotates on its vertical axis",
+      "moves": "subject",
+      "note": "the pack never moves the camera; the rotation goes in its own Subject motion line"
     },
     "pov": {
       "preset": "Object POV",
@@ -202,5 +217,5 @@
   "hold_presets": [
     "Static"
   ],
-  "_rule": "Never two moves. applies_when=baked_move: the plate already carries the camera (or turntable) move, so pick a hold preset from hold_presets and describe only the subject in the prompt. applies_when=static_plate: the plate is still and the preset makes the move; the prompt does not describe the camera. 'Hold' does not exist on the page; 'Static' is the verified hold."
+  "_rule": "Never two moves. applies_when=baked_move: the plate already carries the camera move, so pick a hold preset from hold_presets and describe only the subject in the prompt. applies_when=static_plate: the plate is still and the preset makes the move; the prompt does not describe the camera. 'Hold' does not exist on the page; 'Static' is the verified hold. The old name turntable is refused: camera_turntable moves the camera, subject_turntable moves the subject."
 }

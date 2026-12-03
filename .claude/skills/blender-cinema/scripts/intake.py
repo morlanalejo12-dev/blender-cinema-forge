@@ -18,6 +18,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 SCHEMA = os.path.join(SKILL, "assets", "brief.schema.json")
+sys.path.insert(0, HERE)
+import timing  # noqa: E402
+
 MAP = os.path.join(SKILL, "presets", "higgsfield_map.json")
 DONT_KNOW = {"", "?", "idk", "dont know", "don't know", "no se", "no sé", "default"}
 NO_MOVE = "no movement"
@@ -60,12 +63,16 @@ def normalize(field, raw, default, options):
     if options and text not in options:
         raise ValueError(f"{text!r} is not one of: {', '.join(options)}")
     if field == "duration_s":
+        if isinstance(raw, bool):
+            raise ValueError(f"{raw!r} is not a number of seconds")
         try:
             v = float(text.rstrip("s").strip())
         except ValueError:
             raise ValueError(f"{text!r} is not a number of seconds") from None
-        if not 1 <= v <= 30:
-            raise ValueError("duration must be between 1 and 30 seconds")
+        if not timing.SHOT_MIN_S <= v <= timing.SHOT_MAX_S:
+            raise ValueError(
+                f"duration must be between {timing.SHOT_MIN_S} and {timing.SHOT_MAX_S} seconds"
+            )
         return v
     if field == "move":
         presets = verified_presets()
@@ -102,7 +109,9 @@ def validate(brief, schema=None):
         if t == "string" and (not isinstance(v, str) or len(v) < rule.get("minLength", 0)):
             errs.append(f"{k} must be a string of at least {rule.get('minLength', 0)} characters")
         if t == "number" and not (
-            isinstance(v, (int, float)) and rule.get("minimum", v) <= v <= rule.get("maximum", v)
+            isinstance(v, (int, float))
+            and not isinstance(v, bool)
+            and rule.get("minimum", v) <= v <= rule.get("maximum", v)
         ):
             errs.append(f"{k} must be a number in [{rule.get('minimum')}, {rule.get('maximum')}]")
         if t == "object" and not isinstance(v, dict):
