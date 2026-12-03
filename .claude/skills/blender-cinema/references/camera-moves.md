@@ -34,7 +34,7 @@ peaks at 11.4°/s: twice RED's limit. The 180° motion blur hides it on a produc
 textured background would show the judder. To comply: ≥ 128 frames with a linear move, or ≥ 191
 frames with easing. With image-to-video the model makes the move, so this matters for baked moves.
 
-**Durations.** They come from the rules in `SKILL.md`: 2–8 s shots and a 1–2 s hold inside that.
+**Durations.** They come from the rules in `film.md`: 2–8 s shots and a 1–2 s hold inside that.
 Where there is no documented figure, the table says so.
 
 ## The eleven moves

@@ -99,6 +99,13 @@ aspect ratios 16:9, 4:3, 1:1, 3:4, 9:16, 21:9, 480p/720p/1080p, optional audio (
 Before every generation: quote the tool, the settings and the credit cost, and wait for the user's
 OK. If a tool, tag or setting does not exist in the connector, say so instead of swapping it.
 
+## 5. Review the result
+
+Play the video next to the blockout and check, second by second: cuts and timing, camera path,
+subject position, identity against the sheet, anatomy, physics, stray text. Write each difference
+with its second and one fix. Change one thing per retry, so you know what worked. Quote the retry
+and wait for the OK. If the result is good enough, say so and stop.
+
 ## Several characters: colour-ID blockout
 
 When two or more characters or props could be mistaken for each other (a chef and his cooks,
