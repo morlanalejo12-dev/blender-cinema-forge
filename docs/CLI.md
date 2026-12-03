@@ -50,6 +50,7 @@ For reference packs only: `--print-curl` prints the Seedance 2.5 call, and `--ap
 
 `collect.py FOLDER` works on a results folder (`pack/`, `notes.md`, clips). `--job pack/job.json
 --as with-pack` polls and downloads the video (`--wait` keeps polling up to 30 minutes);
+it needs the same two variables, sent only to `api.higgsfield.ai`, and stops at 1 GiB.
 `--file clip.mp4 --as control` copies one you downloaded. It writes a contact sheet per clip
 and prints the table row. `--readme PATH` replaces that row in the README.
 

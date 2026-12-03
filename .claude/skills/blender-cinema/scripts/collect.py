@@ -6,8 +6,8 @@ python3 collect.py examples/results/bottle --file ~/Downloads/clip.mp4 --as cont
 python3 collect.py examples/results/bottle --readme examples/results/README.md
 
 A result folder holds pack/, control.png, with-pack.mp4, control.mp4 and notes.md. --job
-polls the status_url that submit.py --api saved (HF_API_KEY_ID / HF_API_KEY_SECRET) and
-downloads video.url; --file copies a clip you downloaded from a web app. Every clip present
+polls the Higgsfield API for the request_id that submit.py --api saved (HF_API_KEY_ID /
+HF_API_KEY_SECRET go only to that host) and downloads video.url; --file copies a clip you downloaded from a web app. Every clip present
 gets a contact sheet (<name>_contact.jpg, 4 frames) that stays in Git; the .mp4 does not.
 The row comes from notes.md ("key: value" lines: model, preset, date, credits, verdict);
 with --readme it replaces the row whose first cell is the folder name.
@@ -16,15 +16,23 @@ with --readme it replaces the row whose first cell is the folder name.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 CLIPS = ("with-pack", "control")
+# The only host that gets the key. docs.higgsfield.ai: GET /requests/REQUEST_ID/status
+API = "https://api.higgsfield.ai"
+MAX_STATUS = 1024**2
+MAX_VIDEO = 1024**3
 
 
 def notes(folder):
@@ -64,24 +72,80 @@ def replace_row(readme, new):
     open(readme, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
+def origin(url):
+    return urllib.parse.urlsplit(url)[:2]
+
+
+class SameHostRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib forwards Authorization on redirects, so leaving the host is refused."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if origin(newurl) != origin(req.full_url):
+            sys.exit(f"refused a redirect to another host: {origin(newurl)[1]}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def get(url, out, limit, headers=None):
+    """Copy the body of url to the file object out, up to limit bytes."""
+    opener = urllib.request.build_opener(SameHostRedirect)
+    with opener.open(urllib.request.Request(url, headers=headers or {}), timeout=60) as r:
+        size, declared = 0, r.headers.get("Content-Length")
+        while chunk := r.read(64 * 1024):
+            size += len(chunk)
+            if size > limit:
+                sys.exit(f"the answer is larger than {limit} bytes: nothing saved")
+            out.write(chunk)
+    if declared is not None and size != int(declared):
+        sys.exit(f"incomplete download ({size} of {declared} bytes): run it again")
+
+
+@contextlib.contextmanager
+def atomic(path):
+    """Write next to path and rename at the end, so a failure leaves the old file alone."""
+    tmp = path + ".part"
+    try:
+        with open(tmp, "wb") as f:
+            yield f
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
 def fetch_job(job_path, dest, wait):
-    job = json.load(open(job_path, encoding="utf-8"))
-    auth = f"Key {os.environ.get('HF_API_KEY_ID', '')}:{os.environ.get('HF_API_KEY_SECRET', '')}"
+    with open(job_path, encoding="utf-8") as f:
+        job = json.load(f)
+    # job.json travels with the pack: none of its URLs decides where the key goes
+    if origin(job.get("endpoint", API)) != origin(API):
+        sys.exit(f"{job_path} is from another provider: only {API} is supported")
+    request_id = job.get("request_id")
+    if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", request_id):
+        sys.exit(f"{job_path} has no valid request_id")
+    key_id, secret = os.environ.get("HF_API_KEY_ID"), os.environ.get("HF_API_KEY_SECRET")
+    if not (key_id and secret):
+        sys.exit("--job needs HF_API_KEY_ID and HF_API_KEY_SECRET in the environment")
+    auth = {"Authorization": f"Key {key_id}:{secret}"}
     deadline = time.time() + 30 * 60
     while True:
-        req = urllib.request.Request(job["status_url"], headers={"Authorization": auth})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            status = json.load(r)
+        answer = io.BytesIO()
+        get(f"{API}/requests/{request_id}/status", answer, MAX_STATUS, auth)
+        status = json.loads(answer.getvalue())
         if status.get("status") == "completed":
             break
         # only "queued" and "completed" are documented: anything else is printed, not guessed
-        print(f"{job.get('request_id')}: {status.get('status')}", flush=True)
+        print(f"{request_id}: {status.get('status')}", flush=True)
         if not wait or time.time() > deadline:
             sys.exit("not completed yet: run again later, or with --wait")
         time.sleep(15)
-    job["result"] = status
-    json.dump(job, open(job_path, "w", encoding="utf-8"), indent=2)
-    urllib.request.urlretrieve(status["video"]["url"], dest)
+    url = (status.get("video") or {}).get("url") or ""
+    if origin(url) != origin(API) and origin(url)[0] != "https":
+        sys.exit("the video URL is not https: nothing downloaded")
+    with atomic(dest) as f:
+        get(url, f, MAX_VIDEO)
+    job.pop("result", None)  # older versions stored the whole answer here
+    job["status"] = "completed"
+    with atomic(job_path) as f:
+        f.write(json.dumps(job, indent=2).encode())
 
 
 def contact(clip, jpg):
