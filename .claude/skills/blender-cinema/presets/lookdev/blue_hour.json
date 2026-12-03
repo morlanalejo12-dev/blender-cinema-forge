@@ -1,0 +1,48 @@
+{
+  "name": "blue_hour",
+  "tags": [
+    "cool",
+    "dusk",
+    "calm",
+    "melancholy",
+    "night",
+    "city",
+    "blue"
+  ],
+  "use_when": "calm, melancholy, the minute after sunset; a warm practical against a cool world",
+  "avoid_when": "food or skin that must look warm and healthy",
+  "world": {
+    "color": [
+      0.05,
+      0.08,
+      0.18
+    ],
+    "strength": 1.0
+  },
+  "lights": {
+    "key": {
+      "type": "AREA",
+      "kelvin": 2700,
+      "intensity": 0.7,
+      "azimuth_deg": -60,
+      "elevation_deg": 20,
+      "softness": 0.5
+    },
+    "fill": {
+      "type": "AREA",
+      "kelvin": 11000,
+      "intensity": 0.35,
+      "azimuth_deg": 60,
+      "elevation_deg": 40,
+      "softness": 1.5
+    },
+    "rim": {
+      "type": "AREA",
+      "kelvin": 9500,
+      "intensity": 0.9,
+      "azimuth_deg": 170,
+      "elevation_deg": 30,
+      "softness": 0.6
+    }
+  }
+}

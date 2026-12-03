@@ -1,0 +1,58 @@
+{
+  "name": "backlit_haze",
+  "tags": [
+    "backlit",
+    "haze",
+    "ethereal",
+    "silhouette",
+    "epic",
+    "atmosphere",
+    "fog",
+    "dream"
+  ],
+  "use_when": "epic or ethereal shapes; the subject read as a silhouette in glowing air",
+  "avoid_when": "the front of the subject (a label, a face) must be read",
+  "world": {
+    "color": [
+      0.08,
+      0.08,
+      0.09
+    ],
+    "strength": 0.6
+  },
+  "lights": {
+    "key": {
+      "type": "AREA",
+      "kelvin": 4500,
+      "intensity": 2.6,
+      "azimuth_deg": 175,
+      "elevation_deg": 12,
+      "softness": 0.5
+    },
+    "fill": {
+      "type": "AREA",
+      "kelvin": 6500,
+      "intensity": 0.12,
+      "azimuth_deg": 0,
+      "elevation_deg": 10,
+      "softness": 2.0
+    },
+    "rim": {
+      "type": "AREA",
+      "kelvin": 4200,
+      "intensity": 1.2,
+      "azimuth_deg": -140,
+      "elevation_deg": 30,
+      "softness": 0.4
+    }
+  },
+  "fog": {
+    "density": 0.12,
+    "color": [
+      0.7,
+      0.66,
+      0.6
+    ],
+    "anisotropy": 0.75
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "low_key_rim",
+  "tags": [
+    "dramatic",
+    "dark",
+    "noir",
+    "luxury",
+    "contrast",
+    "night"
+  ],
+  "use_when": "drama, luxury, mystery; one strong shape against black",
+  "avoid_when": "dark subjects with no light edges (the rim has nothing to catch), friendly or informative shots",
+  "world": {
+    "color": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "strength": 0.0
+  },
+  "lights": {
+    "key": {
+      "type": "AREA",
+      "kelvin": 4800,
+      "intensity": 1.1,
+      "azimuth_deg": -80,
+      "elevation_deg": 25,
+      "softness": 0.35
+    },
+    "fill": {
+      "type": "AREA",
+      "kelvin": 6500,
+      "intensity": 0.04,
+      "azimuth_deg": 40,
+      "elevation_deg": 10,
+      "softness": 1.5
+    },
+    "rim": {
+      "type": "AREA",
+      "kelvin": 6000,
+      "intensity": 2.2,
+      "azimuth_deg": 150,
+      "elevation_deg": 35,
+      "softness": 0.3
+    }
+  }
+}

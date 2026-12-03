@@ -1,0 +1,63 @@
+{
+  "name": "sodium_night",
+  "tags": [
+    "night",
+    "urban",
+    "industrial",
+    "gritty",
+    "street",
+    "orange",
+    "teal",
+    "rain",
+    "city"
+  ],
+  "use_when": "streets, docks, industrial night; orange sodium from above against cold edges",
+  "avoid_when": "clean commercial work, anything that must read true colour",
+  "world": {
+    "color": [
+      0.01,
+      0.015,
+      0.03
+    ],
+    "strength": 1.0
+  },
+  "lights": {
+    "key": {
+      "type": "AREA",
+      "kelvin": 1900,
+      "intensity": 1.1,
+      "azimuth_deg": -20,
+      "elevation_deg": 70,
+      "softness": 0.4
+    },
+    "fill": {
+      "type": "AREA",
+      "kelvin": 9000,
+      "intensity": 0.08,
+      "azimuth_deg": 70,
+      "elevation_deg": 10,
+      "softness": 1.5
+    },
+    "rim": {
+      "type": "AREA",
+      "kelvin": 10000,
+      "intensity": 1.6,
+      "azimuth_deg": -155,
+      "elevation_deg": 20,
+      "softness": 0.4
+    }
+  },
+  "fog": {
+    "density": 0.05,
+    "color": [
+      0.3,
+      0.33,
+      0.4
+    ],
+    "anisotropy": 0.5
+  },
+  "practicals": {
+    "kelvin": 1900,
+    "intensity_x": 1.5
+  }
+}

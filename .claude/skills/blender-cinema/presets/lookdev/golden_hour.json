@@ -1,0 +1,57 @@
+{
+  "name": "golden_hour",
+  "tags": [
+    "warm",
+    "sunset",
+    "outdoor",
+    "nostalgic",
+    "golden",
+    "landscape",
+    "day"
+  ],
+  "use_when": "warmth, nostalgia, outdoor scale; long shadows across the ground",
+  "avoid_when": "clinical or tech products, interiors with no window",
+  "world": {
+    "color": [
+      0.16,
+      0.2,
+      0.32
+    ],
+    "strength": 0.5
+  },
+  "lights": {
+    "key": {
+      "type": "SUN",
+      "kelvin": 2900,
+      "intensity": 1.2,
+      "azimuth_deg": -110,
+      "elevation_deg": 7,
+      "softness": 0.6
+    },
+    "fill": {
+      "type": "AREA",
+      "kelvin": 8000,
+      "intensity": 0.25,
+      "azimuth_deg": 40,
+      "elevation_deg": 25,
+      "softness": 1.5
+    },
+    "rim": {
+      "type": "AREA",
+      "kelvin": 3200,
+      "intensity": 1.0,
+      "azimuth_deg": 165,
+      "elevation_deg": 15,
+      "softness": 0.5
+    }
+  },
+  "fog": {
+    "density": 0.05,
+    "color": [
+      0.6,
+      0.5,
+      0.42
+    ],
+    "anisotropy": 0.6
+  }
+}

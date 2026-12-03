@@ -156,52 +156,8 @@ def preview(out, meta):
     )  # fmt: skip
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--subject", help="what is in the shot, plainly (required without --shots)")
-    ap.add_argument("--shots", help="shot list JSON: one pack per shot in --out/<id>")
-    ap.add_argument(
-        "--purpose",
-        default="packshot",
-        choices=["packshot", "hero", "establishing", "character", "abstract"],
-    )
-    ap.add_argument(
-        "--move", default="static", help="move key or alias from presets/higgsfield_map.json"
-    )
-    ap.add_argument("--model", default="higgsfield", choices=pack_shot.MODELS)
-    ap.add_argument("--carry", choices=["preset", "pair", "guide"])
-    ap.add_argument("--out", required=True, help="pack folder (scene and brief go in it too)")
-    ap.add_argument("--subject-file", help="your model: .glb .gltf .obj .fbx .stl .ply .usd*")
-    ap.add_argument("--aspect", default="16:9")
-    ap.add_argument("--seconds", type=float, default=5.0)
-    ap.add_argument("--keep", default="shape, proportions, label, lighting")
-    ap.add_argument("--quality", choices=list(QUALITY), default="draft")
-    ap.add_argument("--target", choices=["plate", "clay"], default="plate")
-    ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
-    ap.add_argument(
-        "--engine",
-        choices=["cycles", "eevee"],
-        default="cycles",
-        help="eevee: seconds per plate on any GPU, iGPU included; cycles: cleaner reflections",
-    )
-    a = ap.parse_args()
-
-    blender = blenderbin.require()
-    if a.shots:
-        return batch(a)
-    if not a.subject:
-        sys.exit("--subject is required (or pass --shots)")
-    if a.subject_file and not os.path.exists(a.subject_file):
-        sys.exit(f"--subject-file {a.subject_file} not found")
-    key, entry = pack_shot.resolve(a.move)
-    carry = resolve_carry(a.model, a.carry, key)
-    out = os.path.abspath(a.out)
-    os.makedirs(out, exist_ok=True)
-    py = sys.executable
-    script = lambda n: os.path.join(HERE, n)  # noqa: E731
-    long_edge, samples = QUALITY[a.quality]
-
-    preset = entry.get("preset") if entry.get("verified") else None
+def build_new(a, out, preset, samples, py, script):
+    """intake + build_scene into --out: (scene path, archetype)."""
     brief = os.path.join(out, "brief.json")
     step(
         "intake",
@@ -243,6 +199,72 @@ def main():
     if a.subject_file:
         cmd += ["--subject-file", os.path.abspath(a.subject_file)]
     step("scene", cmd)
+    return scene, archetype
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--subject", help="what is in the shot, plainly (required without --shots)")
+    ap.add_argument("--shots", help="shot list JSON: one pack per shot in --out/<id>")
+    ap.add_argument(
+        "--purpose",
+        default="packshot",
+        choices=["packshot", "hero", "establishing", "character", "abstract"],
+    )
+    ap.add_argument(
+        "--move", default="static", help="move key or alias from presets/higgsfield_map.json"
+    )
+    ap.add_argument("--model", default="higgsfield", choices=pack_shot.MODELS)
+    ap.add_argument("--carry", choices=["preset", "pair", "guide"])
+    ap.add_argument("--out", required=True, help="pack folder (scene and brief go in it too)")
+    ap.add_argument("--subject-file", help="your model: .glb .gltf .obj .fbx .stl .ply .usd*")
+    ap.add_argument("--aspect", default="16:9")
+    ap.add_argument("--seconds", type=float, default=5.0)
+    ap.add_argument("--keep", default="shape, proportions, label, lighting")
+    ap.add_argument("--quality", choices=list(QUALITY), default="draft")
+    ap.add_argument("--target", choices=["plate", "clay"], default="plate")
+    ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
+    ap.add_argument(
+        "--scene",
+        help="start from this .blend (a Director build) instead of intake + build_scene",
+    )
+    ap.add_argument(
+        "--profile",
+        choices=["plate", "clay", "packshot"],
+        help="plate_lint profile; default from the archetype (with --scene: plate)",
+    )
+    ap.add_argument(
+        "--engine",
+        choices=["cycles", "eevee"],
+        default="cycles",
+        help="eevee: seconds per plate on any GPU, iGPU included; cycles: cleaner reflections",
+    )
+    a = ap.parse_args()
+
+    blender = blenderbin.require()
+    if a.shots:
+        return batch(a)
+    if not a.subject:
+        sys.exit("--subject is required (or pass --shots)")
+    if a.subject_file and not os.path.exists(a.subject_file):
+        sys.exit(f"--subject-file {a.subject_file} not found")
+    key, entry = pack_shot.resolve(a.move)
+    carry = resolve_carry(a.model, a.carry, key)
+    out = os.path.abspath(a.out)
+    os.makedirs(out, exist_ok=True)
+    py = sys.executable
+    script = lambda n: os.path.join(HERE, n)  # noqa: E731
+    long_edge, samples = QUALITY[a.quality]
+
+    preset = entry.get("preset") if entry.get("verified") else None
+    if a.scene:
+        if not os.path.exists(a.scene):
+            sys.exit(f"--scene {a.scene} not found")
+        if a.subject_file:
+            sys.exit("--scene already holds the subject; swap it with asset_swap.py instead")
+        scene, archetype = os.path.abspath(a.scene), None
+    else:
+        scene, archetype = build_new(a, out, preset, samples, py, script)
 
     if carry in ("pair", "guide"):
         moved = os.path.join(out, "scene_move.blend")
@@ -327,7 +349,7 @@ def main():
         "--model",
         a.model,
         "--profile",
-        "clay" if a.target == "clay" else PROFILE.get(archetype, "plate"),
+        a.profile or ("clay" if a.target == "clay" else PROFILE.get(archetype, "plate")),
     ]
     step("pack", cmd + (["--force"] if a.force else []), quiet=False)
 
