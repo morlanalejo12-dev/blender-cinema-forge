@@ -25,7 +25,12 @@ PRESETS = os.path.join(os.path.dirname(HERE), "presets")
 MAP = os.path.join(PRESETS, "higgsfield_map.json")
 MODELS_JSON = os.path.join(PRESETS, "models.json")
 MODELS = ("higgsfield", "kling", "generic", "reference")
-SPEEDS = {"slow": "slow and steady", "medium": "moderate, even pace", "fast": "fast but controlled"}
+SPEEDS = {
+    "slow": "slow and steady",
+    "medium": "moderate, even pace",
+    "fast": "fast but controlled",
+    "keyed": "exactly as keyed in the frames; do not speed up or slow down",
+}
 NEGATIVE = (
     "morphing, subject changes shape, warping at the frame edges, label or logo changes, "
     "text distortion, flicker, scale change, camera drift, extra objects, melting, jitter"
@@ -33,6 +38,12 @@ NEGATIVE = (
 REFERENCE_LINE = (
     "Follow the reference video exactly for the camera path, timing and the placement of "
     "every shape; it is a grey layout guide, so take materials, colour and light from the image."
+)
+
+
+BAKED_LINE = (
+    "The subject's motion and the camera are already in the keyframes (animate.py); "
+    "follow them and add no other motion."
 )
 
 
@@ -195,6 +206,11 @@ def main():
         model_lines += [
             "- `camera.json`: per-frame camera (Blender and OpenCV) for camera-conditioned models"
         ]
+
+    if key == "baked":
+        a.speed = "keyed"  # the timing is in the keyframes
+        if a.model != "reference":
+            extra = [BAKED_LINE]
 
     write = lambda name, text: open(os.path.join(a.dir, name), "w", encoding="utf-8").write(text)  # noqa: E731
     for stale in ("preset.txt", "kling.json"):  # left by a pack for another model

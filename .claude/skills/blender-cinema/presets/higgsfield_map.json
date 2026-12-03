@@ -189,6 +189,17 @@
       "note": "no parallax tile on the page; describe it in prompt.txt",
       "applies_when": "static_plate",
       "margin": "high on the side"
+    },
+    "baked": {
+      "preset": "Static",
+      "library": "camera-controls",
+      "mode": "preset",
+      "direction": "the subject's motion and the camera are already in the keyframes",
+      "verified": true,
+      "source": "https://higgsfield.ai/camera-controls",
+      "verified_at": "2026-11-28",
+      "applies_when": "baked_move",
+      "margin": "low"
     }
   },
   "aliases": {
@@ -197,7 +208,8 @@
     "dolly_forward": "dolly_in",
     "crash_zoom": "crash_zoom_in",
     "pedestal_up": "crane_up",
-    "locked": "static"
+    "locked": "static",
+    "animated": "baked"
   },
   "hold_presets": [
     "Static"

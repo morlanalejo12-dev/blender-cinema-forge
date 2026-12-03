@@ -4,7 +4,7 @@
 > Escrito el 2026-12-03, sobre la base de la v1.6.0, de la comparación con `mromidev/claude-blender-skills`
 > y de los comentarios del post (edgymundo, achwan_28, janstegu).
 
-## Estado (actualizado 2026-12-03, v1.7.0)
+## Estado (actualizado 2026-12-03, v1.8.0)
 
 | Fase | Estado | Qué quedó |
 |---|---|---|
@@ -12,7 +12,7 @@
 | 1 Director mínimo | ✅ hecha | `director.py`, `reference.py`, `blockout.py`, `lookdev.py` + 8 looks |
 | 2 Assets de prueba | ✅ hecha (núcleo) | `asset_swap.py` con encuadre conservado, CREDITS.md, aviso de malla generada |
 | 3 El crítico | 🟡 parcial | `critic.py` funciona; falta calibrarlo con 60 imágenes etiquetadas y la prueba a ciegas |
-| 4 Movimiento y sonido | ⬜ pendiente | |
+| 4 Movimiento y sonido | ✅ hecha (núcleo) | `motion.py`, `animate.py`, `sound.py`, etapa `animate` del Director, `forge --move baked`, `deliver --film`; faltan trucos de dron (flip, roll), rebote de suspensión y masa con gravedad |
 | 5 Biblioteca | 🟡 empezada | 8 looks de 30; arquetipos siguen en 5 |
 | 6 Modo película | ⬜ pendiente | |
 | 7 Ecosistema | ⬜ pendiente | |
@@ -207,14 +207,16 @@ por semana). Cada fase termina con una versión publicada, un video o post y una
 ### Fase 4: Movimiento y sonido (v2.0, 4 a 5 semanas)
 
 - [ ] `motion/particle.py`: masa puntual con gravedad y arrastre; búsqueda de tiempos de paso.
-- [ ] `motion/drone.py`: orientación desde la aceleración más la gravedad, con trucos (flip, roll).
-- [ ] `motion/vehicle.py`: el auto sigue una curva, las ruedas giran según la distancia y el cuerpo
-      rebota (rig propio, sin add-ons).
-- [ ] `motion/operator.py`: vibración de cámara de "operador" con un perfil propio grabado o
-      sintetizado (no depender de Shakify).
-- [ ] `sound/from_motion.py`: distancia, velocidad radial y lado → volumen, Doppler y paneo;
-      mezcla a −14 LUFS.
-- [ ] Preview en clay de cada movimiento antes del render.
+- [x] `motion.py` (dron): orientación desde la aceleración más la gravedad; hélices con el
+      acelerador. Faltan los trucos (flip, roll).
+- [x] `motion.py` (vehículo): el auto sigue una curva con límites de velocidad, frenado y
+      aceleración lateral; las ruedas giran según la distancia y las delanteras doblan; el cuerpo
+      cabecea y se inclina (rig propio, sin add-ons). Falta el rebote de suspensión.
+- [x] Vibración de cámara propia y determinista (trípode, mano, hombro, vehículo) y cámara que
+      se queda, sigue o persigue con un resorte críticamente amortiguado (sin Shakify).
+- [x] `sound.py`: distancia, velocidad radial y lado → volumen, Doppler y paneo; whoosh en el
+      paso más cercano; mezcla a −14 LUFS.
+- [x] Preview en gris con sonido de cada variante antes del render (etapa `animate`).
 - **Listo cuando:** un plano de dron y uno de auto salen de un brief con sonido sincronizado, sin
   keyframes a mano.
 

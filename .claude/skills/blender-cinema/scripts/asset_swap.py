@@ -81,7 +81,8 @@ def inside_blender():
     sc = bpy.context.scene
     cam = sc.camera
     if cam and not a.keep_camera and not (cam.animation_data and cam.animation_data.action):
-        new_c, new_s = frame_size(build_scene.bounds([sub]), r.resolution_x, r.resolution_y)
+        subs = [o for o in sc.objects if o.name.startswith("SUBJECT")] or [sub]
+        new_c, new_s = frame_size(build_scene.bounds(subs), r.resolution_x, r.resolution_y)
         k = new_s / max(old_s, 1e-6)
         cam.location = new_c + (cam.location - old_c) * k
         if cam.data.dof.use_dof:

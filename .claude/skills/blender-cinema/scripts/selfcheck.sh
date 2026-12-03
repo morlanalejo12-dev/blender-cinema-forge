@@ -152,6 +152,19 @@ done
 python3 "$SK/scripts/project.py" --dir "$D" | grep -q "deliver   done" || { echo "FAIL: project not delivered"; exit 1; }
 echo "  director: $(python3 "$SK/scripts/project.py" --dir "$D" | grep -c picked) stages picked, pack delivered"
 
+echo "== motion: animate variants with sound, pick, deliver the baked move"
+drun animate --dir "$D" --rig object --path pass_by --variants calm,normal --long-edge 320
+for v in calm normal; do
+  [ -s "$D/animate/$v/sound.wav" ] || { cat "$TMP/director.log"; echo "FAIL: no sound for $v"; exit 1; }
+  ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$D/animate/$v/preview.mp4" | grep -q audio \
+    || { echo "FAIL: preview $v has no sound"; exit 1; }
+done
+drun pick --dir "$D" --stage animate --choice normal --why "reads as a pass"
+drun deliver --dir "$D" --model kling --force
+grep -q "already in the keyframes" "$D/deliver/baked_kling/prompt.txt" || { echo "FAIL: baked prompt"; exit 1; }
+[ -n "$(ls "$D"/deliver/baked_kling/end_*.png 2>/dev/null)" ] || { echo "FAIL: baked pack has no end plate"; exit 1; }
+echo "  motion: 2 variants with sound, baked pack delivered"
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }

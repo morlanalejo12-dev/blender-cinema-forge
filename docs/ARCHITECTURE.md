@@ -15,8 +15,11 @@ Director mode (`director.py`) wraps the same scripts in gated stages, each with 
 choice recorded in `project.json`: `reference.py` → `ref/reference.json` · `blockout.py` × 4 →
 `still.py --target clay --mask` → `critic.py --composition-only` → `contact_sheet.py` · `lookdev.py` × 4
 on the picked blockout → `still.py --mask` → `critic.py --reference` → sheet · `asset_swap.py` on the
-picked look → plate → critic → reference-vs-build sheet · `forge.py --scene` on the picked build. A
-stage only runs when every earlier stage is picked or skipped; re-running a stage clears later picks.
+picked look → plate → critic → reference-vs-build sheet · optional `animate.py` × variants on the
+picked build (`motion.py` does the physics) → `guide.py` → `sound.py` on `<out>.motion.json` → sheet
+· `forge.py --scene` on the last pick (`--move baked` after animate), or `render_sequence.py` →
+`encode_delivery.py --audio` for `--film`. A stage only runs when every earlier stage is picked or
+skipped (an optional stage that never ran is passed over); re-running a stage clears later picks.
 The critic and the sheets read pixels through ffmpeg (`imgstats.py`), so they run in plain Python.
 
 A finished film, on request: `shotlist.json` → `plan.py` → `render_sequence.py` → `encode_delivery.py` → `qc_report.py`.

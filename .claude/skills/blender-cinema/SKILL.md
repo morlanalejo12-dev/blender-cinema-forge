@@ -1,10 +1,10 @@
 ---
 name: blender-cinema
-description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models) — one command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a Director mode that designs in stages (reference, grey blockout, four looks, real assets) with a contact sheet and a critic score at every gate, a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI, shot lists, looks, moodboards, references, or says a result looks generic or bland.
+description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models) — one command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a Director mode that designs in stages (reference, grey blockout, four looks, real assets, optional physical motion) with a contact sheet and a critic score at every gate, physical motion (a car passing, a drone landing: speed limits, wheels, tilt, chase camera, handheld shake) with sound designed from the motion (Doppler, distance, pan, -14 LUFS), a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI, shot lists, looks, moodboards, references, a car, drone or vehicle moving, Doppler or engine sound, or says a result looks generic or bland.
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   pipeline: "brief>reference>blockout>looks>build>animate>render>comp>sound>qc>deliver"
 ---
 
@@ -59,6 +59,12 @@ python3 scripts/director.py looks --dir projects/P             # 4 looks on that
 python3 scripts/director.py build --dir projects/P             # real model in the chosen look, vs the reference
 python3 scripts/director.py deliver --dir projects/P --move orbit --model kling
 ```
+
+When the subject itself must move (a car passing, a drone landing), add the optional `animate`
+stage after build: `director.py animate --dir projects/P --rig vehicle --path pass_by` makes
+calm / normal / aggressive variants with a grey preview and sound from the motion; after the pick,
+`deliver` makes a reference pack of the baked motion, or `deliver --film` renders it with the
+sound. Rigs, paths, camera modes and the sound: `references/motion.md`.
 
 After each stage open the sheet, describe each option in plain words with the critic's read, ask
 which one, and run the next stage only after the pick. The critic (`scripts/critic.py`) informs;
@@ -139,6 +145,9 @@ HDRI for ambient plus at least one motivated key. Never Filmic on new work.
 - Speeds, holds and rigs per move: `references/camera-moves.md`. Pan/orbit ≤ HFOV/7 deg/s
   (5.66 at 50 mm); with easing the peak is 1.5× the average.
 - Check arcs in the graph editor, not the viewport.
+- A subject that moves by itself (vehicle, drone, object): `scripts/animate.py` keys it with speed,
+  braking and cornering limits, wheels or props and a camera that keeps, tracks or chases it;
+  `forge.py --move baked --scene` packs it (`references/motion.md`).
 
 ## Phase 7 — Lighting
 
@@ -183,6 +192,8 @@ Blender compositor or Resolve. Order: denoise → grade → bloom/glare → lens
 ## Phase 10 — Sound (films only)
 
 Per `references/sound-design.md`. Master to −14 LUFS integrated, true peak ≤ −1 dBTP.
+For animated subjects `scripts/sound.py` designs it from the motion (Doppler, distance, pan,
+whoosh at the closest approach) and masters it; bring CC0 loops with `--engine` / `--ambience`.
 
 ## Phase 11 — QC (films only)
 
@@ -231,6 +242,7 @@ build over budget (merge objects, share materials), a crushed plate (lift the fl
 Load only what the step needs, one file at a time. Paths are relative to this skill folder.
 
 - `references/director.md` — Director mode: stages, gates, looks, the critic, proxies and real assets
+- `references/motion.md` — physical motion (vehicle, drone, object), paths, camera, sound from the motion
 - `references/intake.md` — the six questions, defaults and rules (Phase 1)
 - `references/video-models.md` — carry modes, the four packs, baked moves, guide clips, your own model
 - `references/higgsfield.md` — plates for image-to-video: targets, presets, prompt formula, failures
