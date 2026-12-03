@@ -2,7 +2,7 @@
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["mcp-for-blender"],
+      "args": ["mcp-for-blender==2.3.4"],
       "env": {
         "BLENDER_MCP_SAFE_MODE": "1",
         "BLENDER_HOST": "localhost",
