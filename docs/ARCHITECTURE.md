@@ -11,6 +11,14 @@ intake → `brief.json` → `build_scene.py` (budget + layer contrast, optional 
 (guide, depth and mask clips, `camera.json`) → `plate_lint.py` → `pack_shot.py --model` → upload to the
 video model. `forge.py` runs the chain and stops at the first non-zero exit.
 
+Director mode (`director.py`) wraps the same scripts in gated stages, each with an artefact and a
+choice recorded in `project.json`: `reference.py` → `ref/reference.json` · `blockout.py` × 4 →
+`still.py --target clay --mask` → `critic.py --composition-only` → `contact_sheet.py` · `lookdev.py` × 4
+on the picked blockout → `still.py --mask` → `critic.py --reference` → sheet · `asset_swap.py` on the
+picked look → plate → critic → reference-vs-build sheet · `forge.py --scene` on the picked build. A
+stage only runs when every earlier stage is picked or skipped; re-running a stage clears later picks.
+The critic and the sheets read pixels through ffmpeg (`imgstats.py`), so they run in plain Python.
+
 A finished film, on request: `shotlist.json` → `plan.py` → `render_sequence.py` → `encode_delivery.py` → `qc_report.py`.
 
 ## Why simple scenes

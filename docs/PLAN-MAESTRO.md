@@ -4,6 +4,29 @@
 > Escrito el 2026-12-03, sobre la base de la v1.6.0, de la comparación con `mromidev/claude-blender-skills`
 > y de los comentarios del post (edgymundo, achwan_28, janstegu).
 
+## Estado (actualizado 2026-12-03, v1.7.0)
+
+| Fase | Estado | Qué quedó |
+|---|---|---|
+| 0 Fundaciones | ✅ hecha | `project.py`, `imgstats.py`, `contact_sheet.py`, tests |
+| 1 Director mínimo | ✅ hecha | `director.py`, `reference.py`, `blockout.py`, `lookdev.py` + 8 looks |
+| 2 Assets de prueba | ✅ hecha (núcleo) | `asset_swap.py` con encuadre conservado, CREDITS.md, aviso de malla generada |
+| 3 El crítico | 🟡 parcial | `critic.py` funciona; falta calibrarlo con 60 imágenes etiquetadas y la prueba a ciegas |
+| 4 Movimiento y sonido | ⬜ pendiente | |
+| 5 Biblioteca | 🟡 empezada | 8 looks de 30; arquetipos siguen en 5 |
+| 6 Modo película | ⬜ pendiente | |
+| 7 Ecosistema | ⬜ pendiente | |
+
+**Dos decisiones que cambiaron respecto del plan original:**
+
+1. **Una sola skill, no una suite de cinco.** Las skills se instalan copiando una carpeta; cinco
+   carpetas que se llaman entre sí se rompen en cuanto alguien copia una sola. El modo Director vive
+   dentro de `blender-cinema` (sección en `SKILL.md` + `references/director.md`), y se activa solo
+   cuando hace falta.
+2. **Sin paquete `cinemaforge/` aparte.** Por la misma razón, los módulos compartidos (`project.py`,
+   `imgstats.py`, `critic.py`...) son scripts de la skill que se importan entre sí, igual que
+   `framing.py` o `clierr.py`. Todo corre con Python puro + ffmpeg fuera de Blender (sin numpy).
+
 ---
 
 ## 1. El problema a resolver
@@ -139,19 +162,19 @@ por semana). Cada fase termina con una versión publicada, un video o post y una
 
 ### Fase 0: Fundaciones (v1.6.x, 1 a 2 semanas)
 
-- [ ] Paquete `cinemaforge/` con `project.py` y el schema de `project.json`; tests sin Blender.
+- [x] Paquete `cinemaforge/` con `project.py` y el schema de `project.json`; tests sin Blender.
 - [ ] Migrar 3 o 4 helpers compartidos (búsqueda de Blender, errores de CLI, framing) al paquete.
-- [ ] `contact_sheet.py`: N imágenes → una hoja con etiquetas (se usa en todas las etapas).
-- [ ] Decidir los nombres definitivos de las skills y escribir sus `description`.
+- [x] `contact_sheet.py`: N imágenes → una hoja con etiquetas (se usa en todas las etapas).
+- [x] Decidir los nombres definitivos de las skills y escribir sus `description`.
 - **Listo cuando:** `pytest` pasa, los CLIs actuales funcionan igual (los tests de `forge` siguen en verde).
 
 ### Fase 1: Director mínimo (v1.7, 3 a 4 semanas) ← el golpe de efecto
 
-- [ ] `reference.py`: imágenes o un "norte" de texto → paleta dominante, rango de valores y temperatura.
-- [ ] `blockout.py`: 3 composiciones en gris (lente, altura y regla de tercios distintas) desde el brief.
-- [ ] `lookdev_variants.py`: 4 looks sobre la misma cámara, a baja calidad, con una hoja de contactos.
-- [ ] Biblioteca inicial de looks: 8 looks como JSON (luz, mundo, niebla, exposición, lente).
-- [ ] Skill `blender-director` con los gates y las preguntas que hace en cada uno.
+- [x] `reference.py`: imágenes o un "norte" de texto → paleta dominante, rango de valores y temperatura.
+- [x] `blockout.py`: 3 composiciones en gris (lente, altura y regla de tercios distintas) desde el brief.
+- [x] `lookdev_variants.py`: 4 looks sobre la misma cámara, a baja calidad, con una hoja de contactos.
+- [x] Biblioteca inicial de looks: 8 looks como JSON (luz, mundo, niebla, exposición, lente).
+- [x] Skill `blender-director` con los gates y las preguntas que hace en cada uno.
 - [ ] Video: "le pedí lo mismo que en el post viral, pero por etapas" (responde al comentario de edgymundo).
 - **Listo cuando:** de una idea a un look elegido en menos de 15 minutos en una laptop, con 3 o más
   decisiones humanas registradas en `project.json`.
@@ -159,20 +182,20 @@ por semana). Cada fase termina con una versión publicada, un video o post y una
 ### Fase 2: Assets de prueba y reemplazo (v1.8, 3 semanas)
 
 - [ ] `proxy.py`: volúmenes primitivos con la escala real del objeto (tabla de tamaños de referencia).
-- [ ] `asset_swap.py`: reemplazar un proxy por un asset real conservando la posición, la escala, la
+- [x] `asset_swap.py`: reemplazar un proxy por un asset real conservando la posición, la escala, la
       orientación y el contacto con el suelo.
-- [ ] Política de assets generados: imagen a 3D solo como proxy o en planos lejanos; avisar si un
+- [x] Política de assets generados: imagen a 3D solo como proxy o en planos lejanos; avisar si un
       modelo generado ocupa más del 15 % del cuadro.
-- [ ] `CREDITS.md` automático en cada cambio de asset.
+- [x] `CREDITS.md` automático en cada cambio de asset.
 - [ ] Guía para el caso de achwan_28: "por qué tu malla de Gemini se ve pobre y qué hacer".
 - **Listo cuando:** una escena pasa de proxies a assets reales con un comando, sin objetos flotando
   (test de contacto con el suelo).
 
 ### Fase 3: El crítico (v1.9, 3 a 4 semanas)
 
-- [ ] Métricas sin IA: contraste de valor por capa, variedad de la paleta, legibilidad de la silueta
+- [x] Métricas sin IA: contraste de valor por capa, variedad de la paleta, legibilidad de la silueta
       (con la máscara), regla de tercios y espacio negativo, separación de profundidad.
-- [ ] Parecido con la referencia: distancia de paleta, histograma de valores e imágenes lado a lado.
+- [x] Parecido con la referencia: distancia de paleta, histograma de valores e imágenes lado a lado.
 - [ ] Puntaje de genericidad de 0 a 1 con umbrales calibrados sobre 30 imágenes "genéricas" y 30 "con
       intención" etiquetadas a mano.
 - [ ] Revisión con visión: Claude mira la hoja de contactos y escribe 3 problemas concretos y

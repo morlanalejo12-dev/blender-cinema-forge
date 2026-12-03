@@ -4,6 +4,35 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-03
+
+### Added
+
+- **Director mode** (`director.py`, `references/director.md`): a shot built in stages, reference →
+  blockout → looks → build → deliver, with a contact sheet and a critic score per candidate and a
+  pick with its reason at every gate (`project.py`, `project.json`). `skip` and `pivot` are
+  recorded; re-running a stage clears later picks.
+- `blockout.py`: four compositions in grey (as built, low wide on the left third, tele with negative
+  space on the right third, high three-quarter), solved by the framing solver, never under the floor.
+- `lookdev.py` and eight looks in `presets/lookdev/` (high key, low key rim, golden hour, blue hour,
+  sodium night, overcast, backlit haze, neon split): a camera-relative light rig sized to the
+  subject, a world and fog with a scale-independent optical depth. `--suggest` matches the brief in
+  English or Spanish and the reference, then picks the most different looks and a wild card.
+- `critic.py` + `imgstats.py`: a generic score from six measurements (tonal range, midtones,
+  separation, modelling, colour idea, placement), a reference match (palette Delta E, value
+  histogram, warmth) and one concrete fix per failing term. ffmpeg only.
+- `reference.py`: palette, value and warmth of the reference images; the images stay local.
+- `contact_sheet.py`: lettered grids and reference-vs-build comparisons at the render's aspect.
+- `asset_swap.py`: the proxy subject becomes the real model with the same footprint and floor, the
+  camera moving along its axis to keep the framing; `CREDITS.md` line per swap; generated meshes
+  flagged when they fill more than 15% of the frame.
+- `forge.py --scene` and `--profile`: deliver a pack from a Director build.
+
+### Fixed
+
+- `still.py --mask`: fog volumes were made holdouts and leaked into the subject mask; volume-only
+  objects are now hidden in the mask pass.
+
 ### Added
 
 - `showcase/`: four before/after videos made with the skill (CALVING, ASCENT, RETAKE, FLOODLINE), each

@@ -129,6 +129,29 @@ done
 grep -o '[0-9.]*% coverage' "$TMP/batch.log" | python3 -c "import sys; c=float(sys.stdin.read().split('%')[0]); print(f'  9:16 subject coverage {c}%'); sys.exit(0 if 3 < c < 60 else 1)" ||
   { echo "FAIL: vertical framing"; exit 1; }
 
+echo "== director: reference, blockout, looks, build with your model, deliver"
+D="$TMP/director"
+drun() { python3 "$SK/scripts/director.py" "$@" >"$TMP/director.log" 2>&1 || { cat "$TMP/director.log"; echo "FAIL: director $1"; exit 1; }; }
+drun init --dir "$D" --subject "a stone head" --purpose packshot --north "museum at night, cold, dramatic" \
+  --ref "$ROOT/showcase/calving/poster.jpg"
+python3 "$SK/scripts/director.py" looks --dir "$D" >/dev/null 2>&1 && { echo "FAIL: looks ran before a blockout pick"; exit 1; }
+drun blockout --dir "$D" --comps A C --long-edge 320 --samples 4
+[ -s "$D/blockout/sheet.jpg" ] || { echo "FAIL: no blockout sheet"; exit 1; }
+drun pick --dir "$D" --stage blockout --choice C --why "negative space"
+drun looks --dir "$D" --looks low_key_rim,sodium_night --long-edge 320 --samples 4
+not_black "$D/looks/low_key_rim/start_0001.png"
+drun pick --dir "$D" --stage looks --choice low_key_rim --why "one shape against black"
+drun build --dir "$D" --subject-file "$TMP/model.glb" --credit "Suzanne, Blender Foundation" --long-edge 640 --samples 8
+grep -q "camera moved along its axis" "$TMP/director.log" || { cat "$TMP/director.log"; echo "FAIL: build did not keep the framing"; exit 1; }
+grep -q "Suzanne" "$D/build/CREDITS.md" || { echo "FAIL: no credit line"; exit 1; }
+drun pick --dir "$D" --stage build --choice final --why "matches"
+drun deliver --dir "$D" --move orbit --model kling --seconds 2 --force
+for f in start_0001.png end_0048.png kling.json; do
+  [ -s "$D/deliver/orbit_kling/$f" ] || { cat "$TMP/director.log"; echo "FAIL: director pack missing $f"; exit 1; }
+done
+python3 "$SK/scripts/project.py" --dir "$D" | grep -q "deliver   done" || { echo "FAIL: project not delivered"; exit 1; }
+echo "  director: $(python3 "$SK/scripts/project.py" --dir "$D" | grep -c picked) stages picked, pack delivered"
+
 echo "== templates"
 for t in "$SK"/templates/*/shotlist.json; do
   python3 "$SK/scripts/plan.py" "$t" >/dev/null || { echo "FAIL: plan $t"; exit 1; }

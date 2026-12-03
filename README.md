@@ -54,6 +54,29 @@ pack per shot (`packs/S010`, `packs/S020`, ...) from a [shot list](.claude/skill
 Blender does not need to be on PATH: forge finds it in the usual install folders, or set `BLENDER` to
 the executable. On Windows, run the commands with `py` or `python` instead of `python3`.
 
+## Director mode: design in stages, not "magic generic city"
+
+Ask for a scene in one go and you get the average scene. Director mode builds it the way a designer
+does, and stops at every gate for you to choose:
+
+```bash
+python3 $S/scripts/director.py init --dir projects/docks --subject "a container crane" \
+    --north "night docks in the rain" --ref frame.jpg --purpose establishing
+python3 $S/scripts/director.py blockout --dir projects/docks     # 4 compositions in grey
+python3 $S/scripts/director.py pick --dir projects/docks --stage blockout --choice C --why "negative space"
+python3 $S/scripts/director.py looks --dir projects/docks        # 4 looks on that framing
+python3 $S/scripts/director.py build --dir projects/docks --subject-file crane.glb --credit "..."
+python3 $S/scripts/director.py deliver --dir projects/docks --move orbit --model kling
+```
+
+Every stage renders a contact sheet and scores each option with a critic that measures what makes
+an image generic (flat values, mid-grey mass, no separation, flat modelling, no colour idea,
+default framing) and how close it is to your reference, with one concrete fix per problem. Looks
+are suggested to differ on purpose, with a wild card. Your model enters last, onto the framing and
+light you already chose. Everything you picked, and why, is in `project.json`. In Claude Code: "use
+Director mode" or just say the first try looked generic. How it works:
+[`references/director.md`](.claude/skills/blender-cinema/references/director.md).
+
 ## Why it helps
 
 - **The camera does exactly what you asked.** `move.py` bakes the move (dolly, truck, crane, orbit, pan,
@@ -110,6 +133,10 @@ Setup: [`INSTALL.md`](INSTALL.md). Walkthrough: [`TUTORIAL.md`](TUTORIAL.md).
 | `scripts/plate_lint.py` | Plate QC with `plate`/`clay`/`packshot` profiles: aspect, centre levels, clipping, margin |
 | `scripts/pack_shot.py` | Packs for `higgsfield`, `kling`, `generic` and `reference` |
 | `scripts/framing.py` | Distance for a framing, FOV, dolly zoom, pan speed limit |
+| `scripts/director.py` | Director mode: reference, blockout, looks, build and deliver stages with picks, reasons and `project.json` |
+| `scripts/critic.py` · `imgstats.py` | Generic score with concrete fixes, reference match; ffmpeg only, no numpy |
+| `scripts/blockout.py` · `lookdev.py` | Four grey compositions; eight camera-relative looks (`presets/lookdev/`) |
+| `scripts/reference.py` · `contact_sheet.py` · `asset_swap.py` | Reference palette, lettered sheets, proxy to real model with framing kept and `CREDITS.md` |
 | `SKILL.md` + `references/` | Twelve phases, four gates; intake, camera moves, perspective, video models, MCP backends |
 | `scripts/selfcheck.sh` | Every path above end to end, plus the film colour paths; runs in CI on Blender 4.2, 4.5 and 5.2 |
 | `scripts/render_sequence.py` · `encode_delivery.py` | Optional, for a finished film only: DPX master, ProRes, H.264 |

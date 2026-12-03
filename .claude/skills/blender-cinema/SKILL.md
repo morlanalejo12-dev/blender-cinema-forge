@@ -1,11 +1,11 @@
 ---
 name: blender-cinema
-description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models) — one command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI or shot lists.
+description: Blender scenes built to be animated by video models (Higgsfield, Kling, any image-to-video, and reference-to-video models) — one command from an idea or your own 3D model (glb, obj, fbx, stl, usd) to a checked pack - a Director mode that designs in stages (reference, grey blockout, four looks, real assets) with a contact sheet and a critic score at every gate, a short intake interview, minimal scenes with clean silhouettes and three depth layers, baked camera moves with matching start and end frames, a subject mask, a grey guide clip with depth, mask and per-frame camera JSON, and a prompt pack - plus end-to-end film production via MCP and headless bpy when asked (shotlist, look development, lighting, animation, GPU rendering, compositing, sound, QC, delivery). Use whenever the user asks to create, animate, render or improve a 3D shot, plate, keyframe, camera move, product film or animation in Blender, or mentions Blender, MCP, Cycles, EEVEE, plates, keyframes, start or end frames, Higgsfield, Kling, Seedance, reference video, guide clips, camera paths, HDRI, shot lists, looks, moodboards, references, or says a result looks generic or bland.
 license: MIT
 compatibility: Blender 4.2+, Python 3.10+, ffmpeg, uv. GPU with OptiX/HIP/Metal recommended.
 metadata:
-  version: "1.6.0"
-  pipeline: "brief>shotlist>previz>blockout>lookdev>animate>light>render>comp>sound>qc>deliver"
+  version: "1.7.0"
+  pipeline: "brief>reference>blockout>looks>build>animate>render>comp>sound>qc>deliver"
 ---
 
 # Blender Cinema
@@ -28,6 +28,8 @@ hero frame, a turntable, a product shot, or a full film on request.
 5. **Never two moves.** A plate that carries the camera move gets a hold preset (`pack_shot.py` decides).
 6. **Licence manifest for every external asset.** No asset enters a scene without a `CREDITS.md` line.
 7. **Never fake a result.** If you did not render or measure it, say so.
+8. **Options before decisions.** When the look matters, show alternatives on a contact sheet and
+   let the person choose; never pick for them silently.
 
 ## Fast path: one command
 
@@ -43,6 +45,24 @@ python3 scripts/forge.py --shots shotlist.json --model kling --out packs   # one
 moves the camera (one thing only). Which to choose, and what each pack holds:
 `references/video-models.md`. If a step fails, forge stops and prints that step's message: fix it there
 and rerun. Use the phases when the user wants control over a step or a film.
+
+## Director mode: design in stages
+
+When the person cares how it looks ("like this reference", "not generic", "cinematic", a first
+plate that came back bland), build it in stages and stop at every gate:
+
+```bash
+python3 scripts/director.py init --dir projects/P --subject "..." --north "one sentence" [--ref a.jpg] [--subject-file m.glb]
+python3 scripts/director.py blockout --dir projects/P          # 4 compositions in grey + sheet + critic
+python3 scripts/director.py pick --dir projects/P --stage blockout --choice B --why "their words"
+python3 scripts/director.py looks --dir projects/P             # 4 looks on that framing
+python3 scripts/director.py build --dir projects/P             # real model in the chosen look, vs the reference
+python3 scripts/director.py deliver --dir projects/P --move orbit --model kling
+```
+
+After each stage open the sheet, describe each option in plain words with the critic's read, ask
+which one, and run the next stage only after the pick. The critic (`scripts/critic.py`) informs;
+the person decides. Full procedure, looks, critic and asset rules: `references/director.md`.
 
 ## Backend
 
@@ -210,6 +230,7 @@ build over budget (merge objects, share materials), a crushed plate (lift the fl
 
 Load only what the step needs, one file at a time. Paths are relative to this skill folder.
 
+- `references/director.md` — Director mode: stages, gates, looks, the critic, proxies and real assets
 - `references/intake.md` — the six questions, defaults and rules (Phase 1)
 - `references/video-models.md` — carry modes, the four packs, baked moves, guide clips, your own model
 - `references/higgsfield.md` — plates for image-to-video: targets, presets, prompt formula, failures
@@ -225,5 +246,5 @@ Load only what the step needs, one file at a time. Paths are relative to this sk
 - `references/assets-and-licensing.md` — free sources, CC0, attribution
 - `references/troubleshooting.md` — symptom → cause → fix
 - `templates/<name>/` — brief, shotlist and procedural `scene.py` (the rich scenes)
-- `presets/` — camera, light and look JSON for `scripts/apply_preset.py`; `higgsfield_map.json`
+- `presets/` — camera, light and look JSON for `scripts/apply_preset.py`; `lookdev/` looks for Director mode; `higgsfield_map.json`
 - `cookbook/` — six recipes with a definition of done
