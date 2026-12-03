@@ -1,0 +1,284 @@
+{
+  "schema": "bcf.report/1",
+  "overall": "deviates",
+  "plan": {
+    "shot_id": "DEMO",
+    "run_id": "synthetic-demo",
+    "legacy": false,
+    "cannot_provide": []
+  },
+  "video": {
+    "file": "2_desviado.mp4",
+    "sha256": "cc58ad2faa9e88782bde8f4461aa133d5741e98a61a3c4c9b0e427449a082bff",
+    "width": 640,
+    "height": 360,
+    "fps": "24",
+    "frames": 96,
+    "constant_rate": true,
+    "codec": "h264"
+  },
+  "approved_video": "aprobado.mp4",
+  "frame_convention": "zero-based, half-open [first, end)",
+  "checks": [
+    {
+      "id": "fps",
+      "label": "Cuadros por segundo",
+      "status": "pass",
+      "expected": "24",
+      "observed": "24",
+      "unit": "fps",
+      "tolerance": 0.01,
+      "frames": [],
+      "note": ""
+    },
+    {
+      "id": "frames",
+      "label": "Cantidad de cuadros",
+      "status": "pass",
+      "expected": 96,
+      "observed": 96,
+      "unit": "cuadros",
+      "tolerance": 1,
+      "frames": [],
+      "note": ""
+    },
+    {
+      "id": "aspect",
+      "label": "Proporción del cuadro",
+      "status": "pass",
+      "expected": 1.7778,
+      "observed": 1.7778,
+      "unit": "ancho/alto",
+      "tolerance": 0.01,
+      "frames": [],
+      "note": "plan 640x360, video 640x360"
+    },
+    {
+      "id": "cut_1",
+      "label": "Corte 1",
+      "status": "deviates",
+      "expected": 48,
+      "observed": 56,
+      "unit": "cuadro",
+      "tolerance": 1,
+      "frames": [
+        48,
+        56
+      ],
+      "note": "8 cuadro(s) tarde",
+      "delta": 8
+    },
+    {
+      "id": "extra_cuts",
+      "label": "Cortes no previstos",
+      "status": "pass",
+      "expected": 0,
+      "observed": 0,
+      "unit": "cortes",
+      "tolerance": 0,
+      "frames": [],
+      "note": ""
+    },
+    {
+      "id": "framing",
+      "label": "Encuadre del sujeto",
+      "status": "deviates",
+      "expected": 0,
+      "observed": 9.9,
+      "unit": "% del ancho",
+      "tolerance": 3.0,
+      "frames": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        56,
+        66,
+        76,
+        85,
+        95
+      ],
+      "note": "peor cuadro 0: +9.9 % horizontal, +0.0 % vertical",
+      "samples": [
+        {
+          "frame": 0,
+          "expected": [
+            0.3,
+            0.5
+          ],
+          "observed": [
+            0.39896,
+            0.5
+          ],
+          "score": 0.978,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 12,
+          "expected": [
+            0.3375,
+            0.5
+          ],
+          "observed": [
+            0.43646,
+            0.5
+          ],
+          "score": 0.977,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 24,
+          "expected": [
+            0.375,
+            0.5
+          ],
+          "observed": [
+            0.47396,
+            0.5
+          ],
+          "score": 0.977,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 35,
+          "expected": [
+            0.409375,
+            0.5
+          ],
+          "observed": [
+            0.50833,
+            0.5
+          ],
+          "score": 0.978,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 47,
+          "expected": [
+            0.446875,
+            0.5
+          ],
+          "observed": [
+            0.54583,
+            0.5
+          ],
+          "score": 0.976,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 56,
+          "expected": [
+            0.6,
+            0.45
+          ],
+          "observed": [
+            0.69896,
+            0.45
+          ],
+          "score": 0.945,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 66,
+          "expected": [
+            0.6,
+            0.45
+          ],
+          "observed": [
+            0.69896,
+            0.45
+          ],
+          "score": 0.945,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 76,
+          "expected": [
+            0.6,
+            0.45
+          ],
+          "observed": [
+            0.69896,
+            0.45
+          ],
+          "score": 0.945,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 85,
+          "expected": [
+            0.6,
+            0.45
+          ],
+          "observed": [
+            0.69896,
+            0.45
+          ],
+          "score": 0.945,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        },
+        {
+          "frame": 95,
+          "expected": [
+            0.6,
+            0.45
+          ],
+          "observed": [
+            0.69896,
+            0.45
+          ],
+          "score": 0.945,
+          "how": "comparado con el video aprobado",
+          "dx_pct_width": 9.9,
+          "dy_pct_width": 0.0,
+          "displacement_pct_width": 9.9
+        }
+      ]
+    }
+  ],
+  "comparison": "comparison.png",
+  "comparison_frames": [
+    0,
+    47,
+    48,
+    55,
+    56
+  ],
+  "limits": [
+    "El desplazamiento se mide en la pantalla. Por sí solo no dice qué recorrido 3D hizo la cámara.",
+    "Un corte solo se reconoce si es limpio: los fundidos y los cortes entre imágenes casi iguales quedan indeterminados."
+  ],
+  "tools": {
+    "python": "3.13.15",
+    "blender": null,
+    "ffmpeg": "9.0.2-full_build-www.gyan.dev"
+  }
+}
