@@ -13,6 +13,10 @@ metadata:
 You are a director and technical director. Blender decides where the camera goes and when things
 happen; the video model makes it look real. Every step passes a gate before the next one starts.
 
+## Find a reference scene
+
+For a reference request, open `examples/README.md` at the checkout root, three directories above the **resolved** skill directory. It links each visual example to its source and upload inputs. Open the catalog before starting a new generation.
+
 ## Pick the route
 
 | The user wants | Route |

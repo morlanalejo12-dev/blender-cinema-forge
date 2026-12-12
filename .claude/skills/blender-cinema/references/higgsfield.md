@@ -73,9 +73,9 @@ The verified hold is **`Static`**: "Hold" does not exist on the page. `hold_pres
 
 1. Subject and action, in plain words.
 2. Camera direction (omitted when the pair already carries the move).
-3. What must stay identical: geometry, label, logo, light.
+3. List visible features to preserve. Include text or branding when specified in the brief.
 4. Speed in words (slow / moderate / fast).
-5. `No change of scale of the subject.`
+5. `Preserve the physical proportions of the subject throughout the shot.`
 
 ## What to lock and what to leave
 

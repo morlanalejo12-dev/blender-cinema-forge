@@ -10,13 +10,13 @@ Kling image-to-video. These field names come from the ComfyUI and AI SDK docs
 ```text
 a lighthouse on a sea cliff at sunset.
 The camera move is already in the keyframes; add no camera motion.
-Keep identical: shape, proportions, label, lighting.
+Keep identical: tower proportions, roof silhouette, coastline and sunset lighting.
 Speed: slow and steady.
-No change of scale of the subject.
+Preserve the physical proportions of the subject throughout the shot.
 ```
 
 ```text
-morphing, subject changes shape, warping at the frame edges, label or logo changes, text distortion, flicker, scale change, camera drift, extra objects, melting, jitter
+morphing, subject changes shape, warping at the frame edges, flicker, camera drift, extra objects, melting, jitter
 ```
 
 ## plate_lint (plate)

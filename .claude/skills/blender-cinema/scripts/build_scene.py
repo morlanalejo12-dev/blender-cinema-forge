@@ -207,7 +207,8 @@ def portrait_stage(k):
 def interior_corridor(k):
     L = PALETTE["interior_corridor"]
     k.world_color((0.0, 0.0, 0.0))
-    walls = k.material("mid", L["mid"], rough=0.5)
+    # A low ambient term keeps unlit surfaces readable in the Eevee guide plate.
+    walls = k.material("mid", L["mid"], rough=0.5, emission=L["mid"], strength=0.09)
     for name, loc, rot, size in (
         ("FLOOR", (0, 8, 0), (0, 0, 0), (3, 16)),
         ("CEILING", (0, 8, 3), (math.radians(180), 0, 0), (3, 16)),
@@ -216,7 +217,8 @@ def interior_corridor(k):
     ):
         p = obj(bpy.ops.mesh.primitive_plane_add, name, walls, size=1, location=loc, rotation=rot)
         p.scale = (size[0], size[1], 1)
-    ribs = k.material("ribs", (0.04, 0.04, 0.045), rough=0.4)
+    rib_color = (0.04, 0.04, 0.045)
+    ribs = k.material("ribs", rib_color, rough=0.4, emission=rib_color, strength=0.3)
     for side, x in (("L", -1.4), ("R", 1.4)):
         rib = obj(bpy.ops.mesh.primitive_cube_add, f"RIBS_{side}", ribs, location=(x, 1, 1.5))
         rib.scale = (0.08, 0.08, 1.5)

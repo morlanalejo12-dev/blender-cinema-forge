@@ -93,10 +93,11 @@ def test_map_only_holds_verified_names_or_prompt_only():
             assert e["library"], move
 
 
-def test_prompt_has_no_scale_change_line_and_no_style_words():
+def test_prompt_preserves_physical_proportions_and_explicit_keep_fields():
     _, entry = pack.resolve("orbit")
     text = pack.prompt_text("a glass bottle", entry, "label, cap", "slow")
-    assert "No change of scale" in text and "Keep identical: label, cap." in text
+    assert "No change of scale" not in text and "scale change" not in pack.NEGATIVE
+    assert "physical proportions" in text and "Keep identical: label, cap." in text
     assert not re.search(r"cinematic|epic|stunning|beautiful", text, re.I)
 
 

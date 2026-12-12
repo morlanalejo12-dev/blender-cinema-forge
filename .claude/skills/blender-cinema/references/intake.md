@@ -6,7 +6,7 @@ and writes `brief.json`, validated against `assets/brief.schema.json`.
 | # | Question | Default |
 | --- | --- | --- |
 | 1 | What is the subject? | none: this one is required |
-| 2 | What is the shot for? packshot / hero / establishing / character / abstract | hero |
+| 2 | What is the shot for? packshot / hero / establishing / interior / character / abstract | hero |
 | 3 | What will the video model do? A verified preset name or "no movement" | no movement |
 | 4 | Aspect and target duration? | 16:9, 5 s |
 | 5 | What must stay identical? | geometry and light |
@@ -28,8 +28,7 @@ and writes `brief.json`, validated against `assets/brief.schema.json`.
 | hero, character | `portrait_stage` |
 | establishing | `landscape_layer` |
 | abstract | `abstract_loop` |
-
-`interior_corridor` has no intake purpose: pass `--archetype interior_corridor` to `build_scene.py`.
+| interior | `interior_corridor` |
 
 ## Automation
 

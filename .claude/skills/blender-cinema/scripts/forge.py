@@ -40,6 +40,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import blenderbin  # noqa: E402
+import intake  # noqa: E402
 import manifest  # noqa: E402
 import move as move_mod  # noqa: E402  (pure math part; no bpy needed)
 import pack_shot  # noqa: E402
@@ -275,9 +276,9 @@ def main():
     ap.add_argument(
         "--purpose",
         default="packshot",
-        choices=["packshot", "hero", "establishing", "character", "abstract"],
+        choices=list(intake.ARCHETYPE),
         help="picks the set: packshot=product_void, hero/character=portrait_stage, "
-        "establishing=landscape_layer, abstract=abstract_loop (default: packshot)",
+        "establishing=landscape_layer, interior=interior_corridor, abstract=abstract_loop (default: packshot)",
     )
     ap.add_argument(
         "--move", default="static", help="move key or alias from presets/higgsfield_map.json"
@@ -313,7 +314,7 @@ def main():
     ap.add_argument("--no-preflight", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument(
         "--keep",
-        default="shape, proportions, label, lighting",
+        default="geometry and light",
         help="what the prompt asks the model to keep identical",
     )
     ap.add_argument(

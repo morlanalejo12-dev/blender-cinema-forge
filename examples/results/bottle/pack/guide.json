@@ -4,6 +4,8 @@
     120
   ],
   "fps": 24.0,
+  "fps_ratio": "24",
+  "frame_count": 120,
   "seconds": 5.0,
   "resolution": [
     1280,
@@ -15,6 +17,11 @@
     "mask_clip": "mask.mp4",
     "camera": "camera.json"
   },
+  "depth_range_m": [
+    3.0549,
+    5.8156
+  ],
+  "depth_encoding": "near white, far black, linear in view depth, then sRGB transfer",
   "move": {
     "move": "orbit",
     "seconds": 5.0,

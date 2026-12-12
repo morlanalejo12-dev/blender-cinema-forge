@@ -30,6 +30,7 @@ ARCHETYPE = {
     "establishing": "landscape_layer",
     "character": "portrait_stage",
     "abstract": "abstract_loop",
+    "interior": "interior_corridor",
 }
 QUESTIONS = [  # (field, question, default, closed options or None)
     ("subject", "What is the subject?", None, None),
@@ -37,7 +38,7 @@ QUESTIONS = [  # (field, question, default, closed options or None)
         "purpose",
         "What is the shot for?",
         "hero",
-        ["packshot", "hero", "establishing", "character", "abstract"],
+        list(ARCHETYPE),
     ),
     ("move", 'What will the video model do? A preset name or "no movement".', NO_MOVE, None),
     ("aspect", "Aspect?", "16:9", ["16:9", "9:16", "1:1", "4:5", "2.39:1", "21:9"]),

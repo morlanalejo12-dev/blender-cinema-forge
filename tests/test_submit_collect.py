@@ -53,6 +53,26 @@ def test_seedance_body_drops_notes_and_fills_urls(tmp_path):
     assert submit.API in c and "Authorization: Key ${HF_API_KEY_ID}:${HF_API_KEY_SECRET}" in c
 
 
+def test_higgsfield_instructions_match_inputs_and_preset(tmp_path):
+    pack = _pack(tmp_path, "higgsfield")
+    (pack / "preset.txt").write_text("Static")
+    files = {"start": "a.png", "end": "b.png"}
+    text = "\n".join(submit.instructions(str(pack), "higgsfield", {"files": files}))
+    assert "`a.png` first and `b.png` last" in text and "preset `Static`" in text
+    del files["end"]
+    (pack / "preset.txt").write_text("none")
+    text = "\n".join(submit.instructions(str(pack), "higgsfield", {"files": files}))
+    assert "Upload `a.png` as the image" in text and "Leave the preset empty" in text
+
+
+def test_reference_uses_existing_appearance_frame(tmp_path):
+    pack = _pack(tmp_path, "reference")
+    meta = json.loads((pack / "still.json").read_text())
+    assert "Make a photoreal version" in " ".join(submit.instructions(pack, "reference", meta))
+    (pack / "look.png").touch()
+    assert "Review `look.png`" in " ".join(submit.instructions(pack, "reference", meta))
+
+
 def test_kling_has_fields_but_no_curl(tmp_path):
     p = str(_pack(tmp_path, "kling"))
     text = "\n".join(submit.instructions(p, "kling", json.load(open(f"{p}/still.json"))))

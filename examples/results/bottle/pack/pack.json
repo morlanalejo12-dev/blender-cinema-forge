@@ -1,0 +1,8 @@
+{
+  "model": "reference",
+  "move": "orbit",
+  "moves": "camera",
+  "carried_by": "the reference clip",
+  "preset": null,
+  "subject_motion": null
+}

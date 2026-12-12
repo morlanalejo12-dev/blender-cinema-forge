@@ -4,7 +4,7 @@
   "move": "360 Orbit",
   "aspect": "16:9",
   "duration_s": 5.0,
-  "keep": "shape, proportions, label, lighting",
+  "keep": "bottle silhouette, cap, glass finish and lighting from the approved look frame",
   "brand": {
     "colors": [],
     "text": ""
