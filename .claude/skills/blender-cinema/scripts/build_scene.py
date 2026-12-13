@@ -416,6 +416,7 @@ def import_subject(path):
         mw = o.matrix_world.copy()
         o.parent = None
         o.matrix_world = mw
+    front = front_marker(new, meshes)
     for o in new:
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
@@ -434,11 +435,29 @@ def import_subject(path):
     lo, hi = bounds([sub])
     sub.location += base - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     n_mat = len({s.material for s in sub.material_slots if s.material})
+    if front is not None:  # survives the join; options.py reads it
+        sub["bcf_front"] = front
+        print(f"[subject] FRONT marker: the front faces azimuth {front:.0f} deg")
     print(
         f"[subject] {os.path.basename(path)}: {len(meshes)} mesh(es) joined, "
         f"scale {k:.4g}, {n_mat} material(s), outside the budget (the look is yours)"
     )
     return sub
+
+
+def front_marker(new, meshes):
+    """Azimuth (0 = -Y, +90 = +X) of an empty named FRONT* in the file, seen from the model's
+    centre; None without one. Scale and position do not change a horizontal direction."""
+    marker = next(
+        (o for o in new if o.type == "EMPTY" and o.name.upper().startswith("FRONT")), None
+    )
+    if marker is None:
+        return None
+    lo, hi = bounds(meshes)
+    d = marker.matrix_world.translation - (lo + hi) / 2
+    if math.hypot(d.x, d.y) < 1e-6:
+        return None
+    return math.degrees(math.atan2(d.x, -d.y))
 
 
 def scene_report(archetype, imported=None):

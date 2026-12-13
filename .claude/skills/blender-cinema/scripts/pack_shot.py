@@ -70,11 +70,12 @@ def choose(entry, mapping, has_end):
     return entry["preset"], True
 
 
-def kling_request(key, has_end, models=None):
-    """(request fields, describe_camera) from the documented Kling fields only."""
+def kling_request(key, has_end, models=None, end_file=None):
+    """(request fields, describe_camera) from the documented Kling fields only. With the end
+    plate's file name, the request names the file to upload instead of its role."""
     k = (models or json.load(open(MODELS_JSON, encoding="utf-8")))["kling"]
     if has_end:  # the pair carries the move: no camera_control on top
-        return {k["end_frame_field"]: "end plate", "_note": k["end_frame_note"]}, False
+        return {k["end_frame_field"]: end_file or "end plate", "_note": k["end_frame_note"]}, False
     cc = k["camera_control"]
     axis = cc["moves"].get(key)
     if not axis:
@@ -125,6 +126,35 @@ def prompt_text(subject, entry, keep, speed, describe_camera=True, extra=None, s
             ]
         )
         + "\n"
+    )
+
+
+def option_section(folder):
+    """README lines for a pack made from a camera option (forge.py --choose), else ''."""
+    path = os.path.join(folder, "option.json")
+    if not os.path.exists(path):
+        return ""
+    o = json.load(open(path, encoding="utf-8"))
+    check = o.get("label_check") or {}
+    if "worst_ratio" in check:
+        label = (
+            f"{check['status']}: lowest {check['worst_ratio']:.0%} at frame {check['worst_frame']}, "
+            f"{check['end_ratio']:.0%} at the end, minimum {check['minimum']:.0%} ({check['what']})"
+        )
+    elif "max_angle_deg" in check:
+        label = (
+            f"front {check['status']}: at most {check['worst_angle_deg']:g} deg from the camera "
+            f"(limit {check['max_angle_deg']:g}; {check['what']})"
+        )
+    else:
+        label = check.get("why", "not measured")
+    return (
+        f"\n\n## Camera option {o['id']}\n\n"
+        f"{o['description'][0].upper()}{o['description'][1:]}, chosen on `{o['sheet']}` from the "
+        f"preview run {o['options_run'][:8]}. The plates are rendered from that option's baked "
+        f"camera, checked frame by frame in `scene_move.blend` (path {o['camera_path_sha256'][:12]}).\n\n"
+        f"Label: {label}.\n"
+        f"Choose again: `forge.py --out <this folder> --choose <letter>`; the preview is not rendered again."
     )
 
 
@@ -204,7 +234,7 @@ def main():
         ]
     elif a.model == "kling":
         chosen = None
-        request, describe = kling_request(key, has_end)
+        request, describe = kling_request(key, has_end, end_file=meta["files"].get("end"))
         carried = (
             "the start/end pair"
             if has_end
@@ -216,6 +246,12 @@ def main():
             "- `kling.json`: request fields from the public docs; set them in your client or API call",
             f"  - {request.get('_note', '')}",
         ]
+        if has_end:
+            model_lines.insert(
+                0,
+                f"- Kling: upload `{meta['files']['start']}` as the image and "
+                f"`{meta['files']['end']}` as `{next(iter(request))}` (the end frame)",
+            )
     elif a.model == "generic":
         chosen, describe = None, not has_end
         carried = "the start/end pair" if has_end else "the prompt"
@@ -266,6 +302,7 @@ def main():
         f"- `{f}`: " + ("subject mask, white on black" if role == "mask" else f"{role} keyframe")
         for role, f in meta["files"].items()
     )
+    option = option_section(a.dir)
     write(
         "README.md",
         (
@@ -277,6 +314,7 @@ def main():
             "- `negative.txt`: negative prompt, if the model takes one\n"
             "- `still.json`: frame, camera and lens of the render\n"
             + "\n".join(model_lines)
+            + option
             + f"\n\n## plate_lint (profile {a.profile})\n\n"
             + "\n".join(lint_lines)
             + "\n"
