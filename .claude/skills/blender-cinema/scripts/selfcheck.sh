@@ -122,6 +122,20 @@ python3 "$SK/scripts/demo_compare.py" --out "$TMP/demo" >"$TMP/demo.log" ||
   { cat "$TMP/demo.log"; echo "FAIL: demo_compare"; exit 1; }
 tail -1 "$TMP/demo.log"
 
+echo "== forge --options: two orbits of the demo jar, then the pack of one"
+python3 "$SK/scripts/forge.py" --subject "a jar of marmalade" --subject-file "$ROOT/examples/jar/jar.glb" \
+  --move orbit --model kling --seconds 10 --lens 35 --keep-visible label --options --preview-edge 320 \
+  --out "$TMP/jar" >"$TMP/options.log" 2>&1 || { cat "$TMP/options.log"; echo "FAIL: forge --options"; exit 1; }
+[ -s "$TMP/jar/options/sheet.jpg" ] || { echo "FAIL: no comparison sheet"; exit 1; }
+{ grep -q "A · orbit 21° .*label kept" "$TMP/options.log" &&
+  grep -q "B · orbit 46° .*label turns away" "$TMP/options.log"; } ||
+  { cat "$TMP/options.log"; echo "FAIL: options label check"; exit 1; }
+python3 "$SK/scripts/forge.py" --out "$TMP/jar" --choose A --samples 8 >"$TMP/choose.log" 2>&1 ||
+  { cat "$TMP/choose.log"; echo "FAIL: forge --choose"; exit 1; }
+grep -q "the same 240 frames" "$TMP/choose.log" || { cat "$TMP/choose.log"; echo "FAIL: camera path"; exit 1; }
+python3 "$SK/scripts/manifest.py" "$TMP/jar" --verify >/dev/null || { echo "FAIL: options pack manifest"; exit 1; }
+echo "  A 21° label kept, B 46° label turns away; pack of A on the previewed camera path"
+
 echo "== forge --shots: vertical shot list, rack focus"
 cat >"$TMP/shots.json" <<'EOF'
 {"project": {"title": "t", "duration_s": 2, "aspect": "9:16", "fps": 24, "engine": "CYCLES"},
