@@ -8,6 +8,8 @@ The protocol is in examples/ab/PROTOCOL.md. One row of trials.csv per attempt, f
 Columns: brief, arm (native|forge), attempt, model, version, seconds, resolution, status
 (ok|failed), approved (yes|no, empty when the score comes from the blind evaluation), cost_usd,
 prep_min, review_min, clip, data (test|real). Rows marked "test" are never mixed with real ones.
+Optional, scored per clip and reported apart from approval and cost: camera (pass|deviates|
+indeterminate, the overall verdict of compare.py) and deformation (none|minor|blocking).
 """
 
 from __future__ import annotations
@@ -27,6 +29,10 @@ COLUMNS = (
     "cost_usd", "prep_min", "review_min", "clip", "data",
 )  # fmt: skip
 EQUAL = ("model", "version", "seconds", "resolution")  # must match between arms of a brief
+OPTIONAL = {  # empty = not scored yet
+    "camera": ("pass", "deviates", "indeterminate"),
+    "deformation": ("none", "minor", "blocking"),
+}
 
 
 def load(path):
@@ -42,6 +48,12 @@ def load(path):
         for k, values in allowed.items():
             if r[k] not in values:
                 raise SystemExit(f"{path} line {i}: {k} {r[k]!r} is not one of {values}")
+        for k, values in OPTIONAL.items():
+            r[k] = (r.get(k) or "").strip()
+            if r[k] and r[k] not in values:
+                raise SystemExit(f"{path} line {i}: {k} {r[k]!r} is not one of {values} or empty")
+            if r[k] and r["status"] == "failed":
+                raise SystemExit(f"{path} line {i}: a failed attempt has no clip to score {k} on")
         for k in ("cost_usd", "prep_min", "review_min"):
             try:
                 r[k] = float(r[k])
@@ -93,6 +105,11 @@ def summarise(rows, minute_usd=0.0):
             # with zero approvals there is no cost per approved shot: never 0 and never infinity
             "cost_per_approved_usd": round(total / len(won), 4) if won else None,
             "zero_approvals": not won,
+            # per clip, apart from approval: a clip can keep the camera and still deform
+            **{
+                k: {v: sum(r[k] == v for r in mine) for v in (*values, "")}
+                for k, values in OPTIONAL.items()
+            },
         }
     return out
 
@@ -183,6 +200,10 @@ def main():
             f"{arm:7} {s['approved_shots']}/{s['briefs']} shots ({rate}), {s['attempts']} attempts, "
             f"{s['failed_attempts']} failed, {s['total_usd']:.2f} USD total, {cost}"
         )
+        for k, values in OPTIONAL.items():
+            if any(s[k][v] for v in values):
+                counts = ", ".join(f"{s[k][v]} {v}" for v in values)
+                print(f"        {k}: {counts}, {s[k]['']} clips not scored")
     if a.json:
         import manifest
 

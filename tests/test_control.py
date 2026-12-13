@@ -739,6 +739,32 @@ def test_ab_report_numbers():
     assert any("model differs" in e for e in ab.fairness(other))
 
 
+def test_ab_camera_and_deformation_are_counted_apart(tmp_path):
+    rows = ab.load(str(TRIALS))
+    assert {r["camera"] for r in rows} == {""}  # older files without the columns still load
+    text = TRIALS.read_text().splitlines()
+    scored = [text[0] + ",camera,deformation"]
+    for line in text[1:]:
+        failed = ",failed," in line
+        scored.append(line + (",," if failed else ",pass,blocking"))
+    path = tmp_path / "scored.csv"
+    path.write_text("\n".join(scored) + "\n")
+    res = ab.summarise(ab.load(str(path)))
+    assert res["forge"]["camera"]["pass"] == 2 and res["forge"]["deformation"]["blocking"] == 2
+    assert res["native"]["camera"][""] == 1  # the failed attempt has no clip to score
+    assert res["native"]["approved_shots"] == 1  # approval is untouched by the new columns
+    bad = path.read_text().replace(",pass,blocking", ",good,blocking", 1)
+    path.write_text(bad)
+    with pytest.raises(SystemExit, match="camera 'good'"):
+        ab.load(str(path))
+    failed = "\n".join(scored).replace(
+        ",failed,,1.00,0,1,,test,,", ",failed,,1.00,0,1,,test,pass,", 1
+    )
+    path.write_text(failed + "\n")
+    with pytest.raises(SystemExit, match="no clip to score"):
+        ab.load(str(path))
+
+
 def test_ab_blind_circuit(tmp_path):
     rows = ab.load(str(TRIALS))
     for r in rows:
