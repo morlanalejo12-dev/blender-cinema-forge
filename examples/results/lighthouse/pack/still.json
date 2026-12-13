@@ -1,0 +1,33 @@
+{
+  "shot": "pack",
+  "target": "plate",
+  "aspect": "16:9",
+  "resolution": [
+    1280,
+    720
+  ],
+  "frames": {
+    "start": 1,
+    "end": 120
+  },
+  "files": {
+    "start": "start_0001.png",
+    "end": "end_0120.png",
+    "mask": "mask_0001.png"
+  },
+  "camera": "CAM_hero",
+  "lens_mm": 50.0,
+  "sensor_width_mm": 36.0,
+  "move": {
+    "move": "crane_up",
+    "seconds": 5.0,
+    "fps": 24.0,
+    "frames": [
+      1,
+      120
+    ],
+    "arc_deg": null
+  },
+  "blend": "C:\\Users\\Alejo Trabajo\\Desktop\\RECURSOS TRAILER-20261119T214830Z-1-001\\blender-cinema-forge\\examples\\results\\lighthouse\\pack\\scene_move.blend",
+  "blender": "5.2.2 LTS"
+}

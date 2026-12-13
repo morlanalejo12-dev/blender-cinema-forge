@@ -18,6 +18,7 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+      - run: python .claude/skills/blender-cinema/scripts/verify_presets.py --offline
       - name: shotlist templates
         run: |
           shopt -s nullglob

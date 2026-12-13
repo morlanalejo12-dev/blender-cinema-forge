@@ -1,0 +1,1 @@
+morphing, subject changes shape, warping at the frame edges, label or logo changes, text distortion, flicker, scale change, camera drift, extra objects, melting, jitter
