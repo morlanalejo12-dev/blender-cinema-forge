@@ -58,7 +58,8 @@ The verified hold is **`Static`**: "Hold" does not exist on the page. `hold_pres
 | crane_up / crane_down | Crane Up / Crane Down | high above / below | `baked_move` |
 | fpv | FPV Drone | high everywhere | `static_plate` |
 | bullet_time | Bullet Time | low | `static_plate` |
-| turntable | Lazy Susan | low | `baked_move` |
+| camera_turntable | 360 Orbit | low | `baked_move` |
+| subject_turntable | Lazy Susan | low | `baked_move` |
 | pov | Object POV ("POV" does not exist; this is an object's view) | low | `baked_move` |
 | pan_left / pan_right | Pan Left / Pan Right | high on the side | `static_plate` |
 | truck_left / truck_right | Dolly Left / Dolly Right (Higgsfield's name for the lateral move) | high on the side | `baked_move` |
