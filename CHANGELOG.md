@@ -17,11 +17,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Semver.
 - `forge.py`: `--frames`, `--fps`, `--lens`, `--samples`, `--subject-motion`, `--denoise`, `--override`.
 - `subject_turntable` and `camera_turntable`.
 - `tests/test_blender_control.py`, run with `BCF_BLENDER_TESTS=1`.
+- Camera options: `forge.py --options` previews a short and a wide orbit of the same shot (same start,
+  lens, length, light and subject) on one sheet, captioned with each real angle and direction, and
+  measures how much of the label faces the camera; `forge.py --choose A` packs that option's camera,
+  checked frame by frame, and saves the choice (`options.py`). The front comes from label materials,
+  a `FRONT` empty in the model file or `--front`; without one, an orientation sheet.
+- `examples/jar/`: a demo jar with a label on one side, its comparison sheet and pack.
+- `examples/README.md` (catalog) and `examples/ab/cases.md`: jar orbit, corridor advance and lighthouse
+  ascent as A/B cases, provider results pending.
+- `ab.py`: optional `camera` and `deformation` columns, reported apart from approval and cost.
+- `intake.py`: purpose `interior` (`interior_corridor`).
 
 ### Changed
 
 - `turntable` is refused by `forge.py` and `pack_shot.py` as ambiguous; `move.py` still bakes it.
 - An unsupported `--carry` fails before rendering.
+- `kling.json` names the end plate file in `image_tail`; the pack README says which file goes where.
+- Option flags (`--arcs`, `--keep-visible`, `--front`, `--direction`) without `--options` stop with a
+  message instead of being ignored.
 - Pinned versions: blender MCP server, uv in the Dockerfile (with sha256), ruff and pytest in CI.
 
 ### Fixed

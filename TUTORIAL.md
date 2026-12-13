@@ -82,6 +82,42 @@ on higgsfield.ai/camera-controls on 2026-11-28; check the UI before trusting the
 Watch for the failures in `$S/references/higgsfield.md`: subject morphing, edge warping, camera drift,
 label change, flicker. Each one has a fix in the render, not in the prompt.
 
+## Two camera options for one orbit
+
+When you know the shot is an orbit but not how far it should go, compare two before rendering the
+pack. The example asks for a slow orbit around a jar for Kling with the label kept in view. The jar's
+label faces +X, away from the default camera, and its materials say where it is.
+
+```bash
+python3 $S/scripts/forge.py --subject "a jar of marmalade" --subject-file examples/jar/jar.glb --move orbit --model kling --seconds 10 --lens 35 --keep-visible label --options --out packs/jar
+```
+
+**You should see** `front: label material Label, Label Ink, azimuth 90 deg; camera turned 90.1 deg`,
+the slow-orbit limit (51.84° at 35 mm and 10 s), one line per option and
+`same start, lens 35 mm, 240 frames (10 s), light and subject: checked`. About 20 s with Cycles on a 4-core CPU, no GPU.
+Open `packs/jar/options/sheet.jpg`: one row per option, start, middle and end, each captioned with its
+real angle, its direction seen from above and how much of the printed label faces the camera.
+
+![Option A, 21°, keeps FORGE facing the camera; option B, 46°, ends with the F turned away](examples/jar/sheet.jpg)
+
+A (21°) keeps 85% of the printed mark facing the camera at the end; B (46°) shows more of the jar's
+volume but keeps 57%, and its last frame has the F turned away. These numbers measure geometry, not
+reading: whether the label is legible you judge on the sheet. Pick one:
+
+```bash
+python3 $S/scripts/forge.py --out packs/jar --choose A
+```
+
+**You should see** `camera path 6cc85776aa84: the same 240 frames`, the start and end plates, the mask
+and `pack ready for kling`. About 40 s. The pack's `README.md` says to upload `start_0001.png` as the
+image and `end_0240.png` as `image_tail`, and records option A. `--choose` alone repeats the saved
+choice; `--choose B` swaps the pack without previewing again, keeping A's files in `.bcf-previous`.
+
+If Forge cannot find the front (no label materials, no `FRONT` empty in the file), it adds
+`options/orientation.jpg` with four views: run again with `--front` and the side that should face the
+camera, for example `--front +X`. If you already know the arc, skip the options:
+`--move orbit --arc 21` (negative is clockwise). More in [the jar example](examples/jar/README.md).
+
 ## A finished film instead
 
 Write a shotlist, lint it with `plan.py`, render with `render_sequence.py --format dpx`, encode with

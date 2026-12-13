@@ -48,6 +48,38 @@ line, then defaults; `--override name` makes the command line win. When the user
 run `compare.py` and report its verdict as printed, indeterminate included.
 Use the phases when the user wants control over a step or a film.
 
+## Two camera options before the full render
+
+When the user asks for an orbit and something must stay in view ("hacé una órbita lenta alrededor de
+este frasco para Kling, la etiqueta tiene que seguir visible"), do not guess one arc: preview two and
+let them choose. Turn the request into flags with `references/intake.md` (request to flags), then:
+
+```bash
+python3 scripts/forge.py --subject "a jar of marmalade" --subject-file jar.glb --move orbit \
+    --model kling --seconds 10 --keep-visible label --options --out packs/jar
+```
+
+1. **Ask only what changes the result.** "Rotate it" / "que gire" without saying what moves: ask once
+   whether the camera circles a still product (`orbit`, options apply) or the product spins in front
+   of a still camera (`subject_turntable`, nothing to compare). Do not ask the arc, the direction or
+   the lens: the options and the sheet answer those.
+2. **Show the sheet and the printed lines.** `packs/jar/options/sheet.jpg` has one row per option,
+   start, middle and end, each captioned with its real angle and direction. Show the image, quote each
+   option's line as printed, and ask one closed question: A or B?
+3. **No known front.** If it printed `front: not found`, show `options/orientation.jpg` and ask which
+   view shows the front; rerun with that view's `--front` (`+X`, `-X`, `+Y`, `-Y`). The front comes from
+   label materials (names with label, etiqueta, logo, front or frente; the printed part with ink, text,
+   print or mark), an empty named `FRONT` in the model file, or `--front`.
+4. **Pack the choice.** `forge.py --out packs/jar --choose B`. It reuses the baked camera, checks the
+   path frame by frame and renders plates, masks and guides for that option only. `--choose` alone
+   continues the saved choice; a new `--options` run asks for a letter again.
+5. **Say what was measured.** The label number is the share of the printed mark that faces the camera
+   and is not hidden, against frame 1. It is framing, not reading: never say the label "is legible" or
+   "reads". Say how much of it faces the camera and point to the sheet for legibility.
+
+When the user already knows the move, skip the options: `--move orbit --arc 30` (negative is clockwise
+seen from above). The option flags without `--options` stop with a message.
+
 ## Backend
 
 Two MCP backends exist (ahujasid, default; official Blender Lab, Blender 5.1+). Pick one at the

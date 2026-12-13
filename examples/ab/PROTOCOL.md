@@ -18,6 +18,9 @@ A 25 % saving is a hypothesis to test with real material, not a result.
 
 One row in `trials.csv` per attempt, failed ones included: cost, minutes of preparation, minutes of
 review, the clip file. An attempt that returned an error is `status=failed` and still costs what it cost.
+Two optional columns score each clip apart from approval: `camera` (pass, deviates or indeterminate,
+the overall verdict of `compare.py`) and `deformation` (none, minor or blocking). The report counts
+them per arm. [Three cases](cases.md) for Higgsfield and Kling say what each one looks for.
 
 ## Evaluate blind
 
