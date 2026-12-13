@@ -1,0 +1,8 @@
+{
+  "model": "kling",
+  "move": "crane_up",
+  "moves": "camera",
+  "carried_by": "the start/end pair",
+  "preset": null,
+  "subject_motion": null
+}

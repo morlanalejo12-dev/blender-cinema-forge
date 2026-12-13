@@ -28,8 +28,8 @@ MODELS_JSON = os.path.join(PRESETS, "models.json")
 MODELS = ("higgsfield", "kling", "generic", "reference")
 SPEEDS = {"slow": "slow and steady", "medium": "moderate, even pace", "fast": "fast but controlled"}
 NEGATIVE = (
-    "morphing, subject changes shape, warping at the frame edges, label or logo changes, "
-    "text distortion, flicker, scale change, camera drift, extra objects, melting, jitter"
+    "morphing, subject changes shape, warping at the frame edges, "
+    "flicker, camera drift, extra objects, melting, jitter"
 )
 REFERENCE_LINE = (
     "Follow the reference video exactly for the camera path, timing and the placement of "
@@ -142,7 +142,7 @@ def prompt_text(subject, entry, keep, speed, describe_camera=True, extra=None, s
                 *([f"Subject motion: {subject_motion}."] if subject_motion else []),
                 f"Keep identical: {keep}.",
                 f"Speed: {SPEEDS[speed]}.",
-                "No change of scale of the subject.",
+                "Preserve the physical proportions of the subject throughout the shot.",
             ]
         )
         + "\n"
@@ -167,7 +167,7 @@ def main():
     ap.add_argument("--dir", required=True)
     ap.add_argument("--move", help="default: the move baked by move.py (still.json)")
     ap.add_argument("--subject", required=True, help="what is in the plate, plainly")
-    ap.add_argument("--keep", default="geometry, label, logo, lighting")
+    ap.add_argument("--keep", default="geometry and light")
     ap.add_argument("--subject-motion", help="what the subject does; never the camera")
     ap.add_argument("--speed", choices=list(SPEEDS), default="slow")
     ap.add_argument("--model", choices=MODELS, default="higgsfield")
@@ -251,7 +251,7 @@ def main():
         files = guide["files"]
         model_lines = [
             f"- `{files['guide']}`: upload as the reference video ({guide['seconds']} s, {guide.get('fps_ratio') or format(guide['fps'], 'g')} fps)",
-            "- start plate: upload as the image (first frame / look reference)",
+            "- Start keyframe: composition guide. Upload the approved photoreal frame as the look reference.",
         ]
         model_lines += [
             f"- `{files[k]}`: optional {label} conditioning"
@@ -262,7 +262,11 @@ def main():
             "- `camera.json`: per-frame camera (Blender and OpenCV) for camera-conditioned models",
             "",
             'Two steps, the same route as "animate in Blender, make it real with AI":',
-            "1. Image model: a photoreal version of the start plate that keeps its framing exactly.",
+            (
+                "1. Review `look.png` against the start plate and approve the appearance frame."
+                if os.path.isfile(os.path.join(a.dir, "look.png"))
+                else "1. Make a photoreal appearance frame that keeps the start plate's framing."
+            ),
             "2. Seedance 2.5 reference-to-video (Higgsfield): `seedance.json` holds the request;"
             " the guide clip is the motion reference, the photoreal frame the look reference.",
         ]

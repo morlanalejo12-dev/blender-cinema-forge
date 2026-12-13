@@ -82,10 +82,15 @@ def instructions(pack, model, meta, video_url=None, image_url=None):
     prompt, negative = read(pack, "prompt.txt"), read(pack, "negative.txt")
     if model == "reference":
         body = seedance_body(pack, video_url, image_url)
+        look = (
+            f"Review `look.png` against `{start}` and approve the appearance frame."
+            if os.path.isfile(os.path.join(pack, "look.png"))
+            else f"Make a photoreal version of `{start}` that keeps its framing exactly."
+        )
         return [
             "Seedance 2.5 reference-to-video, Higgsfield API. Source: " + DOCS,
             "",
-            "1. Make a photoreal version of `" + start + "` that keeps its framing exactly.",
+            f"1. {look}",
             "2. Put `guide.mp4` and that frame at public URLs and replace the placeholders.",
             "3. Send the request, or run `submit.py --api` with the two URLs.",
             "",
@@ -97,11 +102,17 @@ def instructions(pack, model, meta, video_url=None, image_url=None):
             "`collect.py` saves `video.url` next to the pack.",
         ]
     if model == "higgsfield":
+        end = meta["files"].get("end")
+        upload = f"Upload `{start}` as the image."
+        if end:
+            upload = f"Use a start/end workflow. Upload `{start}` first and `{end}` last."
+        preset = read(pack, "preset.txt")
+        select = "Leave the preset empty." if preset == "none" else f"Pick the preset `{preset}`."
         return [
             "Higgsfield web app, Camera Controls. The presets have no documented API call.",
             "",
-            f"1. Upload `{start}` as the image.",
-            f"2. Pick the preset `{read(pack, 'preset.txt')}`.",
+            f"1. {upload}",
+            f"2. {select}",
             "3. Paste the prompt below. Leave everything else at its default.",
             "",
             "```text",

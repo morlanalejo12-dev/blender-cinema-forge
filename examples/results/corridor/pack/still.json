@@ -1,5 +1,5 @@
 {
-  "shot": "pack",
+  "shot": "corridor",
   "target": "plate",
   "aspect": "16:9",
   "resolution": [
@@ -16,6 +16,25 @@
   "camera": "CAM_hero",
   "lens_mm": 24.0,
   "sensor_width_mm": 36.0,
+  "frame_range": [
+    1,
+    120
+  ],
+  "fps": "24",
+  "engine": "BLENDER_EEVEE",
+  "samples": 32,
+  "denoise": null,
+  "subject_track": [
+    {
+      "frame": 0,
+      "x": 0.51578,
+      "y": 0.68417,
+      "w": 0.11615,
+      "h": 0.22673,
+      "inside": true,
+      "cropped": false
+    }
+  ],
   "move": null,
   "blend": "scene.blend",
   "blender": "5.2.2 LTS"

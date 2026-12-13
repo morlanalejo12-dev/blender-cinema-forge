@@ -1,8 +1,6 @@
 # Results: pack against control
 
-Each subject is generated twice with the same model, prompt and length. Once from the pack
-(`pack/`), once from a plain image of the same subject (`control.png`) with the camera move
-written in the prompt. Nothing else changes, so the difference is what the pack adds.
+The corridor pilot isolates the effect of the input framing. Bottle and lighthouse compare complete workflows, including the different prompts and inputs each workflow needs. Keep model version, duration, resolution, budget and seed (if available) fixed within each pair. Record settings before generating.
 
 None of these have been generated yet. The table stays `TODO(human)` until they are, and
 the conclusion below is written after, whichever way it goes.
@@ -29,24 +27,21 @@ keep the pairs the pack lost.
 Folders: [bottle](bottle/) ([pack](bottle/pack/)), [lighthouse](lighthouse/)
 ([pack](lighthouse/pack/)), [corridor](corridor/) ([pack](corridor/pack/)).
 
-`pack/` is the whole pack as forge wrote it, with `submit.md`, the request for its model.
+`pack/` contains the scene, plates and `submit.md`, the request for its model.
 `notes.md` has model, preset, date, credits and a one-line verdict. `control.png` is the plain
 image. `with-pack.mp4` and `control.mp4` stay out of Git (`*.mp4` is ignored); their contact
 sheets (`with-pack_contact.jpg`, `control_contact.jpg`, four frames each) go in.
 
-The `.mp4` files of the bottle pack (`guide.mp4`, `depth.mp4`, `mask.mp4`) are ignored too.
-Rebuild them with step 1 below.
+The bottle example includes the five-second motion guide, depth clip and mask. All three come from the bundled animated scene.
 
 ## Commands
 
-Run from the repo root. `S=.claude/skills/blender-cinema/scripts`. Put a `control.png` in each
-folder first: a photo or a licensed image of the same subject, the one you would upload
-without this tool.
+Run from the repo root. `S=.claude/skills/blender-cinema/scripts`. The corridor includes both input plates. For the bottle and lighthouse, supply a licensed baseline image as `control.png` before running their workflow comparisons.
 
 ### bottle (Seedance 2.5, Higgsfield API)
 
-1. `python3 $S/forge.py --subject "a glass perfume bottle" --purpose packshot --move orbit --model reference --out examples/results/bottle/pack`
-2. Make a photoreal version of `pack/start_0001.png` that keeps the framing (Nano Banana Pro or any image model).
+1. Use the included [motion guide](bottle/pack/guide.mp4). To reproduce it, run `blender -b examples/results/bottle/pack/scene_move.blend -P $S/guide.py -- --out rebuilt/bottle --depth --mask`.
+2. Review the [appearance frame](bottle/pack/look.png) against the brief before submitting. To reproduce it with the same camera, run `blender -b examples/results/bottle/pack/scene.blend -P examples/results/bottle/look.py -P $S/still.py -- --out rebuilt/look --shot bottle_look --engine cycles --samples 48 --long-edge 1280 --aspect 16:9`.
 3. Host `pack/guide.mp4` and that frame at public URLs, then:
    `python3 $S/submit.py examples/results/bottle/pack --api --video-url URL --image-url URL`
    (needs `HF_API_KEY_ID` and `HF_API_KEY_SECRET`; without them, paste the curl in `pack/submit.md`).
@@ -67,7 +62,7 @@ without this tool.
 ### corridor (Higgsfield Camera Controls)
 
 1. Upload `pack/start_0001.png`, pick `Dolly In`, paste the prompt from `pack/submit.md`.
-2. Control: `control.png` with the same preset and the same prompt.
+2. Control: upload the included [35 mm plate](corridor/control.png). Use the identical prompt, Dolly In preset, five-second duration and generation settings. The pack uses a [24 mm plate](corridor/pack/start_0001.png) from the same camera position. Record each criterion in the [trial notes](corridor/notes.md).
 3. `python3 $S/collect.py examples/results/corridor --file pack_clip.mp4 --as with-pack`, then
    `--file control_clip.mp4 --as control`.
 

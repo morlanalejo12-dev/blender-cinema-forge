@@ -28,6 +28,12 @@ def test_intake_defaults_from_flags():
     assert intake.validate(brief) == []
 
 
+def test_interior_brief_matches_schema_and_scene():
+    brief = intake.build({"subject": "a corridor", "purpose": "interior"})
+    assert brief["archetype"] == "interior_corridor"
+    assert intake.validate(brief) == []
+
+
 def test_intake_dont_know_applies_default():
     brief = intake.build({"subject": "a lamp", "purpose": "don't know", "aspect": "no sé"})
     assert brief["purpose"] == "hero" and brief["aspect"] == "16:9"
@@ -99,3 +105,18 @@ def test_intake_archetypes_exist():
         <= set(schema["properties"]["archetype"]["enum"])
         == set(budget.ARCHETYPES)
     )
+
+
+def test_example_briefs_match_the_scene_and_upload_prompt():
+    for name, archetype in (
+        ("bottle", "product_void"),
+        ("lighthouse", "landscape_layer"),
+        ("corridor", "interior_corridor"),
+    ):
+        pack = ROOT / "examples/results" / name / "pack"
+        brief = json.loads((pack / "brief.json").read_text())
+        assert intake.validate(brief) == []
+        assert brief["archetype"] == intake.ARCHETYPE[brief["purpose"]] == archetype
+        prompt = (pack / "prompt.txt").read_text()
+        assert brief["subject"] in prompt and brief["keep"] in prompt
+        assert "No change of scale" not in prompt

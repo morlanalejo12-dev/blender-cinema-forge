@@ -1,0 +1,8 @@
+{
+  "model": "higgsfield",
+  "move": "dolly_in",
+  "moves": "camera",
+  "carried_by": "the preset",
+  "preset": "Dolly In",
+  "subject_motion": null
+}

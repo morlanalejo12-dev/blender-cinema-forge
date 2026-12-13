@@ -5,7 +5,7 @@
   "required": ["subject", "purpose", "move", "aspect", "duration_s", "keep", "brand", "archetype"],
   "properties": {
     "subject": { "type": "string", "minLength": 2 },
-    "purpose": { "enum": ["packshot", "hero", "establishing", "character", "abstract"] },
+    "purpose": { "enum": ["packshot", "hero", "establishing", "interior", "character", "abstract"] },
     "move": { "type": "string", "minLength": 2 },
     "aspect": { "enum": ["16:9", "9:16", "1:1", "4:5", "2.39:1", "21:9"] },
     "duration_s": { "type": "number", "minimum": 1, "maximum": 30 },

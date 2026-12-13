@@ -12,6 +12,8 @@ Python scripts that build a Blender scene for one shot, bake the camera move, re
 and write an upload pack for an image-to-video or reference-to-video model: Seedance, Higgsfield,
 Kling or any other. The pack is linted before you spend a credit.
 
+Choose a shot by camera intent in the [visual reference catalog](examples/README.md).
+
 ## Made with the skill
 
 <table>
@@ -136,8 +138,7 @@ python3 $S/kit.py examples/blockouts/calving.json --zip
 
 ## Measured comparison (pending)
 
-Three subjects, each to be generated twice with the same model, prompt and length: once from
-the pack, once from a plain image of the same subject. The packs and the exact requests are in
+The corridor compares two input focal lengths at fixed settings. The bottle and lighthouse compare complete workflows. The packs and the exact requests are in
 [`examples/results/`](examples/results/README.md). The generations need credits and have not
 been run yet, so the verdict column is empty on purpose.
 

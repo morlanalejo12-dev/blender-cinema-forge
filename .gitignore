@@ -19,3 +19,6 @@ graphify-out/
 
 # showcase videos are part of the repo
 !showcase/**/*.mp4
+!examples/results/bottle/pack/guide.mp4
+!examples/results/bottle/pack/depth.mp4
+!examples/results/bottle/pack/mask.mp4

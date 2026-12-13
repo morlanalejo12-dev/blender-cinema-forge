@@ -1,0 +1,146 @@
+{
+  "schema": "bcf.shot/1",
+  "shot_id": "corridor",
+  "run_id": "1b6c3e00f159435fa171e24ccb154fc9",
+  "timing": {
+    "fps": "24",
+    "frame_count": 120,
+    "interval": [
+      0,
+      120
+    ],
+    "convention": "zero-based, half-open [first, end)",
+    "blender_first": 1
+  },
+  "declared": {
+    "subject": "a grey corridor with dark pillars, a pale ceiling light strip, a foreground cube and a bright doorway",
+    "purpose": "interior",
+    "move": "dolly_in",
+    "moves": "camera",
+    "model": "higgsfield",
+    "carry": "preset",
+    "keep": "pillar spacing, straight ceiling lights, cube position and doorway alignment",
+    "target": "plate",
+    "quality": "draft",
+    "aspect": "16:9",
+    "lens_mm": null,
+    "samples": null,
+    "engine": "eevee",
+    "denoise": "on",
+    "subject_motion": null,
+    "subject_file": null,
+    "camera_static": false,
+    "carried_by": "the preset"
+  },
+  "scene": {
+    "camera": "CAM_hero",
+    "lens_mm": 24.0,
+    "aspect": "16:9",
+    "resolution": [
+      1280,
+      720
+    ],
+    "guide_resolution": null,
+    "frame_range": [
+      1,
+      120
+    ],
+    "fps": "24",
+    "engine": "BLENDER_EEVEE",
+    "samples": 32,
+    "denoise": null,
+    "move": null
+  },
+  "approved": {
+    "cuts": [],
+    "cut_tolerance_frames": 1,
+    "framing": {
+      "point": "centre of the subject's bounding box, projected",
+      "unit": "x and y as fractions of the frame; displacement in percent of the width",
+      "tolerance_pct_width": 3.0,
+      "camera_static": false,
+      "track": [
+        {
+          "frame": 0,
+          "x": 0.51578,
+          "y": 0.68417,
+          "w": 0.11615,
+          "h": 0.22673,
+          "inside": true,
+          "cropped": false
+        }
+      ]
+    }
+  },
+  "references": [
+    "start_0001.png",
+    "mask_0001.png"
+  ],
+  "versions": {
+    "python": "3.13.15",
+    "blender": "5.2.2 LTS",
+    "ffmpeg": "9.0.2-full_build-www.gyan.dev"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 537,
+      "sha256": "12e2f7f7afc7490a5a9fe1b50e04dd4d77733215b5274ebecc3face95e4b6912"
+    },
+    {
+      "path": "brief.json",
+      "bytes": 385,
+      "sha256": "c3e4cc2b28de3bb153ac5278a6a907096f719805815986ee563405d9447a9ea4"
+    },
+    {
+      "path": "mask_0001.png",
+      "bytes": 20547,
+      "sha256": "2f50b009a22b733fbc3e5d2e3c744ce1bad72d514114eb8f5e8f4a6cae7b52e6"
+    },
+    {
+      "path": "negative.txt",
+      "bytes": 115,
+      "sha256": "5a4a162d36f2f7a864952dcb5b6af353b34143459f104caf187ef3747233bad4"
+    },
+    {
+      "path": "pack.json",
+      "bytes": 150,
+      "sha256": "8d64479e4d2e379b9c724108a5e714a14e24f1ed54c00345ba8ae549e881203d"
+    },
+    {
+      "path": "preset.txt",
+      "bytes": 9,
+      "sha256": "07935ea9c511cae73ca99905c3098f1f51d27cb5d1435691fd53abfa77e0b53c"
+    },
+    {
+      "path": "preview.jpg",
+      "bytes": 15685,
+      "sha256": "9c98fa05a7e474a484c1c3618cb104d363b41491bd45b41a40a6ca2b1753848c"
+    },
+    {
+      "path": "prompt.txt",
+      "bytes": 355,
+      "sha256": "889d2377b5d509999a22f55756560d69c946ab3c2f5a77c4644bdfddfad37f6e"
+    },
+    {
+      "path": "scene.blend",
+      "bytes": 98862,
+      "sha256": "2309f1618d20e287b274ca9cfec287ce57341b1fe98d1e0a8af47b9ed97b1f3b"
+    },
+    {
+      "path": "start_0001.png",
+      "bytes": 3147324,
+      "sha256": "2984d755464a87466cb25921fa4700e107445034676988f3a8c0b1f513e88491"
+    },
+    {
+      "path": "still.json",
+      "bytes": 655,
+      "sha256": "f0c4f964e8a9051ad791f1a894006e8878516bb5dbe7e24ed15e2e6176468a84"
+    },
+    {
+      "path": "submit.md",
+      "bytes": 651,
+      "sha256": "d33b3b721d5af9e22dd0274469d686e5db4d44b7b6bb5b772d006147b9301078"
+    }
+  ]
+}

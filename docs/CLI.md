@@ -18,8 +18,8 @@ python3 $S/submit.py packs/S010
 Runs intake, build_scene, move, still, guide and pack_shot, and stops at the first failure.
 
 - `--subject TEXT`: what is in the shot, plainly. Required unless you pass `--shots`.
-- `--purpose`: `packshot` (default), `hero`, `establishing`, `character` or `abstract`. It picks
-  the set: product_void, portrait_stage (hero and character), landscape_layer, abstract_loop.
+- `--purpose`: `packshot` (default), `hero`, `establishing`, `interior`, `character` or `abstract`. It picks
+  the set: product_void, portrait_stage (hero and character), landscape_layer, interior_corridor, abstract_loop.
 - `--move NAME`: a move or alias from `presets/higgsfield_map.json`. Default `static`.
 - `--model`: `higgsfield` (default), `kling`, `generic` or `reference`.
 - `--carry`: `preset`, `pair` or `guide`, to override how the model's default carries the camera.

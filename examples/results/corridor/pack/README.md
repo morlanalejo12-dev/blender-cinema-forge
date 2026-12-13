@@ -1,4 +1,4 @@
-# Pack pack for higgsfield
+# Pack corridor for higgsfield
 
 Plate target `plate`, 16:9, 1280x720, 24.0 mm. Move `dolly_in`, carried by the preset; margin required: high in front.
 
@@ -10,6 +10,6 @@ Plate target `plate`, 16:9, 1280x720, 24.0 mm. Move `dolly_in`, carried by the p
 - `preset.txt`: Camera Controls preset to pick: Dolly In
 Preset verified in the UI: yes (2026-11-28).
 
-## plate_lint (profile packshot)
+## plate_lint (profile plate)
 
 - start_0001.png: OK

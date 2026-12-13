@@ -4,7 +4,7 @@
   "move": "Crane Up",
   "aspect": "16:9",
   "duration_s": 5.0,
-  "keep": "shape, proportions, label, lighting",
+  "keep": "tower proportions, roof silhouette, coastline and sunset lighting",
   "brand": {
     "colors": [],
     "text": ""

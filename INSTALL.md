@@ -66,8 +66,27 @@ in a virtual machine or without access to sensitive data.
 
 ## 3. Skill and verification
 
+Open Claude Code in the checkout to use the skill and its [visual reference catalog](examples/README.md).
+For global discovery, keep the checkout on disk and link its skill directory from your personal skills folder.
+From the repository root on Windows (PowerShell):
+
+```powershell
+$skillsDir = Join-Path $HOME ".claude/skills"
+New-Item -ItemType Directory -Force -Path $skillsDir | Out-Null
+New-Item -ItemType Junction -Path (Join-Path $skillsDir "blender-cinema") -Target (Resolve-Path .claude/skills/blender-cinema).Path
+```
+
+On macOS or Linux:
+
 ```bash
-cp -r .claude/skills/blender-cinema ~/.claude/skills/
+mkdir -p ~/.claude/skills
+ln -s "$(pwd)/.claude/skills/blender-cinema" ~/.claude/skills/blender-cinema
+```
+
+Use an empty destination name. If an older copy occupies it, move that copy to a backup first.
+The link keeps the installed skill and the checkout's scenes on the same revision. Verify from the repository root:
+
+```bash
 python3 .claude/skills/blender-cinema/scripts/doctor.py --strict     # includes the mcp_backend line
 bash .claude/skills/blender-cinema/scripts/selfcheck.sh
 ```

@@ -6,7 +6,7 @@ date: TODO(human)
 credits: TODO(human)
 verdict: TODO(human)
 
-Pack: `pack/` (orbit, 5 s, guide clip + start plate). Control: `control.png`, a photo of a glass perfume bottle on a plain table, sent to the same model with the
-same prompt and length, camera described in words instead of carried by the pack.
+Pack: `pack/` (orbit, 5 s, motion guide + approved photoreal look frame). Control: `control.png`, a photo of a glass perfume bottle on a plain table, sent to the same model with the
+same duration and a text-only orbit instruction. Record the exact prompt for each arm.
 
-What to look at: does the bottle keep its shape and label through the orbit, and does the camera keep a constant distance.
+What to look at: does the bottle keep its shape and approved finish through the orbit, and does the camera keep a constant distance.

@@ -1,13 +1,13 @@
 {
-  "subject": "a sci-fi corridor with cyan light strips and an amber door",
-  "purpose": "packshot",
+  "subject": "a grey corridor with dark pillars, a pale ceiling light strip, a foreground cube and a bright doorway",
+  "purpose": "interior",
   "move": "Dolly In",
   "aspect": "16:9",
   "duration_s": 5.0,
-  "keep": "shape, proportions, label, lighting",
+  "keep": "pillar spacing, straight ceiling lights, cube position and doorway alignment",
   "brand": {
     "colors": [],
     "text": ""
   },
-  "archetype": "product_void"
+  "archetype": "interior_corridor"
 }
