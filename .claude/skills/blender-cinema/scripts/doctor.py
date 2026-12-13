@@ -5,6 +5,9 @@ python3 doctor.py            report; every missing tool comes with its official 
 python3 doctor.py --install  ask before each missing tool, then install it (--yes: no questions)
 python3 doctor.py --strict   exit 1 on any blocker (CI)
 
+python3 doctor.py --engine eevee   the Cycles denoiser is then a warning, not a blocker
+
+The report only reads: it renders an 8x8 test to a temporary folder and writes nothing else.
 Required: Python 3.10+, Blender 4.2+, ffmpeg/ffprobe. Optional: uv (only for the live MCP
 backend), a GPU Cycles can use (renders are CPU otherwise; forge --engine eevee stays fast).
 Installs only from official channels: winget, Homebrew, apt/snap, astral.sh for uv.
@@ -63,9 +66,9 @@ def install_cmd(tool, platform_name=sys.platform):
 MIN_DISK_GB = 20
 
 
-def run(cmd):
+def run(cmd, timeout=25):
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except Exception as e:  # noqa: BLE001
         return 1, str(e)
@@ -187,13 +190,107 @@ def check_gpu():
     )
 
 
+DENOISE_PROBE = """
+import bpy, os, sys, tempfile
+sc = bpy.context.scene
+sc.render.engine = 'CYCLES'
+sc.cycles.samples = 1
+sc.cycles.use_denoising = True
+sc.render.resolution_x = sc.render.resolution_y = 8
+sc.render.filepath = os.path.join(tempfile.mkdtemp(), 'p.png')
+try:
+    bpy.ops.render.render(write_still=True)
+    print('BCF_DENOISE ok')
+except Exception as e:
+    print('BCF_DENOISE fail', str(e).strip().splitlines()[-1])
+finally:
+    import shutil
+    shutil.rmtree(os.path.dirname(sc.render.filepath), ignore_errors=True)
+"""
+
+
+def denoise_state(out):
+    """(ok, detail) from the probe's output. Some builds fail the render, others only log it."""
+    line = next((ln for ln in out.splitlines() if ln.startswith("BCF_DENOISE")), "")
+    low = out.lower()
+    if line == "BCF_DENOISE ok" and not (
+        "openimagedenoise" in low and ("without" in low or "not supported" in low)
+    ):
+        return True, "Cycles renders with OpenImageDenoise"
+    why = line.removeprefix("BCF_DENOISE fail").strip() or "the test render did not finish"
+    return False, (
+        f"Cycles cannot denoise here ({why}). Use the build from blender.org, or "
+        "forge --engine eevee, or forge --denoise off (noisier plates, recorded in still.json)"
+    )
+
+
+def check_denoise(engine="cycles"):
+    import blenderbin
+
+    exe = blenderbin.find()
+    if not exe:
+        return "WARN", "unknown (no Blender)"
+    _, out = run([exe, "-b", "--factory-startup", "--python-expr", DENOISE_PROBE], 120)
+    ok, detail = denoise_state(out)
+    return ("OK" if ok else ("BLOCKER" if engine == "cycles" else "WARN")), detail
+
+
+# (kind, name): what each delivery needs from ffmpeg
+FFMPEG_NEEDS = {
+    "guide": [("encoders", "libx264"), ("filters", "alphaextract")],
+    "qc": [("filters", "blackdetect"), ("filters", "freezedetect"), ("filters", "signalstats")],
+    "h264": [("encoders", "libx264")],
+    "master": [("encoders", "prores_ks")],
+    "webm": [("encoders", "libvpx-vp9")],
+    "exr": [("filters", "zscale"), ("filters", "tonemap")],
+    "audio": [("encoders", "aac")],
+    "audio_webm": [("encoders", "libopus")],
+}
+
+
+def ffmpeg_names(kind):
+    _, out = run(["ffmpeg", "-hide_banner", f"-{kind}"])
+    return {p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) > 2}
+
+
+def ffmpeg_missing(wanted, names=ffmpeg_names):
+    """['encoders libx264', ...] this ffmpeg lacks for the given FFMPEG_NEEDS keys."""
+    need = sorted({n for w in wanted for n in FFMPEG_NEEDS[w]})
+    have = {kind: names(kind) for kind in {k for k, _ in need}}
+    return [f"{k[:-1]} {n}" for k, n in need if n not in have[k]]
+
+
+def check_ffmpeg_features():
+    if not shutil.which("ffmpeg"):
+        return "BLOCKER", "ffmpeg not on PATH"
+    must, rest = ffmpeg_missing(["guide", "qc"]), ffmpeg_missing(FFMPEG_NEEDS)
+    if must:
+        return "BLOCKER", f"this ffmpeg lacks {', '.join(must)}: install a full build"
+    if rest:
+        return (
+            "WARN",
+            f"this ffmpeg lacks {', '.join(rest)}: those delivery formats will not encode",
+        )
+    return "OK", "every encoder and filter the scripts use"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--install", action="store_true", help="offer to install each missing tool")
     ap.add_argument("--yes", action="store_true", help="with --install: do not ask")
-    ap.add_argument("--no-gpu", action="store_true", help="skip the GPU probe (it starts Blender)")
+    ap.add_argument(
+        "--engine",
+        choices=["cycles", "eevee"],
+        default="cycles",
+        help="engine you will render with",
+    )
+    ap.add_argument(
+        "--no-gpu",
+        action="store_true",
+        help="skip the GPU and denoiser probes (they start Blender)",
+    )
     a = ap.parse_args()
 
     results = {
@@ -202,6 +299,7 @@ def main():
         "blender": check_blender(),
         "ffmpeg": check_bin("ffmpeg"),
         "ffprobe": check_bin("ffprobe"),
+        "ffmpeg_features": check_ffmpeg_features(),
         "uv": check_uv(),
         "mcp_port": check_port(),
         "mcp_backend": check_backend(),
@@ -209,6 +307,7 @@ def main():
     }
     if not a.no_gpu:
         results["gpu"] = check_gpu()
+        results["denoiser"] = check_denoise(a.engine)
     blockers = [k for k, v in results.items() if v[0] == "BLOCKER"]
     for k, (state, detail) in results.items():
         print(f"[{state:7}] {k}: {detail}")

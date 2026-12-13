@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 import sys
+from fractions import Fraction
 
 TARGET_LUFS = -14.0
 LUFS_TOL = 2.0
@@ -22,7 +23,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True)
     ap.add_argument("--json")
-    ap.add_argument("--expect-fps", type=float)
+    ap.add_argument("--expect-fps", type=lambda v: float(Fraction(v)), help="24 or 24000/1001")
     a = ap.parse_args()
 
     findings, blockers = [], 0
@@ -46,8 +47,8 @@ def main():
         blockers += 1
     else:
         if a.expect_fps:
-            num = float(v.get("r_frame_rate", "0/1").split("/")[0])
-            if abs(num - a.expect_fps) > 0.5:
+            rate = float(Fraction(v.get("r_frame_rate", "0/1")))
+            if abs(rate - a.expect_fps) > 0.01:
                 findings.append(
                     {"severity": "BLOCKER", "code": "fps", "message": v.get("r_frame_rate")}
                 )

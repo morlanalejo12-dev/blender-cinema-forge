@@ -18,4 +18,7 @@ execution by design.
 ## Binaries
 
 Everything installs from official sources: the `uv` installer, Homebrew, winget, apt/snap or tarballs
-from `download.blender.org`. No third-party mirrors. Assets are checked by sha256 in `CREDITS.md`.
+from `download.blender.org`. No third-party mirrors. Poly Haven files are checked against the md5 and
+size that Poly Haven publishes; ambientCG publishes no hash, so its sha256 in `assets.json` is only a
+fingerprint of the file you got. `mcp-for-blender`, `uv` and the Docker Blender are pinned.
+`doctor.py` only reads, unless you pass `--install`.

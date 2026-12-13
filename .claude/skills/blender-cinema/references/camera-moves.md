@@ -45,7 +45,7 @@ Speeds at 50 mm unless stated; for other lenses use the table above.
 | --- | --- | --- | --- | --- | --- |
 | Orbit | 4–8 s + hold | ≤ 3.8°/s with easing (2/3 of 5.66) | Bézier in/out | Camera parented to a pivot at the bbox centre | Pivot at the object origin: the subject drifts |
 | Reveal arc | 3–6 s + hold | ≤ 3.8°/s with easing | Long ease-out, ends still | Pivot + a target that enters frame at the end | The revealed object enters before the arc ends |
-| Turntable | 4–8 s, no hold if looping | No practical limit for small objects (note 1) | Linear | The object spins on an empty; the camera is still | Easing on a loop: a jump at the cut |
+| Turntable (`subject_turntable`) | 4–8 s, no hold if looping | No practical limit for small objects (note 1) | Linear | The object spins on an empty; the camera is still | Easing on a loop: a jump at the cut |
 | Dolly in | 3–6 s + hold | No documented figure in m/s; judge it in the animatic | Short ease-in, long ease-out | Camera on a rail (empty) that translates | Long lens: the dolly does not read, it looks like a zoom |
 | Push in | 2–5 s | No documented figure; slower than the dolly | Gentle ease in/out | Like the dolly, shorter travel | Ending closer than the shot's minimum focus distance |
 | Arc with push | 4–8 s + hold | Rotation part ≤ 3.8°/s with easing | Bézier in/out, rotation and push offset 3–8 frames | Rotating pivot + camera moving along its axis | Rotation and push start together: it looks mechanical |

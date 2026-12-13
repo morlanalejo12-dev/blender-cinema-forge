@@ -39,8 +39,8 @@ Both listen on port 9876: keep **one** add-on active. Details and the capability
 ### ahujasid (default)
 
 ```bash
-uvx mcp-for-blender install-addon
-claude mcp add blender uvx mcp-for-blender
+uvx mcp-for-blender==2.3.4 install-addon
+claude mcp add blender uvx mcp-for-blender==2.3.4
 export BLENDER_MCP_SAFE_MODE=1
 ```
 

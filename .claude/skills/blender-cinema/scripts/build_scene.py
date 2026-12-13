@@ -24,6 +24,7 @@ SKILL = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(SKILL, "templates"))
 import budget  # noqa: E402
+import timing  # noqa: E402
 
 try:
     import bpy
@@ -340,7 +341,7 @@ def abstract_loop(k):
     )
     obj(bpy.ops.mesh.primitive_uv_sphere_add, "SUBJECT_core", a, radius=0.3, location=(0, 0, 1.0))
     sc = bpy.context.scene
-    sc.frame_start, sc.frame_end = 1, 48
+    # the rings loop every 48 frames, whatever the length of the shot
     for i, (r, tilt) in enumerate(((0.55, 0), (0.75, 50), (0.95, 100))):
         ring = obj(
             bpy.ops.mesh.primitive_torus_add,
@@ -351,7 +352,8 @@ def abstract_loop(k):
             location=(0, 0, 1.0),
         )
         ring.rotation_euler = (math.radians(tilt), 0, 0)
-        for f, ang in ((1, 0.0), (49, 2 * math.pi)):  # frame 49 == frame 1: seamless 48-frame loop
+        last = max(49, sc.frame_end + 1)
+        for f, ang in ((1, 0.0), (last, 2 * math.pi * (last - 1) / 48)):  # 48-frame loop
             ring.rotation_euler.z = ang
             ring.keyframe_insert("rotation_euler", index=2, frame=f)
         for fc in getattr(ring.animation_data.action, "fcurves", []):
@@ -414,6 +416,7 @@ def import_subject(path):
         mw = o.matrix_world.copy()
         o.parent = None
         o.matrix_world = mw
+    front = front_marker(new, meshes)
     for o in new:
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
@@ -432,11 +435,29 @@ def import_subject(path):
     lo, hi = bounds([sub])
     sub.location += base - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     n_mat = len({s.material for s in sub.material_slots if s.material})
+    if front is not None:  # survives the join; options.py reads it
+        sub["bcf_front"] = front
+        print(f"[subject] FRONT marker: the front faces azimuth {front:.0f} deg")
     print(
         f"[subject] {os.path.basename(path)}: {len(meshes)} mesh(es) joined, "
         f"scale {k:.4g}, {n_mat} material(s), outside the budget (the look is yours)"
     )
     return sub
+
+
+def front_marker(new, meshes):
+    """Azimuth (0 = -Y, +90 = +X) of an empty named FRONT* in the file, seen from the model's
+    centre; None without one. Scale and position do not change a horizontal direction."""
+    marker = next(
+        (o for o in new if o.type == "EMPTY" and o.name.upper().startswith("FRONT")), None
+    )
+    if marker is None:
+        return None
+    lo, hi = bounds(meshes)
+    d = marker.matrix_world.translation - (lo + hi) / 2
+    if math.hypot(d.x, d.y) < 1e-6:
+        return None
+    return math.degrees(math.atan2(d.x, -d.y))
 
 
 def scene_report(archetype, imported=None):
@@ -465,6 +486,7 @@ def inside_blender():
             "--archetype": {"required": True, "choices": list(BUILDERS)},
             "--detail": {"default": "simple"},
             "--subject-file": {"default": None},
+            "--lens": {"type": float, "default": None},
         }
     )
     k.setup(a)
@@ -472,10 +494,13 @@ def inside_blender():
     imported = None
     if a.subject_file:
         imported = import_subject(a.subject_file)
-        if a.archetype in FRAMING:  # re-solve the camera for the real subject
-            for c in [o for o in bpy.data.objects if o.type == "CAMERA"]:
-                bpy.data.objects.remove(c, do_unlink=True)
-            frame_subject(k, *FRAMING[a.archetype])
+    if a.archetype in FRAMING and (imported or a.lens):  # re-solve for the real subject and lens
+        for c in [o for o in bpy.data.objects if o.type == "CAMERA"]:
+            bpy.data.objects.remove(c, do_unlink=True)
+        lens, fill = FRAMING[a.archetype]
+        frame_subject(k, a.lens or lens, fill)
+    elif a.lens:  # fixed camera: same place, the operator's lens
+        bpy.context.scene.camera.data.lens = a.lens
     n_obj, n_mat, n_light, tex, forbidden = scene_report(a.archetype, imported)
     n_obj += 1 if imported else 0  # the subject still counts as one object
     cap = budget.ARCHETYPES[a.archetype]
@@ -507,7 +532,9 @@ def launch():
     ap.add_argument("--brief", help="brief.json from intake.py; sets the aspect")
     ap.add_argument("--res")
     ap.add_argument("--samples", type=int, default=128)
-    ap.add_argument("--frames", type=int, default=96)
+    ap.add_argument("--frames", type=int, help="default: the brief's duration, or 96")
+    ap.add_argument("--fps", default="24", help="24, 25, 24000/1001, ...")
+    ap.add_argument("--lens", type=float, help="mm; default the archetype's lens")
     ap.add_argument(
         "--subject-file",
         help="your model (.glb .gltf .obj .fbx .stl .ply .usd*) replaces the placeholder subject",
@@ -530,6 +557,11 @@ def launch():
             sys.exit(
                 f"cannot read the aspect from {a.brief} ({e}); run intake.py first or pass --res"
             )
+    rate, n_frames = timing.parse_fps(a.fps), a.frames
+    if n_frames is None and a.brief:
+        n_frames = timing.frames(json.load(open(a.brief, encoding="utf-8"))["duration_s"], rate)
+    if a.lens is not None and a.detail == "rich":
+        sys.exit("--lens works with --detail simple; the rich templates have their own cameras")
     import blenderbin
 
     exe = blenderbin.require()
@@ -542,10 +574,12 @@ def launch():
         script, extra = (
             os.path.abspath(__file__),
             ["--archetype", a.archetype, "--detail", "simple"]
-            + (["--subject-file", os.path.abspath(a.subject_file)] if a.subject_file else []),
+            + (["--subject-file", os.path.abspath(a.subject_file)] if a.subject_file else [])
+            + ([f"--lens={a.lens}"] if a.lens else []),
         )
-    if os.path.exists(a.out):
-        os.remove(a.out)  # a failed build must not leave a stale scene behind
+    tmp = os.path.abspath(a.out) + ".part.blend"  # a failed build leaves the earlier scene alone
+    if os.path.exists(tmp):
+        os.remove(tmp)
     cmd = [
         exe,
         "-b",
@@ -556,13 +590,15 @@ def launch():
         script,
         "--",
         "--out",
-        a.out,
+        tmp,
         "--res",
         res,
         "--samples",
         str(a.samples),
         "--frames",
-        str(a.frames),
+        str(n_frames or 96),
+        "--fps",
+        timing.fps_str(rate),
         *extra,
     ]
     p = subprocess.run(cmd, capture_output=True, text=True)
@@ -581,8 +617,9 @@ def launch():
             )
         ):
             print(line)
-    if p.returncode or not os.path.exists(a.out):
+    if p.returncode or not os.path.exists(tmp):
         sys.exit(f"build failed for {a.archetype} ({a.detail}); fix the FAIL lines above")
+    os.replace(tmp, a.out)
     if a.detail == "rich":
         print(f"built {a.archetype} (rich, template {RICH[a.archetype]}, no budget) -> {a.out}")
 

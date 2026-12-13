@@ -34,10 +34,28 @@ REFERENCE_LINE = (
     "Follow the reference video exactly for the camera path, timing and the placement of "
     "every shape; it is a grey layout guide, so take materials, colour and light from the image."
 )
+SUBJECT_REFERENCE_LINE = (
+    "The camera is locked. Follow the reference video exactly for the rotation and timing of the "
+    "subject; it is a grey layout guide, so take materials, colour and light from the image."
+)
+# what can carry the camera for each model; anything else fails before a render
+CARRY = {
+    "higgsfield": ("preset", "pair"),
+    "kling": ("preset", "pair"),
+    "generic": ("preset", "pair"),
+    "reference": ("guide",),
+}
+AMBIGUOUS = {"turntable": ("camera_turntable", "subject_turntable")}
 
 
 def resolve(move, mapping=None):
     mapping = mapping or json.load(open(MAP, encoding="utf-8"))
+    if move in AMBIGUOUS:
+        cam, subj = AMBIGUOUS[move]
+        raise SystemExit(
+            f"move {move!r} is ambiguous: use {cam} (the camera goes round a still subject; what "
+            f"move.py bakes) or {subj} (the subject turns, the camera is locked)"
+        )
     key = mapping["aliases"].get(move, move)
     if key not in mapping["moves"]:
         raise SystemExit(f"move {move!r} not in {MAP}; add it or use an alias")
@@ -45,18 +63,19 @@ def resolve(move, mapping=None):
 
 
 def choose(entry, mapping, has_end):
-    """Never two moves: (preset, describe_camera). A start/end pair of a baked move already
+    """Never two moves: (preset, describe_camera). A start/end pair already
     carries the camera, so the preset only holds and the prompt describes the subject."""
-    if entry.get("applies_when") == "baked_move" and has_end:
+    if has_end:
         return mapping["hold_presets"][0], False
     return entry["preset"], True
 
 
-def kling_request(key, has_end, models=None):
-    """(request fields, describe_camera) from the documented Kling fields only."""
+def kling_request(key, has_end, models=None, end_file=None):
+    """(request fields, describe_camera) from the documented Kling fields only. With the end
+    plate's file name, the request names the file to upload instead of its role."""
     k = (models or json.load(open(MODELS_JSON, encoding="utf-8")))["kling"]
     if has_end:  # the pair carries the move: no camera_control on top
-        return {k["end_frame_field"]: "end plate", "_note": k["end_frame_note"]}, False
+        return {k["end_frame_field"]: end_file or "end plate", "_note": k["end_frame_note"]}, False
     cc = k["camera_control"]
     axis = cc["moves"].get(key)
     if not axis:
@@ -66,13 +85,29 @@ def kling_request(key, has_end, models=None):
     config = dict.fromkeys(("horizontal", "vertical", "pan", "tilt", "roll", "zoom"), 0)
     for name, sign in axis.items():
         config[name] = sign * cc["strength"]
+    check_camera_config(config, cc["range"])
     lo, hi = cc["range"]
-    assert sum(1 for v in config.values() if v) == 1 and all(lo <= v <= hi for v in config.values())
     note = f"{cc['rule']}; range {lo}..{hi}; strength {cc['strength']} is a starting point"
     return {"camera_control": {"type": cc["type"], "config": config}, "_note": note}, False
 
 
-def prompt_text(subject, entry, keep, speed, describe_camera=True, extra=None):
+def check_camera_config(config, limits):
+    """Documented rule: exactly one non-zero axis, inside the range. Not an assert: -O drops those."""
+    lo, hi = limits
+    bad = {
+        k: v
+        for k, v in config.items()
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi
+    }
+    if bad:
+        raise SystemExit(f"kling camera_control outside {lo}..{hi}: {bad}; fix presets/models.json")
+    if sum(1 for v in config.values() if v) != 1:
+        raise SystemExit(
+            f"kling camera_control needs exactly one non-zero axis, got {config}; fix presets/models.json"
+        )
+
+
+def prompt_text(subject, entry, keep, speed, describe_camera=True, extra=None, subject_motion=None):
     move = f" {entry['direction'][0].upper()}{entry['direction'][1:]}." if describe_camera else ""
     hold = (
         []
@@ -84,12 +119,42 @@ def prompt_text(subject, entry, keep, speed, describe_camera=True, extra=None):
             [
                 f"{subject}.{move}",
                 *(extra or hold),
+                *([f"Subject motion: {subject_motion}."] if subject_motion else []),
                 f"Keep identical: {keep}.",
                 f"Speed: {SPEEDS[speed]}.",
                 "No change of scale of the subject.",
             ]
         )
         + "\n"
+    )
+
+
+def option_section(folder):
+    """README lines for a pack made from a camera option (forge.py --choose), else ''."""
+    path = os.path.join(folder, "option.json")
+    if not os.path.exists(path):
+        return ""
+    o = json.load(open(path, encoding="utf-8"))
+    check = o.get("label_check") or {}
+    if "worst_ratio" in check:
+        label = (
+            f"{check['status']}: lowest {check['worst_ratio']:.0%} at frame {check['worst_frame']}, "
+            f"{check['end_ratio']:.0%} at the end, minimum {check['minimum']:.0%} ({check['what']})"
+        )
+    elif "max_angle_deg" in check:
+        label = (
+            f"front {check['status']}: at most {check['worst_angle_deg']:g} deg from the camera "
+            f"(limit {check['max_angle_deg']:g}; {check['what']})"
+        )
+    else:
+        label = check.get("why", "not measured")
+    return (
+        f"\n\n## Camera option {o['id']}\n\n"
+        f"{o['description'][0].upper()}{o['description'][1:]}, chosen on `{o['sheet']}` from the "
+        f"preview run {o['options_run'][:8]}. The plates are rendered from that option's baked "
+        f"camera, checked frame by frame in `scene_move.blend` (path {o['camera_path_sha256'][:12]}).\n\n"
+        f"Label: {label}.\n"
+        f"Choose again: `forge.py --out <this folder> --choose <letter>`; the preview is not rendered again."
     )
 
 
@@ -112,6 +177,7 @@ def main():
     ap.add_argument("--move", help="default: the move baked by move.py (still.json)")
     ap.add_argument("--subject", required=True, help="what is in the plate, plainly")
     ap.add_argument("--keep", default="geometry, label, logo, lighting")
+    ap.add_argument("--subject-motion", help="what the subject does; never the camera")
     ap.add_argument("--speed", choices=list(SPEEDS), default="slow")
     ap.add_argument("--model", choices=MODELS, default="higgsfield")
     ap.add_argument("--force", action="store_true", help="pack even if plate_lint fails")
@@ -119,7 +185,8 @@ def main():
     a = ap.parse_args()
 
     meta = json.load(open(os.path.join(a.dir, "still.json"), encoding="utf-8"))
-    move = a.move or (meta.get("move") or {}).get("move")
+    baked = (meta.get("move") or {}).get("move")
+    move = a.move or {"turntable": "camera_turntable"}.get(baked, baked)  # what old packs baked
     if not move:
         sys.exit("no --move and still.json has none: pass --move or bake one with move.py")
     plates = [
@@ -150,18 +217,24 @@ def main():
     extra, model_lines, request = None, [], None
     if a.model == "higgsfield":
         chosen, describe = choose(entry, mapping, has_end)
-        carried = "the start/end pair" if not describe else "the preset"
-        preset = chosen or "none (static plate, move described in prompt.txt)"
+        carried = (
+            "the start/end pair" if not describe else ("the preset" if chosen else "the prompt")
+        )
+        preset = chosen or "none (the prompt describes the move)"
         if not describe:
             preset += " (hold: the start/end pair already carries the move)"
         model_lines = [
             f"- `preset.txt`: Camera Controls preset to pick: {preset}",
-            f"Preset verified in the UI: {'yes' if entry['verified'] else 'no, confirm the name first'} "
-            f"({entry.get('verified_at', 'no date')}).",
+            (
+                f"Preset verified in the UI: {'yes' if entry['verified'] else 'no, confirm the name first'} "
+                f"({entry.get('verified_at', 'no date')})."
+                if chosen
+                else "No Camera Controls preset for this move: leave it empty, prompt.txt carries the camera."
+            ),
         ]
     elif a.model == "kling":
         chosen = None
-        request, describe = kling_request(key, has_end)
+        request, describe = kling_request(key, has_end, end_file=meta["files"].get("end"))
         carried = (
             "the start/end pair"
             if has_end
@@ -173,6 +246,12 @@ def main():
             "- `kling.json`: request fields from the public docs; set them in your client or API call",
             f"  - {request.get('_note', '')}",
         ]
+        if has_end:
+            model_lines.insert(
+                0,
+                f"- Kling: upload `{meta['files']['start']}` as the image and "
+                f"`{meta['files']['end']}` as `{next(iter(request))}` (the end frame)",
+            )
     elif a.model == "generic":
         chosen, describe = None, not has_end
         carried = "the start/end pair" if has_end else "the prompt"
@@ -180,11 +259,13 @@ def main():
             "- Any image-to-video model: upload the start plate (and the end plate if the model takes one)."
         ]
     else:  # reference
-        chosen, describe, extra = None, False, [REFERENCE_LINE]
+        turns = entry.get("moves") == "subject"
+        chosen, describe = None, False
+        extra = [SUBJECT_REFERENCE_LINE if turns else REFERENCE_LINE]
         carried = "the reference clip"
         files = guide["files"]
         model_lines = [
-            f"- `{files['guide']}`: upload as the reference video ({guide['seconds']} s, {guide['fps']:g} fps)",
+            f"- `{files['guide']}`: upload as the reference video ({guide['seconds']} s, {guide.get('fps_ratio') or format(guide['fps'], 'g')} fps)",
             "- start plate: upload as the image (first frame / look reference)",
         ]
         model_lines += [
@@ -196,11 +277,22 @@ def main():
             "- `camera.json`: per-frame camera (Blender and OpenCV) for camera-conditioned models"
         ]
 
+    subject_motion = a.subject_motion
+    if entry.get("moves") == "subject" and carried != "the reference clip":
+        extra, describe = ["The camera is locked."], False
+        carried = "nobody (locked); the subject turns by " + (
+            f"preset {chosen}" if chosen else "the prompt"
+        )
+        subject_motion = "; ".join(filter(None, (entry["subject_direction"], subject_motion)))
+
     write = lambda name, text: open(os.path.join(a.dir, name), "w", encoding="utf-8").write(text)  # noqa: E731
     for stale in ("preset.txt", "kling.json"):  # left by a pack for another model
         if os.path.exists(os.path.join(a.dir, stale)):
             os.remove(os.path.join(a.dir, stale))
-    write("prompt.txt", prompt_text(a.subject, entry, a.keep, a.speed, describe, extra))
+    write(
+        "prompt.txt",
+        prompt_text(a.subject, entry, a.keep, a.speed, describe, extra, subject_motion),
+    )
     write("negative.txt", NEGATIVE + "\n")
     if a.model == "higgsfield":
         write("preset.txt", (chosen or "none") + "\n")
@@ -210,6 +302,7 @@ def main():
         f"- `{f}`: " + ("subject mask, white on black" if role == "mask" else f"{role} keyframe")
         for role, f in meta["files"].items()
     )
+    option = option_section(a.dir)
     write(
         "README.md",
         (
@@ -221,11 +314,18 @@ def main():
             "- `negative.txt`: negative prompt, if the model takes one\n"
             "- `still.json`: frame, camera and lens of the render\n"
             + "\n".join(model_lines)
+            + option
             + f"\n\n## plate_lint (profile {a.profile})\n\n"
             + "\n".join(lint_lines)
             + "\n"
         ),
     )
+    with open(os.path.join(a.dir, "pack.json"), "w", encoding="utf-8") as fh:
+        json.dump(
+            {"model": a.model, "move": key, "moves": entry.get("moves", "camera"),
+             "carried_by": carried, "preset": chosen, "subject_motion": subject_motion},
+            fh, indent=2,
+        )  # fmt: skip
     print(f"pack ready for {a.model}: {a.dir} (move {key}, camera carried by {carried})")
 
 

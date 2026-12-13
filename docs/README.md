@@ -5,6 +5,8 @@
 | Install Blender, Python and FFmpeg | [Installation](../INSTALL.md) · [Version compatibility](../COMPAT.md) |
 | Render and inspect my first reference frame | [First-shot tutorial](../TUTORIAL.md) |
 | Choose framing, lighting or a camera move | [Shot recipes](../.claude/skills/blender-cinema/cookbook/) · [Camera moves](../.claude/skills/blender-cinema/references/camera-moves.md) |
+| Compare two orbits before rendering the pack | [Tutorial: two camera options](../TUTORIAL.md#two-camera-options-for-one-orbit) · [Jar example](../examples/jar/README.md) |
+| See worked examples, or test a video model against Forge | [Examples](../examples/README.md) · [A/B protocol](../examples/ab/PROTOCOL.md) |
 | Choose upload inputs for a video model | [Model guide](../.claude/skills/blender-cinema/references/video-models.md) · [Preset library](../.claude/skills/blender-cinema/presets/README.md) |
 | Prepare a sequence | [Example shot list](../examples/shotlist.example.json) · [Shot list schema](../.claude/skills/blender-cinema/assets/shotlist.schema.json) |
 | Run Forge as a skill | [Skill entry point](../.claude/skills/blender-cinema/SKILL.md) · [Installation prompt](../prompts/) |
@@ -38,6 +40,10 @@ Paths below are relative to the [skill directory](../.claude/skills/blender-cine
 | `scripts/guide.py` | Guide clip, depth clip, mask clip and per-frame `camera.json` |
 | `scripts/plate_lint.py` | Plate QC with `plate`/`clay`/`packshot` profiles: aspect, centre levels, clipping, margin |
 | `scripts/pack_shot.py` | Packs for `higgsfield`, `kling`, `generic` and `reference` |
+| `scripts/options.py` | Camera options for `forge.py --options` / `--choose`: finds the subject's front, previews each orbit, measures how much of the label faces the camera, fingerprints the camera path |
+| `scripts/manifest.py` | `shot.json`: what was asked and the sha256 of every file; `--verify` checks a pack |
+| `scripts/compare.py` | A final video against the approved shot: pass, deviates or indeterminate |
+| `scripts/ab.py` | A/B trial of the native flow against Forge: blind copies and the report |
 | `scripts/framing.py` | Distance for a framing, FOV, dolly zoom, pan speed limit |
 | `SKILL.md` + `references/` | Twelve phases, four gates; intake, camera moves, perspective, video models, MCP backends |
 | `scripts/selfcheck.sh` | Every path above end to end, plus the film colour paths; runs in CI on Blender 4.2, 4.5 and 5.2 |
