@@ -269,15 +269,16 @@ def blender_step(name, blender, scene, script_name, *args):
 
 
 def check_words(check):
+    what = check.get("checked", "label")
     if check["status"] == "kept" and "worst_ratio" in check:
         return (
-            f"label kept: at least {check['worst_ratio']:.0%} of its frame-1 area at every "
-            f"sampled frame, {check['end_ratio']:.0%} at the end"
+            f"label kept: the {what} keeps {check['worst_ratio']:.0%} or more of its frame-1 "
+            f"facing area at every sampled frame, {check['end_ratio']:.0%} at the end"
         )
     if check["status"] == "turns away" and "worst_ratio" in check:
         return (
-            f"label turns away: {check['worst_ratio']:.0%} of its frame-1 area at frame "
-            f"{check['worst_frame']} (minimum {check['minimum']:.0%})"
+            f"label turns away: the {what} keeps {check['worst_ratio']:.0%} of its frame-1 facing "
+            f"area at frame {check['worst_frame']} (minimum {check['minimum']:.0%})"
         )
     if "max_angle_deg" in check:
         return f"front {check['status']}: {check['end_angle_deg']:g} deg off at the end ({check['what']})"

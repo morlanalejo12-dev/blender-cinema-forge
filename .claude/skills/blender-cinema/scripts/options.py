@@ -169,6 +169,7 @@ def label_verdict(samples, minimum=LABEL_MIN):
     ok = worst["ratio"] >= minimum
     return {
         "status": "kept" if ok else "turns away",
+        "checked": worst.get("checked", "label"),
         "minimum": minimum,
         "worst_frame": worst["frame"],
         "worst_ratio": round(worst["ratio"], 3),

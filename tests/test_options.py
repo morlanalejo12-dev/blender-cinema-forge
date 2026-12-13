@@ -142,7 +142,7 @@ def test_options_must_share_start_lens_and_length():
 
 def test_check_words_say_what_was_measured():
     away = forge.check_words(options.label_verdict(samples(1.0, 0.57)))
-    assert away.startswith("label turns away: 57%") and "minimum 75%" in away
+    assert away.startswith("label turns away: the printed mark keeps 57%") and "minimum 75%" in away
     unknown = forge.check_words(options.label_verdict(None))
     assert unknown.startswith("label not measured")
 
